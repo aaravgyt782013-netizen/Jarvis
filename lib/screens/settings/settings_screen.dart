@@ -216,7 +216,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 shape: BoxShape.circle,
                 gradient: RadialGradient(
                   colors: [
-                    const Color(0xFF6366F1).withValues(alpha: 0.12),
+                    const Color(0xFF8DAF35).withValues(alpha: 0.12),
                     Colors.transparent,
                   ],
                 ),
@@ -247,7 +247,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 _sectionHeader(
                   icon: Icons.psychology_rounded,
                   title: 'AI Intelligence Engine',
-                  color: const Color(0xFF818CF8),
+                  color: const Color(0xFFB7D85A),
                 ),
                 _aiProviderCard(),
                 const SizedBox(height: 22),
@@ -392,7 +392,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               onPressed: _aiDirty ? _saveAiSettings : null,
               style: ElevatedButton.styleFrom(
                 backgroundColor: _aiDirty
-                    ? const Color(0xFF6366F1)
+                    ? const Color(0xFF8DAF35)
                     : Theme.of(context).colorScheme.surfaceContainerHighest,
                 foregroundColor: Colors.white,
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
@@ -585,9 +585,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     color: const Color(0xFFFFD700),
                   ),
                   GlassPill(
-                    icon: const Icon(Icons.psychology_outlined, size: 13, color: Color(0xFFBA68C8)),
+                    icon: const Icon(Icons.psychology_outlined, size: 13, color: Color(0xFFBFC8C1)),
                     label: '$persona Tone',
-                    color: const Color(0xFFBA68C8),
+                    color: const Color(0xFFBFC8C1),
                   ),
                 ],
               ),
@@ -684,9 +684,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     color: Color(0xFFB7D85A),
                   ),
                   GlassPill(
-                    icon: Icon(Icons.accessibility_new_rounded, size: 13, color: Color(0xFF818CF8)),
+                    icon: Icon(Icons.accessibility_new_rounded, size: 13, color: Color(0xFFB7D85A)),
                     label: 'Screen Touch',
-                    color: Color(0xFF818CF8),
+                    color: Color(0xFFB7D85A),
                   ),
                 ],
               ),
