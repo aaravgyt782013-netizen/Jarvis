@@ -17,6 +17,7 @@
     <!-- Voice input -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
 
     <!-- Contacts -->
     <uses-permission android:name="android.permission.READ_CONTACTS" />
@@ -88,6 +89,12 @@
                 android:name="android.accessibilityservice"
                 android:resource="@xml/accessibility_service_config" />
         </service>
+
+        <!-- User-enabled DOOM hands-free session; started while the app is visible. -->
+        <service
+            android:name=".DoomKeepAliveService"
+            android:exported="false"
+            android:foregroundServiceType="microphone" />
 
         <!-- flutter_overlay_window foreground service for the floating bubble -->
         <service
