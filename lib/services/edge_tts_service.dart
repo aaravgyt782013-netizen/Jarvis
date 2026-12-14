@@ -12,7 +12,7 @@ import 'settings_service.dart';
 
 /// Ultra-realistic Neural Text-To-Speech powered by Microsoft Studio Neural voices.
 ///
-/// Produces broadcast-grade natural British human speech (Paul Bettany / JARVIS style)
+/// Produces broadcast-grade natural British human speech (deep, composed DOOM-style voice)
 /// with authentic breathing, cadence, and intonation.
 class EdgeTtsService {
   EdgeTtsService._();
@@ -509,7 +509,7 @@ class EdgeTtsService {
 
     // Fast-path: Check disk cache
     final cacheDir = await getTemporaryDirectory();
-    final jarvisDir = Directory('${cacheDir.path}/jarvis_audio');
+    final jarvisDir = Directory('${cacheDir.path}/doom_audio');
     if (!jarvisDir.existsSync()) {
       jarvisDir.createSync(recursive: true);
     }
