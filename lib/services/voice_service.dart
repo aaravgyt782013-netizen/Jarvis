@@ -258,6 +258,8 @@ class VoiceService {
   /// instead of spelling out letters like "J dot A dot R dot V dot I dot S".
   String sanitizeForSpeech(String text) {
     return text
+        .replaceAll(RegExp(r'D\\.O\\.O\\.M\\.?', caseSensitive: false), 'Doom')
+        .replaceAll(RegExp(r'\\bDOOM\\b', caseSensitive: false), 'Doom')
         .replaceAll(RegExp(r'J\.A\.R\.V\.I\.S\.?', caseSensitive: false), 'Jarvis')
         .replaceAll(RegExp(r'\bJ\.A\.R\.V\.I\.S\b', caseSensitive: false), 'Jarvis')
         .replaceAll(RegExp(r'J\s*\.\s*A\s*\.\s*R\s*\.\s*V\s*\.\s*I\s*\.\s*S\.?', caseSensitive: false), 'Jarvis')
