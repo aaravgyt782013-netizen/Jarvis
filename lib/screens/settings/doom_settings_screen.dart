@@ -81,17 +81,17 @@ class _DoomSettingsScreenState extends State<DoomSettingsScreen> {
             Container(
               padding: const EdgeInsets.all(6),
               decoration: BoxDecoration(
-                color: const Color(0xFF00E5FF).withValues(alpha: 0.15),
+                color: const Color(0xFF5BE3A1).withValues(alpha: 0.15),
                 shape: BoxShape.circle,
                 border: Border.all(
-                  color: const Color(0xFF00E5FF).withValues(alpha: 0.6),
+                  color: const Color(0xFF5BE3A1).withValues(alpha: 0.6),
                   width: 1.2,
                 ),
               ),
               child: const Icon(
                 Icons.shield_outlined,
                 size: 16,
-                color: Color(0xFF00E5FF),
+                color: Color(0xFF5BE3A1),
               ),
             ),
             const SizedBox(width: 10),
@@ -190,17 +190,17 @@ class _DoomSettingsScreenState extends State<DoomSettingsScreen> {
                 Container(
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF00E5FF).withValues(alpha: 0.15),
+                    color: const Color(0xFF5BE3A1).withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(10),
                     border: Border.all(
-                      color: const Color(0xFF00E5FF).withValues(alpha: 0.4),
+                      color: const Color(0xFF5BE3A1).withValues(alpha: 0.4),
                       width: 1.0,
                     ),
                   ),
                   child: const Icon(
                     Icons.view_in_ar_rounded,
                     size: 20,
-                    color: Color(0xFF00E5FF),
+                    color: Color(0xFF5BE3A1),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -271,7 +271,7 @@ class _DoomSettingsScreenState extends State<DoomSettingsScreen> {
     required bool isSelected,
     required VoidCallback onTap,
   }) {
-    const activeColor = Color(0xFF00E5FF);
+    const activeColor = Color(0xFF5BE3A1);
     final borderColor = isSelected ? activeColor : theme.colorScheme.outline.withValues(alpha: 0.25);
     final bgColor = isSelected
         ? activeColor.withValues(alpha: 0.12)
@@ -1005,7 +1005,7 @@ class _DoomSettingsScreenState extends State<DoomSettingsScreen> {
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
         side: BorderSide(
-          color: const Color(0xFF00E5FF).withValues(alpha: 0.5),
+          color: const Color(0xFF5BE3A1).withValues(alpha: 0.5),
           width: 1,
         ),
       ),
@@ -1019,12 +1019,12 @@ class _DoomSettingsScreenState extends State<DoomSettingsScreen> {
                 Container(
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF00E5FF).withValues(alpha: 0.15),
+                    color: const Color(0xFF5BE3A1).withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: const Icon(
                     Icons.bolt,
-                    color: Color(0xFF00E5FF),
+                    color: Color(0xFF5BE3A1),
                     size: 22,
                   ),
                 ),
@@ -1044,7 +1044,7 @@ class _DoomSettingsScreenState extends State<DoomSettingsScreen> {
                         style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w600,
-                          color: Color(0xFF00E5FF),
+                          color: Color(0xFF5BE3A1),
                         ),
                       ),
                     ],
@@ -1052,10 +1052,10 @@ class _DoomSettingsScreenState extends State<DoomSettingsScreen> {
                 ),
                 ElevatedButton.icon(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF00E5FF).withValues(alpha: 0.2),
-                    foregroundColor: const Color(0xFF00E5FF),
+                    backgroundColor: const Color(0xFF5BE3A1).withValues(alpha: 0.2),
+                    foregroundColor: const Color(0xFF5BE3A1),
                     elevation: 0,
-                    side: const BorderSide(color: Color(0xFF00E5FF), width: 1),
+                    side: const BorderSide(color: Color(0xFF5BE3A1), width: 1),
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                     minimumSize: Size.zero,
                   ),
@@ -1295,10 +1295,10 @@ class _DoomSettingsScreenState extends State<DoomSettingsScreen> {
                 width: double.infinity,
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF00E5FF).withValues(alpha: 0.08),
+                  color: const Color(0xFF5BE3A1).withValues(alpha: 0.08),
                   borderRadius: BorderRadius.circular(8),
                   border: Border.all(
-                    color: const Color(0xFF00E5FF).withValues(alpha: 0.3),
+                    color: const Color(0xFF5BE3A1).withValues(alpha: 0.3),
                   ),
                 ),
                 child: Column(
@@ -1309,7 +1309,7 @@ class _DoomSettingsScreenState extends State<DoomSettingsScreen> {
                         const Icon(
                           Icons.radar_outlined,
                           size: 14,
-                          color: Color(0xFF00E5FF),
+                          color: Color(0xFF5BE3A1),
                         ),
                         const SizedBox(width: 6),
                         const Text(
@@ -1318,7 +1318,7 @@ class _DoomSettingsScreenState extends State<DoomSettingsScreen> {
                             fontSize: 10,
                             fontWeight: FontWeight.w800,
                             letterSpacing: 1.2,
-                            color: Color(0xFF00E5FF),
+                            color: Color(0xFF5BE3A1),
                             fontFamily: 'monospace',
                           ),
                         ),
@@ -1327,7 +1327,7 @@ class _DoomSettingsScreenState extends State<DoomSettingsScreen> {
                           '${vision.lastResult!.timestamp.hour.toString().padLeft(2, '0')}:${vision.lastResult!.timestamp.minute.toString().padLeft(2, '0')}',
                           style: const TextStyle(
                             fontSize: 10,
-                            color: Color(0xFF00E5FF),
+                            color: Color(0xFF5BE3A1),
                             fontFamily: 'monospace',
                           ),
                         ),
@@ -1352,7 +1352,7 @@ class _DoomSettingsScreenState extends State<DoomSettingsScreen> {
   // 3b-2. Doom Superpowers & Cyber Suite Card
   // ---------------------------------------------------------------------------
   Widget _doomSuperpowersCard(ThemeData theme) {
-    const cyan = Color(0xFF00E5FF);
+    const cyan = Color(0xFF5BE3A1);
 
     return Card(
       child: Padding(
@@ -2162,7 +2162,7 @@ class _DoomSettingsScreenState extends State<DoomSettingsScreen> {
                   fontSize: 11,
                   fontWeight: FontWeight.w800,
                   letterSpacing: 1.1,
-                  color: Color(0xFF00E5FF),
+                  color: Color(0xFF5BE3A1),
                 ),
               ),
               const SizedBox(height: 8),
@@ -2269,7 +2269,7 @@ class _DoomSettingsScreenState extends State<DoomSettingsScreen> {
                   fontSize: 11,
                   fontWeight: FontWeight.w800,
                   letterSpacing: 1.1,
-                  color: Color(0xFF00E5FF),
+                  color: Color(0xFF5BE3A1),
                 ),
               ),
               const SizedBox(height: 4),
@@ -2637,7 +2637,7 @@ class _DoomSettingsScreenState extends State<DoomSettingsScreen> {
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
                       colors: [
-                        const Color(0xFF00E5FF).withValues(alpha: 0.25),
+                        const Color(0xFF5BE3A1).withValues(alpha: 0.25),
                         const Color(0xFF7C4DFF).withValues(alpha: 0.25),
                       ],
                       begin: Alignment.topLeft,
@@ -2645,13 +2645,13 @@ class _DoomSettingsScreenState extends State<DoomSettingsScreen> {
                     ),
                     shape: BoxShape.circle,
                     border: Border.all(
-                      color: const Color(0xFF00E5FF).withValues(alpha: 0.6),
+                      color: const Color(0xFF5BE3A1).withValues(alpha: 0.6),
                       width: 1.2,
                     ),
                   ),
                   child: const Icon(
                     Icons.auto_awesome_motion_rounded,
-                    color: Color(0xFF00E5FF),
+                    color: Color(0xFF5BE3A1),
                     size: 20,
                   ),
                 ),
@@ -2673,10 +2673,10 @@ class _DoomSettingsScreenState extends State<DoomSettingsScreen> {
                           Container(
                             padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1.5),
                             decoration: BoxDecoration(
-                              color: const Color(0xFF00E5FF).withValues(alpha: 0.15),
+                              color: const Color(0xFF5BE3A1).withValues(alpha: 0.15),
                               borderRadius: BorderRadius.circular(4),
                               border: Border.all(
-                                color: const Color(0xFF00E5FF).withValues(alpha: 0.5),
+                                color: const Color(0xFF5BE3A1).withValues(alpha: 0.5),
                                 width: 0.7,
                               ),
                             ),
@@ -2685,7 +2685,7 @@ class _DoomSettingsScreenState extends State<DoomSettingsScreen> {
                               style: TextStyle(
                                 fontSize: 9,
                                 fontWeight: FontWeight.w700,
-                                color: Color(0xFF00E5FF),
+                                color: Color(0xFF5BE3A1),
                                 letterSpacing: 0.6,
                               ),
                             ),
@@ -2721,7 +2721,7 @@ class _DoomSettingsScreenState extends State<DoomSettingsScreen> {
               theme: theme,
               fileName: 'SOUL.md',
               slotBadge: 'SLOT 1',
-              badgeColor: const Color(0xFF00E5FF),
+              badgeColor: const Color(0xFF5BE3A1),
               icon: Icons.shield_outlined,
               description:
                   'Defines agent persona, British poise, salutation ("my liege"), behavioral guardrails, and ethics.',

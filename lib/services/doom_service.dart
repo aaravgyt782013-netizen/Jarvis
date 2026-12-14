@@ -94,7 +94,7 @@ class DoomService extends ChangeNotifier {
   String _lastUserSpeech = '';
   String get lastUserSpeech => _lastUserSpeech;
 
-  String _lastDoomSpeech = 'At your service, my liege. Say "Hey Doom" anytime.';
+  String _lastDoomSpeech = 'Doom is ready. Speak your command.';
   String get lastDoomSpeech => _lastDoomSpeech;
 
   String _statusMessage = 'STANDBY // SAY "HEY DOOM"';
@@ -125,6 +125,7 @@ class DoomService extends ChangeNotifier {
   bool get isInFollowUp => _isInFollowUp;
   ProactiveSuggestion? _pendingProactiveSuggestion;
   final List<Map<String, String>> _dialogHistory = [];
+  bool _suppressFollowUp = false;
 
   bool get isAlwaysOn => SettingsService.instance.doomAlwaysOn;
   bool get _shouldListenContinuously => isAlwaysOn || _isInDoomMode;
@@ -841,11 +842,97 @@ class DoomService extends ChangeNotifier {
   }
 
   /// Processes a voice command through DOOM intelligence.
-  Future<void> processCommand(String command) async {
+  List<String> _splitCompoundCommands(String command) {
+    final raw = command.trim();
+    if (raw.isEmpty) return const [];
+    // Split only on strong separators to avoid breaking natural single commands.
+    final parts = raw
+        .split(RegExp(
+          r'\s*(?:'
+          r'\band\s+then\b'
+          r'|\bthen\s+also\b'
+          r'|\bafter\s+that\b'
+          r'|\bafterwards\b'
+          r'|\bafter\s+this\b'
+          r'|\band\s+also\b'
+          r'|[;\n]+'
+          r'|(?:\.\s+)(?=(?:open|turn|play|send|call|search|set|remind|add|show|start|stop|go|launch|check|read|write|take|enable|disable|make|create|reply|message|text|email|whatsapp)\b)'
+          r'|\s+\band\s+(?=(?:open|launch|start|run|play|pause|resume|close|switch|go|type|write|enter|tap|click|press|scroll|swipe|call|dial|phone|text|sms|message|send|reply|search|set|take|turn|enable|disable|toggle|install|uninstall|download|upload|share|copy|paste|delete|show|navigate|book|order|buy|add|check|read|record|remind|create|make|lock|unlock|mute|unmute|increase|decrease|connect|disconnect)\b)'
+          r')\s*',
+          caseSensitive: false,
+        ))
+        .map((p) => p.trim())
+        .map((p) => p.replaceAll(RegExp(r'^(?:and\s+|then\s+|also\s+|next\s+)+', caseSensitive: false), '').trim())
+        .where((p) => p.isNotEmpty)
+        .toList();
+    if (parts.length <= 1) return [raw];
+    // Merge tiny fragments back into the previous command.
+    final cleaned = <String>[];
+    for (final p in parts) {
+      final wc = p.split(RegExp(r'\s+')).where((w) => w.isNotEmpty).length;
+      if (wc < 2 && cleaned.isNotEmpty) {
+        cleaned[cleaned.length - 1] = '${cleaned.last} $p';
+      } else {
+        cleaned.add(p);
+      }
+    }
+    return cleaned.length <= 1 ? [raw] : cleaned;
+  }
+
+  Future<void> processCommands(List<String> commands) async {
+    final list = commands.map((c) => c.trim()).where((c) => c.isNotEmpty).toList();
+    if (list.isEmpty) return;
+    if (list.length == 1) {
+      await processCommand(list.first);
+      return;
+    }
+    _phase = DoomPhase.thinking;
+    _statusMessage = 'MULTI-COMMAND // ${list.length} TASKS QUEUED';
+    notifyListeners();
+    final ack = 'Understood, my liege. Executing ${list.length} commands in sequence.';
+    _lastDoomSpeech = ack;
+    _phase = DoomPhase.speaking;
+    notifyListeners();
+    await _voice.speak(ack);
+
+    _suppressFollowUp = true;
+    try {
+      for (var i = 0; i < list.length; i++) {
+        final cmd = list[i];
+        _statusMessage = 'COMMAND ${i + 1}/${list.length} // ${cmd.toUpperCase()}';
+        notifyListeners();
+        await processCommand(cmd, fromQueue: true);
+        if (i < list.length - 1) {
+          // Small pause between commands so UI/state settles.
+          await Future<void>.delayed(const Duration(milliseconds: 350));
+        }
+      }
+    } finally {
+      _suppressFollowUp = false;
+    }
+
+    _lastDoomSpeech = 'All ${list.length} commands completed, my liege.';
+    _statusMessage = 'ALL COMMANDS COMPLETE';
+    _phase = DoomPhase.speaking;
+    notifyListeners();
+    await _voice.speak(_lastDoomSpeech);
+    if (!_suppressFollowUp) { await _startFollowUpListening(); }
+  }
+
+  Future<void> processCommand(String command, {bool fromQueue = false}) async {
     _wakeUp();
 
     final trimmed = command.trim();
     if (trimmed.isEmpty) return;
+
+    // Split compound commands ("do X and then do Y") unless already executing a queue.
+    if (!fromQueue && !_suppressFollowUp) {
+      final parts = _splitCompoundCommands(trimmed);
+      if (parts.length > 1) {
+        await processCommands(parts);
+        return;
+      }
+    }
 
     final lower = trimmed.toLowerCase();
 
@@ -895,6 +982,51 @@ class DoomService extends ChangeNotifier {
       return;
     }
 
+    // 2a. Help / capabilities
+    if (lower == 'help' ||
+        lower == 'what can you do' ||
+        lower == 'what can you do for me' ||
+        lower == 'what are your features' ||
+        lower == 'capabilities' ||
+        lower == 'commands') {
+      const reply = 'I am DOOM, my liege. I can open apps, send messages, call contacts, search the web, control settings, set reminders, take notes, play music, check battery and weather, read notifications, run multi-step phone tasks, and execute multiple commands in one order. Say "Hey Doom" followed by your command.';
+      _lastDoomSpeech = reply;
+      _phase = DoomPhase.speaking;
+      _statusMessage = 'DOOM CAPABILITIES';
+      notifyListeners();
+      await _voice.speak(reply);
+      if (!_suppressFollowUp) { await _startFollowUpListening(); }
+      return;
+    }
+
+    // 2a2. Repeat last response
+    if (lower == 'repeat' ||
+        lower == 'repeat that' ||
+        lower == 'say that again' ||
+        lower == 'what did you say') {
+      final reply = _lastDoomSpeech.trim().isEmpty
+          ? 'There is nothing to repeat yet, my liege.'
+          : _lastDoomSpeech;
+      _phase = DoomPhase.speaking;
+      _statusMessage = 'REPEATING // LAST RESPONSE';
+      notifyListeners();
+      await _voice.speak(reply);
+      if (!_suppressFollowUp) { await _startFollowUpListening(); }
+      return;
+    }
+
+    // 2a3. Quick identity / status
+    if (lower == 'who are you' || lower == 'what are you' || lower == 'your name') {
+      const reply = 'I am DOOM, your voice-locked personal command system. Give the order, and I will carry it out.';
+      _lastDoomSpeech = reply;
+      _phase = DoomPhase.speaking;
+      _statusMessage = 'DOOM // IDENTITY';
+      notifyListeners();
+      await _voice.speak(reply);
+      if (!_suppressFollowUp) { await _startFollowUpListening(); }
+      return;
+    }
+
     // 2b. Autonomous Form Filling (USER.md + Long-Term Memory)
     if (lower.contains('fill this form') ||
         lower.contains('fill the form') ||
@@ -915,7 +1047,7 @@ class DoomService extends ChangeNotifier {
       _statusMessage = 'FORM AUTOFILL COMPLETE';
       notifyListeners();
       await _voice.speak(result);
-      await _startFollowUpListening();
+      if (!_suppressFollowUp) { await _startFollowUpListening(); }
       return;
     }
 
@@ -973,7 +1105,7 @@ class DoomService extends ChangeNotifier {
       _statusMessage = 'SELF-EVOLUTION COMPLETE';
       notifyListeners();
       await _voice.speak(reply);
-      await _startFollowUpListening();
+      if (!_suppressFollowUp) { await _startFollowUpListening(); }
       return;
     }
 
@@ -1011,7 +1143,7 @@ class DoomService extends ChangeNotifier {
         _statusMessage = 'MACRO CODIFIED';
         notifyListeners();
         await _voice.speak(reply);
-        await _startFollowUpListening();
+        if (!_suppressFollowUp) { await _startFollowUpListening(); }
         return;
       }
     }
@@ -1053,7 +1185,7 @@ class DoomService extends ChangeNotifier {
         notifyListeners();
         await _voice.speak(reply);
       }
-      await _startFollowUpListening();
+      if (!_suppressFollowUp) { await _startFollowUpListening(); }
       return;
     }
 
@@ -1080,7 +1212,7 @@ class DoomService extends ChangeNotifier {
       _statusMessage = 'OPTICAL SCAN COMPLETE';
       notifyListeners();
       await _voice.speak(result.spokenSummary);
-      await _startFollowUpListening();
+      if (!_suppressFollowUp) { await _startFollowUpListening(); }
       return;
     }
 
@@ -1104,7 +1236,7 @@ class DoomService extends ChangeNotifier {
       _statusMessage = 'SMART HOME ACTIVE';
       notifyListeners();
       await _voice.speak(reply);
-      await _startFollowUpListening();
+      if (!_suppressFollowUp) { await _startFollowUpListening(); }
       return;
     }
 
@@ -1130,7 +1262,7 @@ class DoomService extends ChangeNotifier {
       _statusMessage = 'COMMUTE REPORT';
       notifyListeners();
       await _voice.speak(commute.spokenSummary);
-      await _startFollowUpListening();
+      if (!_suppressFollowUp) { await _startFollowUpListening(); }
       return;
     }
 
@@ -1164,7 +1296,7 @@ class DoomService extends ChangeNotifier {
       _statusMessage = 'ARTICLE SUMMARY READY';
       notifyListeners();
       await _voice.speak(summary);
-      await _startFollowUpListening();
+      if (!_suppressFollowUp) { await _startFollowUpListening(); }
       return;
     }
 
@@ -1254,7 +1386,7 @@ class DoomService extends ChangeNotifier {
       _statusMessage = 'CREATOR // ABUZAR';
       notifyListeners();
       await _voice.speak(reply);
-      await _startFollowUpListening();
+      if (!_suppressFollowUp) { await _startFollowUpListening(); }
       return;
     }
 
@@ -1286,7 +1418,7 @@ class DoomService extends ChangeNotifier {
       _phase = DoomPhase.speaking;
       notifyListeners();
       await _voice.speak(reply);
-      await _startFollowUpListening();
+      if (!_suppressFollowUp) { await _startFollowUpListening(); }
       return;
     }
 
@@ -1308,7 +1440,7 @@ class DoomService extends ChangeNotifier {
       _phase = DoomPhase.speaking;
       notifyListeners();
       await _voice.speak(reply);
-      await _startFollowUpListening();
+      if (!_suppressFollowUp) { await _startFollowUpListening(); }
       return;
     }
 
@@ -1335,7 +1467,7 @@ class DoomService extends ChangeNotifier {
       _phase = DoomPhase.speaking;
       notifyListeners();
       await _voice.speak(reply);
-      await _startFollowUpListening();
+      if (!_suppressFollowUp) { await _startFollowUpListening(); }
       return;
     }
 
@@ -1354,7 +1486,7 @@ class DoomService extends ChangeNotifier {
       _phase = DoomPhase.speaking;
       notifyListeners();
       await _voice.speak(reply);
-      await _startFollowUpListening();
+      if (!_suppressFollowUp) { await _startFollowUpListening(); }
       return;
     }
 
@@ -1401,7 +1533,7 @@ class DoomService extends ChangeNotifier {
       _phase = DoomPhase.speaking;
       notifyListeners();
       await _voice.speak(reply);
-      await _startFollowUpListening();
+      if (!_suppressFollowUp) { await _startFollowUpListening(); }
       return;
     }
 
@@ -1424,7 +1556,7 @@ class DoomService extends ChangeNotifier {
       _phase = DoomPhase.speaking;
       notifyListeners();
       await _voice.speak(reply);
-      await _startFollowUpListening();
+      if (!_suppressFollowUp) { await _startFollowUpListening(); }
       return;
     }
 
@@ -1449,7 +1581,7 @@ class DoomService extends ChangeNotifier {
       _statusMessage = 'MULTI-TASK EXECUTION COMPLETE';
       notifyListeners();
       await _voice.speak(summary);
-      await _startFollowUpListening();
+      if (!_suppressFollowUp) { await _startFollowUpListening(); }
       return;
     }
 
@@ -1481,7 +1613,7 @@ class DoomService extends ChangeNotifier {
       _statusMessage = 'TARGET RESOLVED';
       notifyListeners();
       await _voice.speak(res.spokenSummary);
-      await _startFollowUpListening();
+      if (!_suppressFollowUp) { await _startFollowUpListening(); }
       return;
     }
 
@@ -1513,7 +1645,7 @@ class DoomService extends ChangeNotifier {
       _statusMessage = 'NETWORK AUDIT COMPLETE';
       notifyListeners();
       await _voice.speak(report);
-      await _startFollowUpListening();
+      if (!_suppressFollowUp) { await _startFollowUpListening(); }
       return;
     }
 
@@ -1540,7 +1672,7 @@ class DoomService extends ChangeNotifier {
       _statusMessage = 'TELEMETRY NOMINAL';
       notifyListeners();
       await _voice.speak(specs);
-      await _startFollowUpListening();
+      if (!_suppressFollowUp) { await _startFollowUpListening(); }
       return;
     }
 
@@ -1561,7 +1693,7 @@ class DoomService extends ChangeNotifier {
       _statusMessage = 'APPS INDEXED';
       notifyListeners();
       await _voice.speak(appsSpoken);
-      await _startFollowUpListening();
+      if (!_suppressFollowUp) { await _startFollowUpListening(); }
       return;
     }
 
@@ -1583,7 +1715,7 @@ class DoomService extends ChangeNotifier {
       _statusMessage = 'USAGE STATS COMPLETE';
       notifyListeners();
       await _voice.speak(usageSpoken);
-      await _startFollowUpListening();
+      if (!_suppressFollowUp) { await _startFollowUpListening(); }
       return;
     }
 
@@ -1610,7 +1742,7 @@ class DoomService extends ChangeNotifier {
       _statusMessage = 'ACOUSTIC SCAN COMPLETE';
       notifyListeners();
       await _voice.speak(result);
-      await _startFollowUpListening();
+      if (!_suppressFollowUp) { await _startFollowUpListening(); }
       return;
     }
 
@@ -1634,7 +1766,7 @@ class DoomService extends ChangeNotifier {
       _statusMessage = 'STORAGE INDEXED';
       notifyListeners();
       await _voice.speak(reply);
-      await _startFollowUpListening();
+      if (!_suppressFollowUp) { await _startFollowUpListening(); }
       return;
     }
 
@@ -1685,7 +1817,7 @@ Mastering the boundless road.
       _statusMessage = 'STORAGE FILE CREATED';
       notifyListeners();
       await _voice.speak(reply);
-      await _startFollowUpListening();
+      if (!_suppressFollowUp) { await _startFollowUpListening(); }
       return;
     }
 
@@ -1739,7 +1871,7 @@ Mastering the boundless road.
         notifyListeners();
         await _voice.speak(standDownSpeech);
       }
-      await _startFollowUpListening();
+      if (!_suppressFollowUp) { await _startFollowUpListening(); }
       return;
     }
 
@@ -1760,7 +1892,7 @@ Mastering the boundless road.
           _statusMessage = 'LAUNCHING: ${appName.toUpperCase()}';
           notifyListeners();
           await _voice.speak(ack);
-          await _startFollowUpListening();
+          if (!_suppressFollowUp) { await _startFollowUpListening(); }
           return;
         }
       }
@@ -1917,7 +2049,7 @@ Mastering the boundless road.
       unawaited(ConversationalMemoryService.instance.recordTurn(trimmed, answer));
 
       // Immediate hands-free follow-up continuous listening
-      await _startFollowUpListening();
+      if (!_suppressFollowUp) { await _startFollowUpListening(); }
       return;
     }
 
@@ -1938,7 +2070,7 @@ Mastering the boundless road.
         _statusMessage = '${matchedWf.name.toUpperCase()} ACTIVE';
         notifyListeners();
         await _voice.speak(matchedWf.spokenConfirmation);
-        await _startFollowUpListening();
+        if (!_suppressFollowUp) { await _startFollowUpListening(); }
         return;
       }
     }
@@ -1959,7 +2091,7 @@ Mastering the boundless road.
       _statusMessage = 'SYSTEMS NOMINAL';
       notifyListeners();
       await _voice.speak(delivery);
-      await _startFollowUpListening();
+      if (!_suppressFollowUp) { await _startFollowUpListening(); }
       return;
     }
 
@@ -1983,7 +2115,7 @@ Mastering the boundless road.
       _phase = DoomPhase.speaking;
       notifyListeners();
       await _voice.speak(reply);
-      await _startFollowUpListening();
+      if (!_suppressFollowUp) { await _startFollowUpListening(); }
       return;
     }
 
@@ -2003,7 +2135,7 @@ Mastering the boundless road.
       _statusMessage = 'TORCH ACTIVE';
       notifyListeners();
       await _voice.speak(delivery);
-      await _startFollowUpListening();
+      if (!_suppressFollowUp) { await _startFollowUpListening(); }
       return;
     }
     if (lower.contains('flashlight off') ||
@@ -2021,7 +2153,7 @@ Mastering the boundless road.
       _statusMessage = 'TORCH OFFLINE';
       notifyListeners();
       await _voice.speak(delivery);
-      await _startFollowUpListening();
+      if (!_suppressFollowUp) { await _startFollowUpListening(); }
       return;
     }
 
@@ -2039,7 +2171,7 @@ Mastering the boundless road.
       _statusMessage = 'TEMPORAL DIAGNOSTICS';
       notifyListeners();
       await _voice.speak(reply);
-      await _startFollowUpListening();
+      if (!_suppressFollowUp) { await _startFollowUpListening(); }
       return;
     }
 
@@ -2170,7 +2302,7 @@ Mastering the boundless road.
       notifyListeners();
       await _voice.speak(answer);
 
-      await _startFollowUpListening();
+      if (!_suppressFollowUp) { await _startFollowUpListening(); }
       return;
     }
 
@@ -2235,19 +2367,79 @@ Mastering the boundless road.
       notifyListeners();
       await _voice.speak(answer);
 
-      await _startFollowUpListening();
+      if (!_suppressFollowUp) { await _startFollowUpListening(); }
       return;
     }
 
-    // 12. Full AI Intent Interpretation via AiService
-    DoomIntent intent;
-    try {
-      intent = await _ai.interpretDoomCommand(
-        speech: trimmed,
-        history: _dialogHistory,
+    // 12. Fast local action routing for obvious device commands (skip AI latency).
+    DoomIntent? fastIntent;
+    final obviousAction = RegExp(
+      r'^(?:open|launch|start|run|play|pause|resume|stop playing|close|switch to|go to|return to|back to|'
+      r'type|write|enter|input|tap|click|press|scroll|swipe|long press|'
+      r'call|dial|phone|text|sms|message|whatsapp|telegram|email to|send|reply|'
+      r'search for .+ on|search on|find .+ on|'
+      r'set alarm|set timer|set reminder|'
+      r'take screenshot|screenshot|'
+      r'turn on|turn off|enable|disable|toggle|'
+      r'install|uninstall|download|upload|share|copy|paste|delete|'
+      r'go home|go back|lock screen|unlock|'
+      r'increase volume|decrease volume|volume up|volume down|mute|unmute|'
+      r'connect to|disconnect|pair|'
+      r'book|order|buy|add to cart|checkout|'
+      r'like|comment|subscribe|post|tweet|'
+      r'show me my|show my|navigate to|directions to|route to)\b',
+      caseSensitive: false,
+    ).hasMatch(lower);
+    final isQuestion = RegExp(r'^(?:what|who|when|where|why|how|is|are|do|does|did|can|could|would|should|will|tell me)\b').hasMatch(lower) &&
+        !RegExp(r'^(?:tell me to|show me my|show my)\b').hasMatch(lower);
+    // Exclude cases with dedicated handlers so they use native/AI paths.
+    final hasDedicatedHandler = lower.contains('flashlight') ||
+        lower.contains('torch') ||
+        lower.contains('always on') ||
+        lower.contains('smart light') ||
+        lower.contains('living room light') ||
+        lower.contains('desk lamp') ||
+        lower == 'turn on the light' ||
+        lower == 'turn off the light' ||
+        lower == 'turn on light' ||
+        lower == 'turn off light' ||
+        lower.contains('read my sms') ||
+        lower.contains('read my messages') ||
+        lower.contains('read my email') ||
+        lower.contains('read my emails') ||
+        lower.contains('read my notification') ||
+        lower.contains('check my inbox') ||
+        lower.contains('check my messages') ||
+        lower.contains('check my email') ||
+        lower.startsWith('write a note') ||
+        lower.startsWith('take a note') ||
+        lower.startsWith('note down') ||
+        lower.startsWith('remind me') ||
+        lower.startsWith('add task') ||
+        lower.startsWith('add to') ||
+        lower.startsWith('read the news') ||
+        lower.startsWith('read news');
+    if (obviousAction && !isQuestion && !hasDedicatedHandler) {
+      fastIntent = DoomIntent(
+        type: DoomIntentType.action,
+        spoken: 'On it, my liege.',
+        actionGoal: trimmed,
       );
-    } catch (_) {
-      intent = DoomIntent.fallback(trimmed);
+    }
+
+    // 13. Full AI Intent Interpretation via AiService (only when fast path didn't match)
+    DoomIntent intent;
+    if (fastIntent != null) {
+      intent = fastIntent;
+    } else {
+      try {
+        intent = await _ai.interpretDoomCommand(
+          speech: trimmed,
+          history: _dialogHistory,
+        );
+      } catch (_) {
+        intent = DoomIntent.fallback(trimmed);
+      }
     }
 
     // Save short-term dialog context
@@ -2901,31 +3093,32 @@ Mastering the boundless road.
         _statusMessage = 'PROTOCOL ENGAGED // $goal'.toUpperCase();
         notifyListeners();
 
-        // 1. Speak acknowledgment completely
-        await _voice.speak(ack);
+        // 1. Speak acknowledgment but do NOT block action start (reduces perceived latency).
+        final ackFuture = _voice.speak(ack);
 
-        // 2. Execute automation task on device
+        // 2. Execute automation task on device immediately.
         _phase = DoomPhase.executing;
         notifyListeners();
         final status = await _executor.executeTask(goal);
+        try { await ackFuture; } catch (_) {}
 
         // 3. Deliver completion with caring follow-up
         _phase = DoomPhase.speaking;
         if (status == TaskStatus.success) {
-          const successSpeech = 'I have completed that task for you, my liege. Is there anything else you need?';
+          const successSpeech = 'Done, my liege. What next?';
           _lastDoomSpeech = successSpeech;
           _statusMessage = 'PROTOCOL FINISHED // SUCCESS';
           notifyListeners();
           await _voice.speak(successSpeech);
         } else if (status == TaskStatus.cancelled) {
-          const cancelledSpeech = 'The task was cancelled, my liege. What would you like me to do instead?';
+          const cancelledSpeech = 'Cancelled, my liege. What would you like instead?';
           _lastDoomSpeech = cancelledSpeech;
           _statusMessage = 'PROTOCOL CANCELLED';
           notifyListeners();
           await _voice.speak(cancelledSpeech);
         } else {
           const failedSpeech =
-              'I encountered an obstruction with that task on the screen, my liege. Would you like me to try again?';
+              'I hit an obstruction, my liege. Say it again and I will retry.';
           _lastDoomSpeech = failedSpeech;
           _statusMessage = 'PROTOCOL FAILED';
           notifyListeners();
@@ -2955,8 +3148,10 @@ Mastering the boundless road.
     // Persist conversation turn and auto-extract user preferences/facts across sessions
     unawaited(ConversationalMemoryService.instance.recordTurn(trimmed, _lastDoomSpeech));
 
-    // Follow-up hands-free continuous listening
-    await _startFollowUpListening();
+    // Follow-up hands-free continuous listening (skip when running as part of a multi-command queue)
+    if (!fromQueue && !_suppressFollowUp) {
+      if (!_suppressFollowUp) { await _startFollowUpListening(); }
+    }
   }
 
   Future<void> _handleSystemCommand(String cmd, String spoken) async {

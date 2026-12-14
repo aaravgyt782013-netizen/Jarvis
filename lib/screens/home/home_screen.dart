@@ -220,16 +220,16 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         elevation: 0,
         scrolledUnderElevation: 0,
         iconTheme:
-            isDoom ? const IconThemeData(color: Color(0xFF00E5FF)) : null,
+            isDoom ? const IconThemeData(color: Color(0xFF5BE3A1)) : null,
         title: Row(
           children: [
             Text(
-              isDoom ? 'DOOM' : 'DOOM',
+              isDoom ? 'DR. DOOM' : 'DR. DOOM',
               style: isDoom
                   ? const TextStyle(
-                      color: Color(0xFF00E5FF),
+                      color: Color(0xFFD4AF37),
                       fontWeight: FontWeight.w900,
-                      letterSpacing: 2.8,
+                      letterSpacing: 2.4,
                       fontFamily: 'monospace',
                     )
                   : const TextStyle(
@@ -249,13 +249,13 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             onPressed: _toggleOverlay,
             icon: Icon(
               _overlayActive ? Icons.bubble_chart : Icons.bubble_chart_outlined,
-              color: isDoom ? const Color(0xFF00E5FF) : null,
+              color: isDoom ? const Color(0xFF5BE3A1) : null,
             ),
           ),
           IconButton(
             tooltip: 'Settings',
             icon: Icon(Icons.settings_outlined,
-                color: isDoom ? const Color(0xFF00E5FF) : null),
+                color: isDoom ? const Color(0xFF5BE3A1) : null),
             onPressed: () => Navigator.of(
               context,
             ).push(MaterialPageRoute(builder: (_) => const SettingsScreen())),
@@ -413,7 +413,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               },
             ),
             ListTile(
-              leading: const Icon(Icons.alt_route_rounded, color: Color(0xFF00E5FF)),
+              leading: const Icon(Icons.alt_route_rounded, color: Color(0xFF5BE3A1)),
               title: const Text('Multi-Task Decoupler', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
               subtitle: const Text(
                 'Chaotic Brain Dump parallel engine',
@@ -829,8 +829,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                         style: const TextStyle(fontSize: 14),
                         decoration: InputDecoration(
                           hintText: _busy
-                              ? (isAgent ? 'Agent is executing…' : 'Thinking…')
-                              : (isAgent ? 'Describe a phone task…' : 'Ask anything…'),
+                              ? (isAgent ? 'DOOM is executing…' : 'DOOM is thinking…')
+                              : (isAgent ? 'Command DOOM… (try: "open YouTube and search cats")' : 'Speak to DOOM…'),
                           hintStyle: TextStyle(
                             fontSize: 13.5,
                             color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.7),

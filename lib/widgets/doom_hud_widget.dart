@@ -11,7 +11,7 @@ import '../services/settings_service.dart';
 import 'air_gestures_hud_widget.dart';
 import 'brain_dump_dialog.dart';
 
-/// Next-Generation Doom Industries D.O.O.M. 3D Hologram Consciousness Core.
+/// Next-Generation DR. DOOM Latverian Command Hologram Core.
 ///
 /// Features:
 /// - Movie-accurate floating 3D spherical AI consciousness matrix from Doctor Doom / Avengers (doom.jpg).
@@ -20,7 +20,7 @@ import 'brain_dump_dialog.dart';
 /// - Mid-Screen Tap-to-Talk activation with tactile haptic and holographic sonic ripple feedback.
 /// - Zero on-screen chat message clutter or bottom mic docks — pure cinematic holographic entity.
 /// - Dynamic real-time color shifting:
-///   * LISTENING / IDLE: Electric Doom-Reactor Cyan (0xFF00E5FF).
+///   * LISTENING / IDLE: Latverian Emerald (0xFF5BE3A1).
 ///   * SPEAKING: Radiant Doom Amber / Solar Gold (0xFFFFB300) directly matching doom.jpg.
 ///   * COMPUTING / THINKING: High-Energy Quantum Fusion Violet-Gold (0xFFBA68C8).
 /// - Ultra-cool, interesting 3D live animation:
@@ -89,7 +89,7 @@ class _DoomHudWidgetState extends State<DoomHudWidget>
       duration: const Duration(seconds: 4),
     )..repeat();
 
-    // Dynamic color transition between Cyan (0.0) and Gold (1.0)
+    // Dynamic color transition between Emerald (0.0) and Gold (1.0)
     _colorController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 400),
@@ -180,7 +180,7 @@ class _DoomHudWidgetState extends State<DoomHudWidget>
 
   /// Interpolates the theme color smoothly between Cyan and Gold
   Color _getDynamicThemeColor(double goldFactor) {
-    const cyanColor = Color(0xFF00E5FF);
+    const cyanColor = Color(0xFF5BE3A1);
     const purpleColor = Color(0xFFBA68C8);
     const goldColor = Color(0xFFFFB300);
 
@@ -251,12 +251,12 @@ class _DoomHudWidgetState extends State<DoomHudWidget>
                           margin: const EdgeInsets.symmetric(horizontal: 24, vertical: 4),
                           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
                           decoration: BoxDecoration(
-                            color: const Color(0xFF00E5FF).withValues(alpha: 0.18),
+                            color: const Color(0xFF5BE3A1).withValues(alpha: 0.18),
                             borderRadius: BorderRadius.circular(16),
-                            border: Border.all(color: const Color(0xFF00E5FF), width: 1.4),
+                            border: Border.all(color: const Color(0xFF5BE3A1), width: 1.4),
                             boxShadow: [
                               BoxShadow(
-                                color: const Color(0xFF00E5FF).withValues(alpha: 0.35),
+                                color: const Color(0xFF5BE3A1).withValues(alpha: 0.35),
                                 blurRadius: 14,
                               ),
                             ],
@@ -264,13 +264,13 @@ class _DoomHudWidgetState extends State<DoomHudWidget>
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              const Icon(Icons.pan_tool, color: Color(0xFF00E5FF), size: 15),
+                              const Icon(Icons.pan_tool, color: Color(0xFF5BE3A1), size: 15),
                               const SizedBox(width: 8),
                               Flexible(
                                 child: Text(
                                   banner,
                                   style: const TextStyle(
-                                    color: Color(0xFF00E5FF),
+                                    color: Color(0xFF5BE3A1),
                                     fontFamily: 'monospace',
                                     fontSize: 10.5,
                                     fontWeight: FontWeight.w800,
@@ -383,7 +383,7 @@ class _DoomHudWidgetState extends State<DoomHudWidget>
                               listenable: SettingsService.instance,
                               builder: (context, _) {
                                 final isAlwaysOn = SettingsService.instance.doomAlwaysOn;
-                                final onColor = const Color(0xFF00E5FF);
+                                final onColor = const Color(0xFF5BE3A1);
                                 final offColor = Colors.white.withValues(alpha: 0.45);
                                 final color = isAlwaysOn ? onColor : offColor;
 
@@ -460,10 +460,10 @@ class _DoomHudWidgetState extends State<DoomHudWidget>
                               child: Container(
                                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
                                 decoration: BoxDecoration(
-                                  color: const Color(0xFF00E5FF).withValues(alpha: 0.12),
+                                  color: const Color(0xFF5BE3A1).withValues(alpha: 0.12),
                                   borderRadius: BorderRadius.circular(20),
                                   border: Border.all(
-                                    color: const Color(0xFF00E5FF).withValues(alpha: 0.5),
+                                    color: const Color(0xFF5BE3A1).withValues(alpha: 0.5),
                                     width: 1.2,
                                   ),
                                 ),
@@ -473,13 +473,13 @@ class _DoomHudWidgetState extends State<DoomHudWidget>
                                     Icon(
                                       Icons.alt_route_rounded,
                                       size: 13,
-                                      color: Color(0xFF00E5FF),
+                                      color: Color(0xFF5BE3A1),
                                     ),
                                     SizedBox(width: 5),
                                     Text(
                                       'MULTITASK',
                                       style: TextStyle(
-                                        color: Color(0xFF00E5FF),
+                                        color: Color(0xFF5BE3A1),
                                         fontSize: 9.5,
                                         fontWeight: FontWeight.w700,
                                         letterSpacing: 1.2,
@@ -538,7 +538,7 @@ class _DoomHudWidgetState extends State<DoomHudWidget>
                               listenable: AirGestureService.instance,
                               builder: (context, _) {
                                 final isAir = AirGestureService.instance.isEnabled;
-                                final airColor = isAir ? const Color(0xFF00E5FF) : themeColor;
+                                final airColor = isAir ? const Color(0xFF5BE3A1) : themeColor;
                                 return GestureDetector(
                                   onTap: () {
                                     HapticFeedback.mediumImpact();
@@ -603,7 +603,7 @@ class _DoomHudWidgetState extends State<DoomHudWidget>
                               builder: (context, _) {
                                 final style = SettingsService.instance.doomScreenStyle;
                                 final isArc = style == DoomScreenStyle.doomReactor;
-                                final podColor = isArc ? const Color(0xFF00E5FF) : const Color(0xFF64FFDA);
+                                final podColor = isArc ? const Color(0xFF5BE3A1) : const Color(0xFFD4AF37);
 
                                 return GestureDetector(
                                   onTap: () {
@@ -631,7 +631,7 @@ class _DoomHudWidgetState extends State<DoomHudWidget>
                                         ),
                                         const SizedBox(width: 5),
                                         Text(
-                                          isArc ? 'ARC' : 'DOOM',
+                                          isArc ? 'CORE' : 'ARMOR',
                                           style: TextStyle(
                                             color: podColor,
                                             fontSize: 9.5,
@@ -930,8 +930,8 @@ class _DoomHudWidgetState extends State<DoomHudWidget>
   /// - Translucent male holographic 3D avatar bust inspired by doom avrtar.avif
   /// - Minimal, clean, cinematic look without floating telemetry clutter
   /// - Dynamic real-time color shifting:
-  ///   * IDLE: Electric Arc Cyan (0xFF00E5FF)
-  ///   * LISTENING: Calm Pulsing Electric Cyan
+  ///   * IDLE: Electric Latverian Emerald (0xFF5BE3A1)
+  ///   * LISTENING: Calm Pulsing Latverian Emerald
   ///   * COMPUTING: High-Energy Quantum Fusion Violet-Purple (0xFFBA68C8)
   ///   * SPEAKING: Radiant Doom Amber / Solar Gold (0xFFFFB300)
   /// - Rotating elliptical holographic emitter pedestal beneath with glowing floor rings and conical light beam
@@ -957,7 +957,7 @@ class _DoomHudWidgetState extends State<DoomHudWidget>
     final avatarHeight = (arenaHeight * 0.72).clamp(320.0, 500.0);
     final avatarWidth = avatarHeight * (896 / 1200);
 
-    // Multi-color crossfade factors: Cyan (0.0) -> Purple (0.5) -> Gold (1.0)
+    // Multi-color crossfade factors: Emerald (0.0) -> Purple (0.5) -> Gold (1.0)
     final double purpleOpacity = goldFactor <= 0.5
         ? (goldFactor * 2.0).clamp(0.0, 1.0)
         : ((1.0 - goldFactor) * 2.0).clamp(0.0, 1.0);
@@ -1175,7 +1175,7 @@ class _DoomHudWidgetState extends State<DoomHudWidget>
 
     switch (_doom.phase) {
       case DoomPhase.listening:
-        color = const Color(0xFF00E5FF);
+        color = const Color(0xFF5BE3A1);
         label = 'LISTENING';
         icon = Icons.graphic_eq_rounded;
         break;
@@ -1355,7 +1355,7 @@ class _DoomHudWidgetState extends State<DoomHudWidget>
 /// Paints an ultra-minimal, aesthetic holographic quantum starfield/matrix
 class DoomCyberGridPainter extends CustomPainter {
   final Color color;
-  const DoomCyberGridPainter({this.color = const Color(0xFF00E5FF)});
+  const DoomCyberGridPainter({this.color = const Color(0xFF5BE3A1)});
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -1391,7 +1391,7 @@ class DoomCyberGridPainter extends CustomPainter {
 class DoomCornerBracketsPainter extends CustomPainter {
   final Color color;
 
-  const DoomCornerBracketsPainter({this.color = const Color(0xFF00E5FF)});
+  const DoomCornerBracketsPainter({this.color = const Color(0xFF5BE3A1)});
 
   @override
   void paint(Canvas canvas, Size size) {

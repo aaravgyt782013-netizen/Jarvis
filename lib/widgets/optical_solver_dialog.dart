@@ -34,7 +34,7 @@ class _OpticalSolverDialogState extends State<OpticalSolverDialog>
   @override
   Widget build(BuildContext context) {
     const gold = Color(0xFFFFB300);
-    const cyan = Color(0xFF00E5FF);
+    const cyan = Color(0xFF5BE3A1);
 
     return BackdropFilter(
       filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),

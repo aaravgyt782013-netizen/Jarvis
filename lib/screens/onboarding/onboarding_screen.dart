@@ -176,41 +176,40 @@ class _OnboardingScreenState extends State<OnboardingScreen>
   Widget _welcomePage(ThemeData theme) {
     return _pageShell(
       theme,
-      icon: Icons.shield_outlined,
-      title: 'Meet D.O.O.M.',
-      subtitle: 'Your next-generation Doom autonomous AI companion & phone co-pilot. '
-          'Voice-first intelligence, mid-air air gestures, live charging telemetry, '
-          'and autonomous device automation.',
+      icon: Icons.shield_moon_rounded,
+      title: 'DOOM AWAITS',
+      subtitle: 'Your personal Dr. Doom command system. '
+          'Voice-locked, hands-free, and built to carry out your orders across your phone.',
       children: [
         _featureRow(
           theme,
-          Icons.record_voice_over_rounded,
-          'Hands-Free Voice Intelligence',
-          'Speak naturally with British neural voice, daily calendar & agenda briefings, and full phone actions.',
+          Icons.mic_none_rounded,
+          'Voice Lock & Hands-Free Control',
+          'DOOM listens for your command and responds to your enrolled voice. Say "Hey Doom" and give orders naturally.',
         ),
         _featureRow(
           theme,
-          Icons.pan_tool_rounded,
-          'Doctor Doom Zero-Touch Air Gestures',
-          'Wave your hand in mid-air to skip music, hover to pause/play, or double-wave to capture screenshots.',
+          Icons.bolt_rounded,
+          'Do Many Things, Fast',
+          'Give one command or several in a row. DOOM can open apps, search, message, control settings, and handle multi-step tasks.',
         ),
         _featureRow(
           theme,
-          Icons.view_in_ar_rounded,
-          'Dual 3D Hologram HUD',
-          'Switch between the spinning Doom Reactor core and the 3D Doctor Doom hologram suit with reactive color shifts.',
+          Icons.auto_awesome_rounded,
+          'Latverian Command Console',
+          'A fresh Dr. Doom-themed HUD with live status, quick actions, and a command-first interface.',
         ),
         _featureRow(
           theme,
           Icons.security_rounded,
-          'Cyber Defense & Sentry Mode',
-          'Tactical anti-theft watchdog siren, Code Black emergency lockout, Wi-Fi device audit, and airspace radar.',
+          'Defense & Smart Tools',
+          'Sentry mode, device controls, reminders, notes, web answers, and more — all from one assistant.',
         ),
         _featureRow(
           theme,
-          Icons.translate_rounded,
-          'Polyglot Diplomat & Optical Solver',
-          'Real-time spoken translation across 14+ languages and camera HUD solver for equations, code, and bills.',
+          Icons.privacy_tip_outlined,
+          'Private By Design',
+          'Your voice profile is stored locally on this device for verification. You stay in control.',
         ),
       ],
     );

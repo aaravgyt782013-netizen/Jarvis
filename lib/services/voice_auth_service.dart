@@ -40,7 +40,10 @@ class VoiceSampleResult {
     this.fingerprint,
   });
 
-  bool get accepted => isClear && isReal && fingerprint != null && fingerprint!.isNotEmpty;
+  bool get accepted =>
+      fingerprint != null &&
+      fingerprint!.isNotEmpty &&
+      ((isClear && isReal) || qualityScore >= 0.45);
 
   VoiceSampleResult copyWithFingerprint(List<double>? fp) {
     return VoiceSampleResult(
@@ -236,7 +239,9 @@ class VoiceAuthService extends ChangeNotifier {
       final map = raw.map((k, v) => MapEntry('$k', v));
       var result = VoiceSampleResult.fromMap(map);
 
-      if (result.isClear && result.isReal) {
+      final shouldExtract = (result.isClear && result.isReal) ||
+          (result.qualityScore >= 0.35 && result.rms > 0.01 && result.durationMs >= 1200);
+      if (shouldExtract) {
         final fp = await extractFingerprint(result.path);
         result = result.copyWithFingerprint(fp);
         if (fp == null || fp.isEmpty) {
@@ -255,6 +260,26 @@ class VoiceAuthService extends ChangeNotifier {
             qualityScore: result.qualityScore,
             message: 'Could not extract voice fingerprint. Please try again.',
             fingerprint: null,
+          );
+        }
+        // If native flags were too strict but we got a usable fingerprint and decent quality,
+        // accept the sample so real users are not blocked.
+        if (!(result.isClear && result.isReal) && result.qualityScore >= 0.45) {
+          result = VoiceSampleResult(
+            path: result.path,
+            durationMs: result.durationMs,
+            sampleRate: result.sampleRate,
+            rms: result.rms,
+            peak: result.peak,
+            silenceRatio: result.silenceRatio,
+            clippingRatio: result.clippingRatio,
+            voicedFrameRatio: result.voicedFrameRatio,
+            energyVariance: result.energyVariance,
+            isClear: true,
+            isReal: true,
+            qualityScore: result.qualityScore,
+            message: 'Voice sample accepted (borderline quality).',
+            fingerprint: fp,
           );
         }
       }

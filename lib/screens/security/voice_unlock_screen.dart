@@ -119,11 +119,11 @@ class _VoiceUnlockScreenState extends State<VoiceUnlockScreen> {
                     width: 56,
                     height: 56,
                     decoration: BoxDecoration(
-                      color: const Color(0xFF00E5FF).withValues(alpha: 0.12),
+                      color: const Color(0xFF5BE3A1).withValues(alpha: 0.12),
                       borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: const Color(0xFF00E5FF).withValues(alpha: 0.35)),
+                      border: Border.all(color: const Color(0xFF5BE3A1).withValues(alpha: 0.35)),
                     ),
-                    child: const Icon(Icons.lock_open_rounded, color: Color(0xFF00E5FF), size: 28),
+                    child: const Icon(Icons.lock_open_rounded, color: Color(0xFF5BE3A1), size: 28),
                   ),
                   const SizedBox(width: 14),
                   Expanded(
@@ -153,14 +153,14 @@ class _VoiceUnlockScreenState extends State<VoiceUnlockScreen> {
                 decoration: BoxDecoration(
                   color: const Color(0xFF0A1A1F),
                   borderRadius: BorderRadius.circular(18),
-                  border: Border.all(color: const Color(0xFF00E5FF).withValues(alpha: 0.28)),
+                  border: Border.all(color: const Color(0xFF5BE3A1).withValues(alpha: 0.28)),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text('READ ALOUD',
                         style: theme.textTheme.labelLarge?.copyWith(
-                          color: const Color(0xFF00E5FF),
+                          color: const Color(0xFF5BE3A1),
                           fontWeight: FontWeight.w800,
                           letterSpacing: 1.1,
                         )),
@@ -189,7 +189,7 @@ class _VoiceUnlockScreenState extends State<VoiceUnlockScreen> {
                   children: [
                     Icon(
                       _recording ? Icons.mic_rounded : Icons.shield_outlined,
-                      color: _recording ? const Color(0xFF00E676) : const Color(0xFF00E5FF),
+                      color: _recording ? const Color(0xFF00E676) : const Color(0xFF5BE3A1),
                     ),
                     const SizedBox(width: 10),
                     Expanded(
@@ -208,16 +208,20 @@ class _VoiceUnlockScreenState extends State<VoiceUnlockScreen> {
               const Spacer(),
               Row(
                 children: [
-                  if (widget.canCancel)
-                    TextButton(
-                      onPressed: _recording ? null : widget.onUnlocked,
-                      child: const Text('Cancel'),
-                    ),
+                  TextButton(
+                    onPressed: _recording
+                        ? null
+                        : () async {
+                            await VoiceAuthService.instance.clearEnrollment();
+                            // app.dart will route to enrollment automatically.
+                          },
+                    child: Text(widget.canCancel ? 'Re-enroll' : 'Reset & re-enroll'),
+                  ),
                   const Spacer(),
                   FilledButton.icon(
                     onPressed: _recording ? null : _verify,
                     style: FilledButton.styleFrom(
-                      backgroundColor: const Color(0xFF00E5FF),
+                      backgroundColor: const Color(0xFF5BE3A1),
                       foregroundColor: Colors.black,
                       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
                     ),
