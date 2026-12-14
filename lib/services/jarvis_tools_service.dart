@@ -148,7 +148,7 @@ class JarvisToolsService {
 
     // Strip leading conversational phrases
     clean = clean.replaceAll(
-      RegExp(r'^(jarvis|search\s+for|look\s+up|google|find\s+out|tell\s+me\s+about|what\s+is|who\s+is|check\s+online\s+for)\s+', caseSensitive: false),
+      RegExp(r'^(doom|jarvis|search\s+for|look\s+up|google|find\s+out|tell\s+me\s+about|what\s+is|who\s+is|check\s+online\s+for)\s+', caseSensitive: false),
       '',
     ).trim();
 
@@ -187,7 +187,7 @@ class JarvisToolsService {
                 final pageUrl = Uri.parse(
                   'https://en.wikipedia.org/api/rest_v1/page/summary/${Uri.encodeComponent(topTitle.replaceAll(' ', '_'))}',
                 );
-                final pageResp = await _client.get(pageUrl, headers: {'User-Agent': 'JARVIS-PrivateAgent/1.0'}).timeout(const Duration(seconds: 4));
+                final pageResp = await _client.get(pageUrl, headers: {'User-Agent': 'DOOM-Android/1.0'}).timeout(const Duration(seconds: 4));
                 if (pageResp.statusCode == 200) {
                   final pageData = jsonDecode(pageResp.body);
                   final extract = pageData?['extract']?.toString() ?? '';
