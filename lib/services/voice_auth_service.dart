@@ -129,9 +129,9 @@ class VoiceAuthService extends ChangeNotifier {
 
   static const int defaultEnrollmentSamples = 3;
   static const int enrollmentRecordMs = 3800;
-  static const int verifyRecordMs = 2600;
-  static const double defaultThreshold = 0.78;
-  static const Duration sessionTrustDuration = Duration(minutes: 2);
+  static const int verifyRecordMs = 3200;
+  static const double defaultThreshold = 0.72;
+  static const Duration sessionTrustDuration = Duration(minutes: 30);
 
   final Random _random = Random();
 

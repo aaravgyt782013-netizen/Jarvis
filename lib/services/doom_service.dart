@@ -626,13 +626,13 @@ class DoomService extends ChangeNotifier {
         }
 
         // Voice Activity / Silence Debounce Timer:
-        // When awake or wake-word is present, whenever user stops speaking (silence for ~950ms),
+        // When awake or wake-word is present, whenever user stops speaking (silence for ~650ms),
         // automatically trigger command processing so the user never gets stuck waiting on Android's silence detector!
         final hasWake = _extractWakeCommand(words) != null ||
             candidates.any((c) => _extractWakeCommand(c) != null);
         if (_isAwake || hasWake) {
           _speechSilenceTimer?.cancel();
-          _speechSilenceTimer = Timer(const Duration(milliseconds: 950), () {
+          _speechSilenceTimer = Timer(const Duration(milliseconds: 650), () {
             final trimmed = _lastUserSpeech.trim();
             if (trimmed.isNotEmpty) {
               debugPrint('[DoomService] Silence debounce timer fired for: "$trimmed"');
@@ -826,26 +826,13 @@ class DoomService extends ChangeNotifier {
     if (!auth.isVoiceLockActive) return true;
     if (auth.hasRecentVerification) return true;
 
-    // Pause listening so the mic is available for verification recording.
-    await _voice.stopListening();
-    _phase = DoomPhase.thinking;
-    _statusMessage = 'VERIFYING VOICE // SECURITY CHECK';
-    notifyListeners();
-
-    final result = await auth.verifyCurrentSpeaker();
-    if (result.matched) {
-      _statusMessage = 'VOICE VERIFIED // AUTHORIZED';
-      notifyListeners();
-      return true;
-    }
-
-    debugPrint('[DoomService] Voice verification failed: ${result.message} '
-        '(similarity=${result.similarity.toStringAsFixed(3)}, threshold=${result.threshold.toStringAsFixed(3)})');
+    // Don't record a silent sample here (command audio has already passed).
+    // Require explicit unlock via the voice unlock screen.
     _phase = DoomPhase.speaking;
-    _statusMessage = 'ACCESS DENIED // VOICE MISMATCH';
-    _lastDoomSpeech = 'Voice not recognized. Access denied.';
+    _statusMessage = 'VOICE LOCK // VERIFICATION REQUIRED';
+    _lastDoomSpeech = 'Voice verification required. Please unlock with your voice.';
     notifyListeners();
-    await _voice.speak('Voice not recognized. Access denied.');
+    await _voice.speak('Voice verification required. Please unlock with your voice.');
     _standDown();
     if (_shouldListenContinuously) {
       unawaited(startListening());

@@ -1,57 +1,58 @@
 import 'package:flutter/material.dart';
 
-/// DoomAgent design system — a premium "Slate" deep theme with indigo
-/// accents, in both dark and light variants.
+/// DOOM design system — fresh dark cyber-clean theme with cyan accents.
 class AppTheme {
   AppTheme._();
 
-  // Slate palette
-  static const slate50 = Color(0xFFF8FAFC);
-  static const slate100 = Color(0xFFF1F5F9);
-  static const slate200 = Color(0xFFE2E8F0);
-  static const slate300 = Color(0xFFCBD5E1);
-  static const slate400 = Color(0xFF94A3B8);
-  static const slate500 = Color(0xFF64748B);
-  static const slate600 = Color(0xFF475569);
-  static const slate700 = Color(0xFF334155);
-  static const slate800 = Color(0xFF1E293B);
-  static const slate900 = Color(0xFF0F172A);
-  static const slate950 = Color(0xFF020617);
+  // Neutral palette
+  static const slate50 = Color(0xFFF7F8FA);
+  static const slate100 = Color(0xFFECEFF3);
+  static const slate200 = Color(0xFFD9DFE7);
+  static const slate300 = Color(0xFFB8C4D3);
+  static const slate400 = Color(0xFF8A97A8);
+  static const slate500 = Color(0xFF66758A);
+  static const slate600 = Color(0xFF4A5A70);
+  static const slate700 = Color(0xFF2C3A4D);
+  static const slate800 = Color(0xFF172131);
+  static const slate900 = Color(0xFF0E1724);
+  static const slate950 = Color(0xFF070B12);
 
   // Brand accents
-  static const indigo = Color(0xFF6366F1);
-  static const indigoLight = Color(0xFF818CF8);
-  static const success = Color(0xFF22C55E);
-  static const danger = Color(0xFFEF4444);
-  static const warning = Color(0xFFF59E0B);
+  static const indigo = Color(0xFF00D4D4);
+  static const indigoLight = Color(0xFF5CF2E8);
+  static const success = Color(0xFF3DDC97);
+  static const danger = Color(0xFFFF5C7A);
+  static const warning = Color(0xFFFFC857);
 
   static ThemeData dark() {
     final scheme = ColorScheme.fromSeed(
       seedColor: indigo,
       brightness: Brightness.dark,
-      surface: slate900,
+      surface: const Color(0xFF0B121C),
     ).copyWith(
       primary: indigoLight,
-      onPrimary: slate950,
-      surface: slate900,
-      surfaceContainerHighest: slate800,
-      onSurface: slate100,
-      onSurfaceVariant: slate400,
-      outline: slate700,
+      onPrimary: Colors.black,
+      secondary: const Color(0xFF7C8CFF),
+      surface: const Color(0xFF0B121C),
+      surfaceContainerHighest: const Color(0xFF162233),
+      onSurface: const Color(0xFFF2F6FA),
+      onSurfaceVariant: const Color(0xFF9AA8B8),
+      outline: const Color(0xFF263446),
+      error: danger,
     );
     return _base(scheme).copyWith(
-      scaffoldBackgroundColor: slate950,
-      cardColor: slate900,
+      scaffoldBackgroundColor: const Color(0xFF05080D),
+      cardColor: const Color(0xFF0D1520),
     );
   }
 
   static ThemeData light() {
     final scheme = ColorScheme.fromSeed(
-      seedColor: indigo,
+      seedColor: const Color(0xFF00A8A8),
       brightness: Brightness.light,
       surface: slate50,
     ).copyWith(
-      primary: const Color(0xFF4F46E5),
+      primary: const Color(0xFF008B8B),
       surface: slate50,
       surfaceContainerHighest: Colors.white,
       onSurface: slate900,
@@ -59,7 +60,7 @@ class AppTheme {
       outline: slate300,
     );
     return _base(scheme).copyWith(
-      scaffoldBackgroundColor: slate50,
+      scaffoldBackgroundColor: const Color(0xFFF4F7FA),
       cardColor: Colors.white,
     );
   }
@@ -71,37 +72,39 @@ class AppTheme {
       appBarTheme: AppBarTheme(
         centerTitle: false,
         elevation: 0,
+        scrolledUnderElevation: 0,
         backgroundColor: Colors.transparent,
         foregroundColor: scheme.onSurface,
         titleTextStyle: TextStyle(
           color: scheme.onSurface,
           fontSize: 20,
-          fontWeight: FontWeight.w700,
-          letterSpacing: -0.3,
+          fontWeight: FontWeight.w800,
+          letterSpacing: -0.2,
         ),
       ),
       cardTheme: CardThemeData(
         elevation: 0,
         margin: EdgeInsets.zero,
+        color: scheme.surface,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-          side: BorderSide(color: scheme.outline.withValues(alpha: 0.4)),
+          borderRadius: BorderRadius.circular(20),
+          side: BorderSide(color: scheme.outline.withValues(alpha: 0.35)),
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: scheme.surfaceContainerHighest,
+        fillColor: scheme.surfaceContainerHighest.withValues(alpha: 0.7),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(16),
           borderSide: BorderSide.none,
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-          borderSide: BorderSide(color: scheme.outline.withValues(alpha: 0.5)),
+          borderRadius: BorderRadius.circular(16),
+          borderSide: BorderSide(color: scheme.outline.withValues(alpha: 0.35)),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-          borderSide: BorderSide(color: scheme.primary, width: 1.6),
+          borderRadius: BorderRadius.circular(16),
+          borderSide: BorderSide(color: scheme.primary, width: 1.4),
         ),
         contentPadding:
             const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
@@ -109,21 +112,29 @@ class AppTheme {
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
           shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+          textStyle: const TextStyle(fontWeight: FontWeight.w700),
         ),
       ),
       chipTheme: ChipThemeData(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-        side: BorderSide(color: scheme.outline.withValues(alpha: 0.5)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        side: BorderSide(color: scheme.outline.withValues(alpha: 0.35)),
       ),
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       ),
       dividerTheme: DividerThemeData(
-        color: scheme.outline.withValues(alpha: 0.4),
+        color: scheme.outline.withValues(alpha: 0.25),
         thickness: 1,
+      ),
+      navigationBarTheme: NavigationBarThemeData(
+        backgroundColor: scheme.surface,
+        indicatorColor: scheme.primary.withValues(alpha: 0.16),
+        labelTextStyle: WidgetStatePropertyAll(
+          TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: scheme.onSurfaceVariant),
+        ),
       ),
     );
   }

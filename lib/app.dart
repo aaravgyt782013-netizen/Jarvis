@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'screens/home/home_screen.dart';
 import 'screens/onboarding/onboarding_screen.dart';
 import 'screens/security/voice_enrollment_screen.dart';
+import 'screens/security/voice_unlock_screen.dart';
 import 'services/charging_telemetry_service.dart';
 import 'services/settings_service.dart';
 import 'services/voice_auth_service.dart';
@@ -80,8 +81,10 @@ class _DoomAgentAppState extends State<DoomAgentApp> with WidgetsBindingObserver
   @override
   Widget build(BuildContext context) {
     final needsOnboarding = !_settings.onboardingComplete;
-    final needsVoiceEnrollment =
-        _settings.onboardingComplete && !_voiceAuth.isEnrolled;
+    final needsVoiceEnrollment = _settings.onboardingComplete && !_voiceAuth.isEnrolled;
+    final needsVoiceUnlock = _settings.onboardingComplete &&
+        _voiceAuth.isVoiceLockActive &&
+        !_voiceAuth.hasRecentVerification;
 
     return MaterialApp(
       navigatorKey: DoomAgentApp.navigatorKey,
@@ -94,7 +97,9 @@ class _DoomAgentAppState extends State<DoomAgentApp> with WidgetsBindingObserver
           ? OnboardingScreen(onFinished: () => setState(() {}))
           : needsVoiceEnrollment
               ? VoiceEnrollmentScreen(onEnrolled: () => setState(() {}))
-              : const HomeScreen(),
+              : needsVoiceUnlock
+                  ? VoiceUnlockScreen(onUnlocked: () => setState(() {}))
+                  : const HomeScreen(),
     );
   }
 }

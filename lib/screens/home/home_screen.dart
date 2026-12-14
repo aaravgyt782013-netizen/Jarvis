@@ -699,6 +699,56 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         ),
       );
     }
+    if (_executor.logs.isEmpty) {
+      final isAgent = _mode == AppMode.agent;
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(28),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 84,
+                height: 84,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: LinearGradient(
+                    colors: [
+                      theme.colorScheme.primary.withValues(alpha: 0.28),
+                      theme.colorScheme.primary.withValues(alpha: 0.06),
+                    ],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  ),
+                  border: Border.all(color: theme.colorScheme.primary.withValues(alpha: 0.35)),
+                ),
+                child: Icon(
+                  isAgent ? Icons.auto_awesome_rounded : Icons.chat_bubble_outline_rounded,
+                  color: theme.colorScheme.primary,
+                  size: 38,
+                ),
+              ),
+              const SizedBox(height: 18),
+              Text(
+                isAgent ? 'Ready to act' : 'Ready to chat',
+                style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                isAgent
+                    ? 'Tell DOOM what to do on your phone. It can open apps, tap, type, and complete tasks.'
+                    : 'Ask DOOM anything. Use Agent mode when you want it to control your device.',
+                textAlign: TextAlign.center,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                  height: 1.45,
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
     return ListView.builder(
       controller: _scrollController,
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
@@ -812,15 +862,15 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                         gradient: LinearGradient(
                           colors: [
                             theme.colorScheme.primary,
-                            const Color(0xFF4F46E5),
+                            theme.colorScheme.primary.withValues(alpha: 0.65),
                           ],
                         ),
                         shape: BoxShape.circle,
                         boxShadow: [
                           BoxShadow(
-                            color: theme.colorScheme.primary.withValues(alpha: 0.35),
-                            blurRadius: 8,
-                            offset: const Offset(0, 2),
+                            color: theme.colorScheme.primary.withValues(alpha: 0.30),
+                            blurRadius: 10,
+                            offset: const Offset(0, 3),
                           ),
                         ],
                       ),
