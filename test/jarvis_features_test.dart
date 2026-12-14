@@ -362,7 +362,7 @@ void main() {
       expect(JarvisService.extractWakeCommand('What are today to new headlines'), isNull);
     });
 
-    test('Accurately detects Jarvis wake phrases and extracts user commands', () {
+    test('Accurately detects DOOM wake phrases and extracts user commands', () {
       // User says: "Hey Doom what are today to new headlines"
       expect(
         JarvisService.extractWakeCommand('Hey Doom, what are today to new headlines'),
@@ -384,19 +384,19 @@ void main() {
 
     test('Recognizes stand-alone wake greetings', () {
       expect(JarvisService.extractWakeCommand('Hey Doom'), '');
-      expect(JarvisService.extractWakeCommand('Hey, Jarvis'), '');
+      expect(JarvisService.extractWakeCommand('Hey, Doom'), '');
       expect(JarvisService.extractWakeCommand('Doom!'), '');
       expect(JarvisService.extractWakeCommand('Hello Doom'), '');
       expect(JarvisService.extractWakeCommand('Hello, Doom!'), '');
       expect(JarvisService.extractWakeCommand('Ok Doom'), '');
       expect(JarvisService.extractWakeCommand('Hi Doom'), '');
-      expect(JarvisService.extractWakeCommand('Hey Javis'), '');
+      expect(JarvisService.extractWakeCommand('Hey Javis'), isNull);
       expect(JarvisService.extractWakeCommand('Wake up Doom'), '');
       expect(JarvisService.extractWakeCommand('Doom wake up'), '');
-      expect(JarvisService.extractWakeCommand('Hey service'), '');
-      expect(JarvisService.extractWakeCommand('Hey Travis'), '');
-      expect(JarvisService.extractWakeCommand('Hey Davis'), '');
-      expect(JarvisService.extractWakeCommand('Hey Davies'), '');
+      expect(JarvisService.extractWakeCommand('Hey service'), isNull);
+      expect(JarvisService.extractWakeCommand('Hey Travis'), isNull);
+      expect(JarvisService.extractWakeCommand('Hey Davis'), isNull);
+      expect(JarvisService.extractWakeCommand('Hey Davies'), isNull);
     });
   });
 
