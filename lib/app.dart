@@ -69,7 +69,7 @@ class _PrivateAgentAppState extends State<PrivateAgentApp> {
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light(),
       darkTheme: AppTheme.dark(),
-      themeMode: _settings.themeMode,
+      themeMode: ThemeMode.dark,
       home: _settings.onboardingComplete
           ? const HomeScreen()
           : OnboardingScreen(onFinished: () => setState(() {})),
