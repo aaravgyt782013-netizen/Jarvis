@@ -49,15 +49,29 @@ jobs:
         continue-on-error: true
 
       - name: Build release APK
-        run: flutter build apk --release
+        id: build_apk
+        run: |
+          set -o pipefail
+          flutter build apk --release 2>&1 | tee /tmp/build_apk.log
+        continue-on-error: true
+
+      - name: Upload build log artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log
+          path: /tmp/build_apk.log
+          if-no-files-found: ignore
 
       - name: Prepare APK artifact
+        if: steps.build_apk.outcome == 'success'
         run: |
           mkdir -p dist
           cp build/app/outputs/flutter-apk/app-release.apk dist/doom-agent-latest.apk
           ls -lh dist/
 
       - name: Upload APK artifact
+        if: steps.build_apk.outcome == 'success'
         uses: actions/upload-artifact@v4
         with:
           name: doom-release-apk
@@ -65,7 +79,7 @@ jobs:
           if-no-files-found: error
 
       - name: Publish latest APK to GitHub Releases
-        if: github.event_name != 'pull_request'
+        if: steps.build_apk.outcome == 'success' && github.event_name != 'pull_request'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -77,3 +91,19 @@ jobs:
             --notes "Automated latest DOOM APK build from commit ${GITHUB_SHA} on branch ${GITHUB_REF_NAME}." \
             --latest \
             --target "${GITHUB_SHA}"
+
+      - name: Publish build log on failure
+        if: steps.build_apk.outcome == 'failure' && github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tail -300 /tmp/build_apk.log > /tmp/build_tail.txt || true
+          gh release delete build-failed --repo "${GITHUB_REPOSITORY}" --yes --cleanup-tag || true
+          git tag -d build-failed || true
+          gh release create build-failed /tmp/build_apk.log /tmp/build_tail.txt \
+            --repo "${GITHUB_REPOSITORY}" \
+            --title "Build Failed (debug log)" \
+            --notes "Automated build failed for ${GITHUB_SHA} on ${GITHUB_REF_NAME}. See attached logs." \
+            --prerelease \
+            --target "${GITHUB_SHA}"
+          exit 1
