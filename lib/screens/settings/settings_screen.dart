@@ -925,7 +925,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               color: const Color(0xFF8DAF35).withValues(alpha: 0.16),
               borderRadius: BorderRadius.circular(12),
             ),
-            child: const Icon(Icons.shield_moon_rounded, color: Color(0xFFB7D85A)),
+            child: const Icon(Icons.shield_rounded, color: Color(0xFFB7D85A)),
           ),
           const SizedBox(width: 12),
           const Expanded(
