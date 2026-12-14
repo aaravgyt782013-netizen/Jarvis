@@ -597,7 +597,7 @@ class _JarvisHudWidgetState extends State<JarvisHudWidget>
                             ),
                             const SizedBox(width: 8),
 
-                            // 5. Screen Style (Jarvis vs Arc)
+                            // 5. Screen Style (DOOM mask vs emerald core)
                             ListenableBuilder(
                               listenable: SettingsService.instance,
                               builder: (context, _) {
@@ -631,7 +631,7 @@ class _JarvisHudWidgetState extends State<JarvisHudWidget>
                                         ),
                                         const SizedBox(width: 5),
                                         Text(
-                                          isArc ? 'ARC' : 'DOOM',
+                                          isArc ? 'CORE' : 'DOOM',
                                           style: TextStyle(
                                             color: podColor,
                                             fontSize: 9.5,
