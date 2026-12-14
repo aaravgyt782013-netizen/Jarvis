@@ -18,6 +18,8 @@ class VoiceService {
 
   static const MethodChannel _nativeSpeechChannel =
       MethodChannel('com.privateagent/speech');
+  static const MethodChannel _keepAliveChannel =
+      MethodChannel('com.privateagent/keepalive');
   final FlutterTts _tts = FlutterTts();
 
   bool _speechReady = false;
@@ -202,6 +204,11 @@ class VoiceService {
   }) async {
     if (!await initSpeech()) return false;
     onSpeechResult = onResult;
+    // Keep a visible Android foreground session for user-enabled background listening.
+    if (continuous && SettingsService.instance.jarvisAlwaysOn) {
+      try { await _keepAliveChannel.invokeMethod<bool>('start'); }
+      catch (e) { debugPrint('[VoiceService] DOOM foreground service start failed: $e'); }
+    }
     if (_listening && continuous && !manual) {
       // Already running continuous listening loop
       return true;
@@ -242,6 +249,9 @@ class VoiceService {
     try {
       await _nativeSpeechChannel.invokeMethod('stopListening');
     } catch (_) {}
+    if (!SettingsService.instance.jarvisAlwaysOn) {
+      try { await _keepAliveChannel.invokeMethod<bool>('stop'); } catch (_) {}
+    }
   }
 
   /// Sanitizes text so speech synthesizers pronounce acronyms like Jarvis naturally
