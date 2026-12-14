@@ -851,32 +851,15 @@ class _JarvisHudWidgetState extends State<JarvisHudWidget>
                   ),
                 ),
 
-                // C. Rotating 3D Consciousness Matrix Sphere (Color Cross-fade)
+                // C. DOOM's forged emerald command core.
                 Transform.rotate(
                   angle: _ringsController.value * 2 * math.pi * 0.25,
-                  child: Stack(
-                    children: [
-                      // Cyan Layer (Active when Listening / Idle)
-                      Opacity(
-                        opacity: (1.0 - goldFactor).clamp(0.0, 1.0),
-                        child: Image.asset(
-                          'assets/images/jarvis_core_cyan.png',
-                          width: sphereDiameter,
-                          height: sphereDiameter,
-                          fit: BoxFit.contain,
-                        ),
-                      ),
-                      // Gold Layer (Active when Speaking, directly matching jarvi.jpg)
-                      Opacity(
-                        opacity: goldFactor.clamp(0.0, 1.0),
-                        child: Image.asset(
-                          'assets/images/jarvis_core_gold.png',
-                          width: sphereDiameter,
-                          height: sphereDiameter,
-                          fit: BoxFit.contain,
-                        ),
-                      ),
-                    ],
+                  child: CustomPaint(
+                    size: Size(sphereDiameter, sphereDiameter),
+                    painter: DoomCorePainter(
+                      accent: themeColor,
+                      pulse: _pulseController.value,
+                    ),
                   ),
                 ),
 
@@ -2252,5 +2235,83 @@ class DoomMaskPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant DoomMaskPainter oldDelegate) =>
+      oldDelegate.accent != accent || oldDelegate.pulse != pulse;
+}
+
+
+/// Emerald command-core emblem used by the alternate DOOM HUD.
+class DoomCorePainter extends CustomPainter {
+  const DoomCorePainter({required this.accent, required this.pulse});
+
+  final Color accent;
+  final double pulse;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final c = Offset(size.width / 2, size.height / 2);
+    final r = math.min(size.width, size.height) * 0.39;
+    final glow = (0.30 + pulse * 0.45).clamp(0.0, 1.0).toDouble();
+
+    canvas.drawCircle(c, r * 1.18, Paint()
+      ..color = accent.withValues(alpha: 0.10 + glow * 0.08)
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 24));
+    canvas.drawCircle(c, r, Paint()
+      ..shader = const RadialGradient(
+        colors: [Color(0xFF344A38), Color(0xFF101A13), Color(0xFF050806)],
+      ).createShader(Rect.fromCircle(center: c, radius: r)));
+    canvas.drawCircle(c, r, Paint()
+      ..color = accent.withValues(alpha: 0.9)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.2);
+    canvas.drawCircle(c, r * 0.83, Paint()
+      ..color = const Color(0xFFBFC8C1).withValues(alpha: 0.55)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.0);
+
+    for (var i = 0; i < 8; i++) {
+      final angle = i * math.pi / 4;
+      final p1 = Offset(c.dx + math.cos(angle) * r * 0.88,
+          c.dy + math.sin(angle) * r * 0.88);
+      final p2 = Offset(c.dx + math.cos(angle) * r * 1.08,
+          c.dy + math.sin(angle) * r * 1.08);
+      canvas.drawLine(p1, p2, Paint()
+        ..color = const Color(0xFFBFC8C1)
+        ..strokeWidth = 2.0
+        ..strokeCap = StrokeCap.square);
+    }
+
+    final shield = Path()
+      ..moveTo(c.dx, c.dy - r * 0.64)
+      ..lineTo(c.dx + r * 0.46, c.dy - r * 0.30)
+      ..lineTo(c.dx + r * 0.36, c.dy + r * 0.34)
+      ..lineTo(c.dx, c.dy + r * 0.64)
+      ..lineTo(c.dx - r * 0.36, c.dy + r * 0.34)
+      ..lineTo(c.dx - r * 0.46, c.dy - r * 0.30)
+      ..close();
+    canvas.drawPath(shield, Paint()
+      ..shader = const LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [Color(0xFFD9E0D9), Color(0xFF738078), Color(0xFF26332B)],
+      ).createShader(Rect.fromCircle(center: c, radius: r * 0.7)));
+    canvas.drawPath(shield, Paint()
+      ..color = accent
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.6);
+
+    final eyes = Paint()
+      ..color = const Color(0xFFB32636)
+      ..strokeWidth = r * 0.055
+      ..strokeCap = StrokeCap.round
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4);
+    canvas.drawLine(Offset(c.dx - r * 0.28, c.dy - r * 0.12),
+        Offset(c.dx - r * 0.06, c.dy - r * 0.08), eyes);
+    canvas.drawLine(Offset(c.dx + r * 0.06, c.dy - r * 0.08),
+        Offset(c.dx + r * 0.28, c.dy - r * 0.12), eyes);
+    canvas.drawCircle(c, r * 0.055, Paint()..color = accent.withValues(alpha: glow));
+  }
+
+  @override
+  bool shouldRepaint(covariant DoomCorePainter oldDelegate) =>
       oldDelegate.accent != accent || oldDelegate.pulse != pulse;
 }
