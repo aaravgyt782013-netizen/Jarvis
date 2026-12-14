@@ -32,7 +32,7 @@
 Unlike conventional voice assistants that merely return web searches or canned voice responses, D.O.O.M acts as a true autonomous operator on your smartphone. By coupling on-device accessibility inspection, native sensor hardware access, multimodal machine vision, and OpenAI-compatible LLM backends (cloud or 100% offline via Ollama), D.O.O.M can:
 
 - **Operate Any Application Hands-Free**: Read screen hierarchies, synthesize user intentions, and execute multi-step touch interactions (tap, type, scroll, swipe) autonomously.
-- **Project Dual Cinematic 3D Holograms**: Render an interactive gyroscopic Arc Reactor consciousness core or a translucent 3D Iron Man hologram suit bust with dynamic audio-reactive aura colors.
+- **Project Dual Cinematic 3D Holograms**: Render an interactive gyroscopic Arc Reactor consciousness core or a translucent 3D Doctor Doom hologram suit bust with dynamic audio-reactive aura colors.
 - **Sense Your Physical Environment**: Detect mid-air hand gestures using optical proximity hardware, monitor room movement using accelerometer watchdog sentries, and calculate aircraft overhead via ADS-B telemetry.
 - **Evolve and Self-Improve (Hermes Engine)**: Distill repetitive app interactions into executable macro skills and persist learned operator preferences across `SOUL.md`, `USER.md`, and `AGENT.md` context files.
 - **Guarantee Complete Privacy**: Built with a strict **Local-First Privacy Architecture** with zero embedded trackers, zero telemetry analytics, and complete compatibility with fully offline, on-device Ollama instances.
@@ -67,7 +67,7 @@ The following architecture diagram illustrates how D.O.O.M coordinates Flutter U
 ```mermaid
 flowchart TD
     subgraph UI ["User Interface Layer (Flutter / Liquid Glass)"]
-        HUD["Dual 3D Hologram HUD\n(Arc Reactor & Iron Man Hologram)"]
+        HUD["Dual 3D Hologram HUD\n(Arc Reactor & Doctor Doom Hologram)"]
         Chat["Streaming Chat View\n(SSE Token Stream + Markdown)"]
         Overlay["System Floating Overlay\n(Arc Reactor Bubble / Triage)"]
         Modals["Stark Dialogs\n(Radar / Optical / Air Gestures / Code Black)"]
@@ -179,7 +179,7 @@ Both HUD modes continuously monitor acoustic volume and processing phases, smoot
 
 ---
 
-## 🚀 The 9 Stark Superpowers Suite
+## 🚀 The 9 DOOM Tactical Systems Suite
 
 D.O.O.M is armed with an elite arsenal of 9 specialized cybernetic superpower capabilities built directly on top of Android hardware:
 
@@ -187,7 +187,7 @@ D.O.O.M is armed with an elite arsenal of 9 specialized cybernetic superpower ca
 ┌────────────────────────────────────────────────────────────────────────┐
 │                        STARK SUPERPOWERS SUITE                         │
 ├──────────────────────────────────┬─────────────────────────────────────┤
-│ 🖐️ Iron Man Air Gestures         │ Zero-touch mid-air proximity sensor │
+│ 🖐️ DOOM Air Gestures         │ Zero-touch mid-air proximity sensor │
 │ ⚡ Arc Reactor Telemetry         │ Cinematic plug-in HUD & wattage     │
 │ 🌐 Polyglot Diplomat             │ Real-time two-way voice translation │
 │ 🎭 "Code Black" Lockout          │ Anti-prying kernel panic deception  │
@@ -199,7 +199,7 @@ D.O.O.M is armed with an elite arsenal of 9 specialized cybernetic superpower ca
 └──────────────────────────────────┴─────────────────────────────────────┘
 ```
 
-### 1. 🖐️ Iron Man Zero-Touch Air Gestures
+### 1. 🖐️ Doctor Doom Zero-Touch Air Gestures
 Control your phone in mid-air without ever smudging the screen.
 - **Hardware Integration**: Hooks into the physical optical proximity sensor via `Sensor.TYPE_PROXIMITY` in Android native Kotlin.
 - **Gestures Supported**:
@@ -209,7 +209,7 @@ Control your phone in mid-air without ever smudging the screen.
   - **✌️ Double Wave**: Snaps an instant high-resolution system screenshot.
 - **HUD Calibration**: Tap **`[🖐️ AIR GESTURES]`** on the HUD to launch the live proximity radar calibration dialog.
 
-### 2. ⚡ Arc Reactor Charging Telemetry
+### 2. ⚡ DOOM Core Charging Telemetry
 Cinematic power coupling feedback whenever you connect your device.
 - **Automated Detection**: Listens to Android system `ACTION_POWER_CONNECTED` broadcasts.
 - **Cinematic Reactor Popup**: Renders a spinning tritium fusion core with magnetic stator rings and counter-rotating stabilization fields.
