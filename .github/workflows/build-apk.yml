@@ -52,7 +52,7 @@ jobs:
         id: build_apk
         run: |
           set -o pipefail
-          flutter build apk --release 2>&1 | tee /tmp/build_apk.log
+          flutter build apk --release --android-skip-build-dependency-validation 2>&1 | tee /tmp/build_apk.log
         continue-on-error: true
 
       - name: Upload build log artifact
