@@ -340,10 +340,9 @@ class JarvisService extends ChangeNotifier {
     // - standalone (jarvis | javis | jervis | jarves | jarvice | charvis | garvis | jarvi)
     // - (wake up jarvis | jarvis wake up | jarvis please)
     final wakePattern = RegExp(
-      r'\\b(?:(?:hey|hello|hi|okay|ok|yo|listen|wake\\s+up|dear)\\s+doom|doom\\s+(?:wake\\s+up|please|online)|doom)\\b',
+      r'\b(?:(?:hey|hello|hi|okay|ok|yo|listen|wake\s+up|dear)\s+doom|doom\s+(?:wake\s+up|please|online)|doom)\b',
       caseSensitive: false,
     );
-
     final match = wakePattern.firstMatch(normalized);
     if (match == null) return null;
 
