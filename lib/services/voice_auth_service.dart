@@ -198,7 +198,7 @@ class VoiceAuthService extends ChangeNotifier {
   }
 
   Future<void> setThreshold(double value) async {
-    _threshold = value.clamp(0.60, 0.95);
+    _threshold = value.clamp(0.60, 0.95).toDouble();
     final prefs = await SharedPreferences.getInstance();
     await prefs.setDouble(_kThreshold, _threshold);
     notifyListeners();
@@ -486,6 +486,6 @@ class VoiceAuthService extends ChangeNotifier {
     final denom = sqrt(na) * sqrt(nb);
     if (denom <= 1e-9) return 0.0;
     final cosine = dot / denom;
-    return ((cosine + 1.0) / 2.0).clamp(0.0, 1.0);
+    return ((cosine + 1.0) / 2.0).clamp(0.0, 1.0).toDouble();
   }
 }

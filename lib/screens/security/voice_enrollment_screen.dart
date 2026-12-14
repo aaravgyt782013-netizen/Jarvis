@@ -77,7 +77,7 @@ class _VoiceEnrollmentScreenState extends State<VoiceEnrollmentScreen> {
         return;
       }
       setState(() {
-        _secondsLeft = (_secondsLeft - 1).clamp(0, 999);
+        _secondsLeft = (_secondsLeft - 1).clamp(0, 999).toInt();
       });
       if (_secondsLeft <= 0) t.cancel();
     });
@@ -156,7 +156,7 @@ class _VoiceEnrollmentScreenState extends State<VoiceEnrollmentScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final progress = (_acceptedFingerprints.length / _requiredSamples).clamp(0.0, 1.0);
+    final progress = (_acceptedFingerprints.length / _requiredSamples).clamp(0.0, 1.0).toDouble();
     final last = _results.isNotEmpty ? _results.last : null;
 
     return Scaffold(
