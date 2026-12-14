@@ -81,7 +81,7 @@ void main() {
       expect(settings.themeMode, ThemeMode.dark);
     });
 
-    test('persists the interaction mode, defaulting to agent', () async {
+    test('persists the interaction mode, defaulting to DOOM', () async {
       SharedPreferences.setMockInitialValues({});
       final settings = SettingsService.instance;
       await settings.init();
