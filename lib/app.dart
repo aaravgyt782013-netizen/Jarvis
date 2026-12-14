@@ -49,11 +49,9 @@ class _DoomAgentAppState extends State<DoomAgentApp> with WidgetsBindingObserver
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.paused ||
-        state == AppLifecycleState.detached) {
-      // Require fresh voice verification when app returns.
-      _voiceAuth.clearSessionVerification();
-    }
+    // Intentionally no lock on pause/background.
+    // Locking on pause caused the app to demand voice unlock every time the
+    // user briefly switched apps. Session trust expiry handles re-verification.
   }
 
   void _onChargingHudTriggered() {

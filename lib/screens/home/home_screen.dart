@@ -1,4 +1,5 @@
 import 'dart:ui';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_overlay_window/flutter_overlay_window.dart';
 import 'package:intl/intl.dart';
@@ -281,7 +282,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             child: _mode == AppMode.doom
                 ? Column(
                     children: [
+                      _doomStatusStrip(theme),
                       const Expanded(child: DoomHudWidget()),
+                      _quickActionsRow(theme),
                       _inputBar(theme),
                     ],
                   )
@@ -797,6 +800,120 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       ),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       onPressed: onTap,
+    );
+  }
+
+  Widget _doomStatusStrip(ThemeData theme) {
+    return ListenableBuilder(
+      listenable: Listenable.merge([DoomService.instance, _voice.listeningNotifier]),
+      builder: (context, _) {
+        final doom = DoomService.instance;
+        final phase = doom.phase;
+        final listening = _voice.listeningNotifier.value;
+        final Color dotColor;
+        final String label;
+        switch (phase) {
+          case DoomPhase.listening:
+            dotColor = const Color(0xFF5BE3A1);
+            label = 'LISTENING';
+            break;
+          case DoomPhase.thinking:
+            dotColor = const Color(0xFFD4AF37);
+            label = 'THINKING';
+            break;
+          case DoomPhase.executing:
+            dotColor = const Color(0xFF5BE3A1);
+            label = 'EXECUTING';
+            break;
+          case DoomPhase.speaking:
+            dotColor = const Color(0xFF7DD3FC);
+            label = 'SPEAKING';
+            break;
+          case DoomPhase.idle:
+          default:
+            dotColor = listening ? const Color(0xFF5BE3A1) : theme.colorScheme.outline;
+            label = listening ? 'STANDBY (LISTENING)' : 'STANDBY';
+        }
+        return Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            decoration: BoxDecoration(
+              color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.35),
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: dotColor.withValues(alpha: 0.25)),
+            ),
+            child: Row(
+              children: [
+                Container(
+                  width: 8,
+                  height: 8,
+                  decoration: BoxDecoration(color: dotColor, shape: BoxShape.circle),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    label,
+                    style: TextStyle(
+                      color: dotColor,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: 1.2,
+                    ),
+                  ),
+                ),
+                Text(
+                  doom.statusMessage,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: theme.colorScheme.onSurfaceVariant,
+                    fontSize: 10,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _quickActionsRow(ThemeData theme) {
+    final actions = <Map<String, String>>[
+      {'label': 'Status', 'cmd': 'What is my battery and time?'},
+      {'label': 'Wi-Fi', 'cmd': 'Open Wi-Fi settings'},
+      {'label': 'YouTube', 'cmd': 'Open YouTube'},
+      {'label': 'WhatsApp', 'cmd': 'Open WhatsApp'},
+      {'label': 'Flashlight', 'cmd': 'Turn on flashlight'},
+      {'label': 'Screenshot', 'cmd': 'Take a screenshot'},
+      {'label': 'Play music', 'cmd': 'Play music'},
+      {'label': 'Help', 'cmd': 'What can you do?'},
+    ];
+    return SizedBox(
+      height: 44,
+      child: ListView.separated(
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+        scrollDirection: Axis.horizontal,
+        itemCount: actions.length,
+        separatorBuilder: (_, __) => const SizedBox(width: 8),
+        itemBuilder: (context, i) {
+          final a = actions[i];
+          return ActionChip(
+            label: Text(a['label']!),
+            onPressed: _busy ? null : () => _submit(a['cmd']!),
+            visualDensity: VisualDensity.compact,
+            backgroundColor: theme.colorScheme.primary.withValues(alpha: 0.08),
+            side: BorderSide(color: theme.colorScheme.primary.withValues(alpha: 0.25)),
+            labelStyle: TextStyle(
+              color: theme.colorScheme.primary,
+              fontWeight: FontWeight.w700,
+              fontSize: 12,
+            ),
+          );
+        },
+      ),
     );
   }
 

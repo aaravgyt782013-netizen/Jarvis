@@ -202,13 +202,13 @@ class SettingsService extends ChangeNotifier {
   /// ([AppMode.agent]), treats them as plain conversation
   /// ([AppMode.chat]), or enters voice-first hands-free ([AppMode.doom]).
   AppMode get appMode {
-    final raw = _prefs?.getString('ui_app_mode') ?? 'agent';
+    final raw = _prefs?.getString('ui_app_mode') ?? 'doom';
     // Backward compat for older saved mode names.
     if (raw == 'genie') return AppMode.agent;
     if (raw == 'jarvis') return AppMode.doom;
     return AppMode.values.firstWhere(
       (m) => m.name == raw,
-      orElse: () => AppMode.agent,
+      orElse: () => AppMode.doom,
     );
   }
 
