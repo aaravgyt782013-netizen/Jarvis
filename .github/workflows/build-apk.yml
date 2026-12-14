@@ -98,12 +98,19 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           tail -300 /tmp/build_apk.log > /tmp/build_tail.txt || true
+          {
+            echo "Automated build failed for ${GITHUB_SHA} on ${GITHUB_REF_NAME}."
+            echo
+            echo '```'
+            cat /tmp/build_tail.txt
+            echo '```'
+          } > /tmp/build_notes.md
           gh release delete build-failed --repo "${GITHUB_REPOSITORY}" --yes --cleanup-tag || true
           git tag -d build-failed || true
           gh release create build-failed /tmp/build_apk.log /tmp/build_tail.txt \
             --repo "${GITHUB_REPOSITORY}" \
             --title "Build Failed (debug log)" \
-            --notes "Automated build failed for ${GITHUB_SHA} on ${GITHUB_REF_NAME}. See attached logs." \
+            --notes-file /tmp/build_notes.md \
             --prerelease \
             --target "${GITHUB_SHA}"
           exit 1
