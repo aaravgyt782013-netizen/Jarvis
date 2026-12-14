@@ -86,7 +86,7 @@ void main() {
       final settings = SettingsService.instance;
       await settings.init();
 
-      expect(settings.appMode, AppMode.agent);
+      expect(settings.appMode, AppMode.jarvis);
 
       await settings.setAppMode(AppMode.chat);
       expect(settings.appMode, AppMode.chat);
