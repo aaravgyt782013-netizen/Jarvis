@@ -254,7 +254,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
                 _sectionHeader(
                   icon: Icons.shield_rounded,
-                  title: 'Autonomous J.A.R.V.I.S. Core',
+                  title: 'DOOM Core',
                   color: const Color(0xFFB7D85A),
                 ),
                 _jarvisCard(),
@@ -263,7 +263,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 _sectionHeader(
                   icon: Icons.security_rounded,
                   title: 'Permissions & Telemetry Inboxes',
-                  color: const Color(0xFF38BDF8),
+                  color: const Color(0xFFBFC8C1),
                 ),
                 _permissionsCard(),
                 const SizedBox(height: 22),
@@ -271,7 +271,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 _sectionHeader(
                   icon: Icons.smart_toy_rounded,
                   title: 'Device Automation Agent',
-                  color: const Color(0xFFA78BFA),
+                  color: const Color(0xFF8DAF35),
                 ),
                 _agentCard(),
                 const SizedBox(height: 22),
@@ -279,7 +279,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 _sectionHeader(
                   icon: Icons.send_rounded,
                   title: 'Telegram Remote Bridge',
-                  color: const Color(0xFF0EA5E9),
+                  color: const Color(0xFFB32636),
                 ),
                 _telegramCard(),
                 const SizedBox(height: 22),
@@ -287,7 +287,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 _sectionHeader(
                   icon: Icons.palette_outlined,
                   title: 'Appearance & Visual Theme',
-                  color: const Color(0xFFF472B6),
+                  color: const Color(0xFFB32636),
                 ),
                 _appearanceCard(),
               ],
@@ -917,90 +917,34 @@ class _SettingsScreenState extends State<SettingsScreen> {
     return GlassCard(
       borderRadius: 22,
       padding: const EdgeInsets.all(18),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: Row(
         children: [
-          const Text(
-            'Theme Preference',
-            style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700),
+          Container(
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(
+              color: const Color(0xFF8DAF35).withValues(alpha: 0.16),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: const Icon(Icons.shield_moon_rounded, color: Color(0xFFB7D85A)),
           ),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(
-                child: _themeOption(
-                  mode: ThemeMode.system,
-                  label: 'System',
-                  icon: Icons.brightness_auto_rounded,
+          const SizedBox(width: 12),
+          const Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('DOOM Obsidian Interface', style: TextStyle(fontWeight: FontWeight.w700)),
+                SizedBox(height: 4),
+                Text(
+                  'The signature dark armor palette is fixed across the app for a consistent DOOM identity.',
+                  style: TextStyle(fontSize: 12),
                 ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: _themeOption(
-                  mode: ThemeMode.light,
-                  label: 'Light',
-                  icon: Icons.light_mode_rounded,
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: _themeOption(
-                  mode: ThemeMode.dark,
-                  label: 'Dark',
-                  icon: Icons.dark_mode_rounded,
-                ),
-              ),
-            ],
+              ],
+            ),
           ),
+          const Text('DARK', style: TextStyle(color: Color(0xFFB7D85A), fontWeight: FontWeight.w800, letterSpacing: 1)),
         ],
       ),
     );
   }
 
-  Widget _themeOption({
-    required ThemeMode mode,
-    required String label,
-    required IconData icon,
-  }) {
-    final isSelected = _settings.themeMode == mode;
-    final theme = Theme.of(context);
-
-    return GestureDetector(
-      onTap: () => _settings.setThemeMode(mode),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        padding: const EdgeInsets.symmetric(vertical: 12),
-        decoration: BoxDecoration(
-          color: isSelected
-              ? theme.colorScheme.primary.withValues(alpha: 0.20)
-              : Colors.white.withValues(alpha: 0.04),
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(
-            color: isSelected
-                ? theme.colorScheme.primary.withValues(alpha: 0.6)
-                : Colors.white.withValues(alpha: 0.10),
-            width: isSelected ? 1.4 : 1.0,
-          ),
-        ),
-        child: Column(
-          children: [
-            Icon(
-              icon,
-              size: 20,
-              color: isSelected ? theme.colorScheme.primary : theme.colorScheme.onSurfaceVariant,
-            ),
-            const SizedBox(height: 6),
-            Text(
-              label,
-              style: TextStyle(
-                fontSize: 12,
-                fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                color: isSelected ? theme.colorScheme.primary : theme.colorScheme.onSurface,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
 }
