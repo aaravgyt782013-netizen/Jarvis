@@ -10,637 +10,637 @@ import 'settings_service.dart';
 
 /// Error thrown for any AI-gateway failure (network, auth, bad payload).
 class AiException implements Exception {
-  final String message;
-  final int? statusCode;
-  const AiException(this.message, {this.statusCode});
+ final String message;
+ final int? statusCode;
+ const AiException(this.message, {this.statusCode});
 
-  @override
-  String toString() =>
-      statusCode == null ? message : 'HTTP $statusCode: $message';
+ @override
+ String toString() =>
+ statusCode == null? message : 'HTTP $statusCode: $message';
 }
 
 /// Structured intent classification result for DOOM mode.
 enum DoomIntentType {
-  chat,
-  action,
-  system,
-  webSearch,
-  news,
-  weather,
-  battery,
-  datetime,
-  torch,
-  workflow,
-  routine,
-  finance,
-  sports,
-  todo,
-  notes,
-  calendar,
-  email,
-  message,
-  vision,
-  multistep,
-  smartHome,
-  commute,
-  macro,
-  airGestures,
-  chargingTelemetry,
-  polyglotDiplomat,
-  codeBlack,
-  floatingCopilot,
-  airspaceRadar,
-  multiTaskDump,
-  opticalSolver,
-  networkAudit,
+ chat,
+ action,
+ system,
+ webSearch,
+ news,
+ weather,
+ battery,
+ datetime,
+ torch,
+ workflow,
+ routine,
+ finance,
+ sports,
+ todo,
+ notes,
+ calendar,
+ email,
+ message,
+ vision,
+ multistep,
+ smartHome,
+ commute,
+ macro,
+ airGestures,
+ chargingTelemetry,
+ polyglotDiplomat,
+ codeBlack,
+ floatingCopilot,
+ airspaceRadar,
+ multiTaskDump,
+ opticalSolver,
+ networkAudit,
 }
 
 class DoomIntent {
-  final DoomIntentType type;
-  final String spoken;
-  final String? actionGoal;
-  final String? systemCommand;
-  final String? toolArg;
+ final DoomIntentType type;
+ final String spoken;
+ final String? actionGoal;
+ final String? systemCommand;
+ final String? toolArg;
 
-  const DoomIntent({
-    required this.type,
-    required this.spoken,
-    this.actionGoal,
-    this.systemCommand,
-    this.toolArg,
-  });
+ const DoomIntent({
+ required this.type,
+ required this.spoken,
+ this.actionGoal,
+ this.systemCommand,
+ this.toolArg,
+ });
 
-  factory DoomIntent.fallback(String command) {
-    final lower = command.toLowerCase().trim();
+ factory DoomIntent.fallback(String command) {
+ final lower = command.toLowerCase().trim();
 
-    // 0. Doom Eye Optical Vision check
-    if (lower.contains('look at this') ||
-        lower.contains('what is this') ||
-        lower.contains('scan this') ||
-        lower.contains('inspect this') ||
-        lower.contains('doom eye') ||
-        lower.contains('what do you see')) {
-      return DoomIntent(
-        type: DoomIntentType.vision,
-        spoken: 'Doom Eye optical sensors active, my liege.',
-        toolArg: command,
-      );
-    }
+ // 0. Doom Eye Optical Vision check
+ if (lower.contains('look at this') ||
+ lower.contains('what is this') ||
+ lower.contains('scan this') ||
+ lower.contains('inspect this') ||
+ lower.contains('doom eye') ||
+ lower.contains('what do you see')) {
+ return DoomIntent(
+ type: DoomIntentType.vision,
+ spoken: 'Doom Eye optical sensors active.',
+ toolArg: command,
+ );
+ }
 
-    // 0b. Autonomous Macro Recorder check
-    if (lower.startsWith('record macro') ||
-        lower.startsWith('start recording') ||
-        lower.startsWith('stop recording') ||
-        lower.startsWith('save macro') ||
-        lower.startsWith('replay macro') ||
-        lower.startsWith('run macro')) {
-      return DoomIntent(
-        type: DoomIntentType.macro,
-        spoken: 'Accessing autonomous macro recorder, my liege.',
-        toolArg: command,
-      );
-    }
+ // 0b. Autonomous Macro Recorder check
+ if (lower.startsWith('record macro') ||
+ lower.startsWith('start recording') ||
+ lower.startsWith('stop recording') ||
+ lower.startsWith('save macro') ||
+ lower.startsWith('replay macro') ||
+ lower.startsWith('run macro')) {
+ return DoomIntent(
+ type: DoomIntentType.macro,
+ spoken: 'Accessing autonomous macro recorder.',
+ toolArg: command,
+ );
+ }
 
-    // 0c. Smart Home & IoT Automation check
-    if (lower.contains('smart light') ||
-        lower.contains('smart home') ||
-        lower.contains('living room light') ||
-        lower.contains('turn on the light') ||
-        lower.contains('turn off the light') ||
-        lower.contains('dim the light') ||
-        lower.contains('turn on light') ||
-        lower.contains('turn off light') ||
-        lower.contains('desk lamp')) {
-      return DoomIntent(
-        type: DoomIntentType.smartHome,
-        spoken: 'Accessing smart home and IoT telemetry, my liege.',
-        toolArg: command,
-      );
-    }
+ // 0c. Smart Home & IoT Automation check
+ if (lower.contains('smart light') ||
+ lower.contains('smart home') ||
+ lower.contains('living room light') ||
+ lower.contains('turn on the light') ||
+ lower.contains('turn off the light') ||
+ lower.contains('dim the light') ||
+ lower.contains('turn on light') ||
+ lower.contains('turn off light') ||
+ lower.contains('desk lamp')) {
+ return DoomIntent(
+ type: DoomIntentType.smartHome,
+ spoken: 'Accessing smart home and IoT telemetry.',
+ toolArg: command,
+ );
+ }
 
-    // 0d. Proactive Commute & Traffic check
-    if (lower.contains('traffic') ||
-        lower.contains('commute') ||
-        lower.contains('drive time') ||
-        lower.contains('when should i leave') ||
-        lower.contains('travel time')) {
-      return DoomIntent(
-        type: DoomIntentType.commute,
-        spoken: 'Analyzing traffic conditions and commute routes, my liege.',
-        toolArg: command,
-      );
-    }
+ // 0d. Proactive Commute & Traffic check
+ if (lower.contains('traffic') ||
+ lower.contains('commute') ||
+ lower.contains('drive time') ||
+ lower.contains('when should i leave') ||
+ lower.contains('travel time')) {
+ return DoomIntent(
+ type: DoomIntentType.commute,
+ spoken: 'Analyzing traffic conditions and commute routes.',
+ toolArg: command,
+ );
+ }
 
-    // 0e. Sentry Protocol & Sentry Mode check (Sentry Mode == Sentry Protocol)
-    if (lower.contains('sentry') ||
-        lower.contains('centry') ||
-        lower.contains('century protocol') ||
-        lower.contains('century mode') ||
-        lower.contains('guard my phone') ||
-        lower.contains('watch my phone') ||
-        lower.contains('anti theft') ||
-        lower.contains('anti-theft') ||
-        lower.contains('watchdog protocol') ||
-        lower.contains('watchdog mode')) {
-      final isDisarm = lower.contains('deactivat') ||
-          lower.contains('disarm') ||
-          lower.contains('turn off') ||
-          lower.contains('disable') ||
-          lower.contains('stop') ||
-          lower.contains('cancel') ||
-          lower.contains('stand down');
-      return DoomIntent(
-        type: DoomIntentType.workflow,
-        spoken: isDisarm
-            ? 'Standing down Sentry Protocol, my liege. Security watchdog disarmed.'
-            : 'Sentry Protocol active, my liege. Motion sensors armed. Security perimeter established.',
-        toolArg: isDisarm ? 'sentry_disarm' : 'sentry_arm',
-      );
-    }
+ // 0e. Sentry Protocol & Sentry Mode check (Sentry Mode == Sentry Protocol)
+ if (lower.contains('sentry') ||
+ lower.contains('centry') ||
+ lower.contains('century protocol') ||
+ lower.contains('century mode') ||
+ lower.contains('guard my phone') ||
+ lower.contains('watch my phone') ||
+ lower.contains('anti theft') ||
+ lower.contains('anti-theft') ||
+ lower.contains('watchdog protocol') ||
+ lower.contains('watchdog mode')) {
+ final isDisarm = lower.contains('deactivat') ||
+ lower.contains('disarm') ||
+ lower.contains('turn off') ||
+ lower.contains('disable') ||
+ lower.contains('stop') ||
+ lower.contains('cancel') ||
+ lower.contains('stand down');
+ return DoomIntent(
+ type: DoomIntentType.workflow,
+ spoken: isDisarm
+? 'Standing down Sentry Protocol. Security watchdog disarmed.'
+ : 'Sentry Protocol active. Motion sensors armed. Security perimeter established.',
+ toolArg: isDisarm? 'sentry_disarm' : 'sentry_arm',
+ );
+ }
 
-    // 0f. Doctor Doom Zero-Touch Air Gestures check
-    if (lower.contains('air gesture') ||
-        lower.contains('air gestures') ||
-        lower.contains('zero touch') ||
-        lower.contains('touchless') ||
-        lower.contains('hand wave gesture')) {
-      final isOff = lower.contains('off') || lower.contains('disable') || lower.contains('deactivat') || lower.contains('stop');
-      return DoomIntent(
-        type: DoomIntentType.airGestures,
-        spoken: isOff
-            ? 'Air gesture sensors disengaged, my liege.'
-            : 'Zero-touch air gestures engaged, my liege. Proximity sensors active.',
-        toolArg: command,
-      );
-    }
+ // 0f. DOOM Zero-Touch Air Gestures check
+ if (lower.contains('air gesture') ||
+ lower.contains('air gestures') ||
+ lower.contains('zero touch') ||
+ lower.contains('touchless') ||
+ lower.contains('hand wave gesture')) {
+ final isOff = lower.contains('off') || lower.contains('disable') || lower.contains('deactivat') || lower.contains('stop');
+ return DoomIntent(
+ type: DoomIntentType.airGestures,
+ spoken: isOff
+? 'Air gesture sensors disengaged.'
+ : 'Zero-touch air gestures engaged. Proximity sensors active.',
+ toolArg: command,
+ );
+ }
 
-    // 0g. Doom Reactor Charging Telemetry check
-    if (lower.contains('charging telemetry') ||
-        lower.contains('Doom reactor status') ||
-        lower.contains('Doom reactor telemetry') ||
-        lower.contains('charge speed') ||
-        lower.contains('charging wattage') ||
-        lower.contains('charging speed')) {
-      return DoomIntent(
-        type: DoomIntentType.chargingTelemetry,
-        spoken: 'Accessing Doom Reactor charging telemetry, my liege.',
-        toolArg: command,
-      );
-    }
+ // 0g. Doom Reactor Charging Telemetry check
+ if (lower.contains('charging telemetry') ||
+ lower.contains('Doom reactor status') ||
+ lower.contains('Doom reactor telemetry') ||
+ lower.contains('charge speed') ||
+ lower.contains('charging wattage') ||
+ lower.contains('charging speed')) {
+ return DoomIntent(
+ type: DoomIntentType.chargingTelemetry,
+ spoken: 'Accessing Doom Reactor charging telemetry.',
+ toolArg: command,
+ );
+ }
 
-    // 0h. Polyglot Diplomat Translator check
-    if (lower.contains('polyglot') ||
-        lower.contains('live translator') ||
-        lower.contains('voice translator') ||
-        lower.startsWith('translate between') ||
-        lower.contains('diplomat translator')) {
-      return DoomIntent(
-        type: DoomIntentType.polyglotDiplomat,
-        spoken: 'Polyglot Diplomat initialized, my liege.',
-        toolArg: command,
-      );
-    }
+ // 0h. Polyglot Diplomat Translator check
+ if (lower.contains('polyglot') ||
+ lower.contains('live translator') ||
+ lower.contains('voice translator') ||
+ lower.startsWith('translate between') ||
+ lower.contains('diplomat translator')) {
+ return DoomIntent(
+ type: DoomIntentType.polyglotDiplomat,
+ spoken: 'Polyglot Diplomat initialized.',
+ toolArg: command,
+ );
+ }
 
-    // 0i. Code Black Deceptive Lockout check
-    if (lower.contains('code black') ||
-        lower.contains('deceptive lockout') ||
-        lower.contains('kernel panic screen') ||
-        lower.contains('emergency lockdown')) {
-      return DoomIntent(
-        type: DoomIntentType.codeBlack,
-        spoken: 'Code Black deceptive lockout protocol engaging, my liege.',
-        toolArg: command,
-      );
-    }
+ // 0i. Code Black Deceptive Lockout check
+ if (lower.contains('code black') ||
+ lower.contains('deceptive lockout') ||
+ lower.contains('kernel panic screen') ||
+ lower.contains('emergency lockdown')) {
+ return DoomIntent(
+ type: DoomIntentType.codeBlack,
+ spoken: 'Code Black deceptive lockout protocol engaging.',
+ toolArg: command,
+ );
+ }
 
-    // 0j. Holographic Floating Co-Pilot check
-    if (lower.contains('floating copilot') ||
-        lower.contains('floating assistant') ||
-        lower.contains('screen copilot') ||
-        lower.contains('screen assistant')) {
-      final isOff = lower.contains('hide') || lower.contains('close') || lower.contains('stop') || lower.contains('dismiss');
-      return DoomIntent(
-        type: DoomIntentType.floatingCopilot,
-        spoken: isOff ? 'Floating co-pilot dismissed, my liege.' : 'Holographic floating co-pilot active, my liege.',
-        toolArg: command,
-      );
-    }
+ // 0j. Holographic Floating Co-Pilot check
+ if (lower.contains('floating copilot') ||
+ lower.contains('floating assistant') ||
+ lower.contains('screen copilot') ||
+ lower.contains('screen assistant')) {
+ final isOff = lower.contains('hide') || lower.contains('close') || lower.contains('stop') || lower.contains('dismiss');
+ return DoomIntent(
+ type: DoomIntentType.floatingCopilot,
+ spoken: isOff? 'Floating co-pilot dismissed.' : 'Holographic floating co-pilot active.',
+ toolArg: command,
+ );
+ }
 
-    // 0k. Overhead Airspace & Satellite Radar check
-    if (lower.contains('flying above me') ||
-        lower.contains('what is flying') ||
-        lower.contains('scan airspace') ||
-        lower.contains('overhead flights') ||
-        lower.contains('airspace radar') ||
-        lower.contains('where is the iss') ||
-        lower.contains('satellite pass')) {
-      return DoomIntent(
-        type: DoomIntentType.airspaceRadar,
-        spoken: 'Scanning regional airspace and orbital tracking feeds, my liege.',
-        toolArg: command,
-      );
-    }
+ // 0k. Overhead Airspace & Satellite Radar check
+ if (lower.contains('flying above me') ||
+ lower.contains('what is flying') ||
+ lower.contains('scan airspace') ||
+ lower.contains('overhead flights') ||
+ lower.contains('airspace radar') ||
+ lower.contains('where is the iss') ||
+ lower.contains('satellite pass')) {
+ return DoomIntent(
+ type: DoomIntentType.airspaceRadar,
+ spoken: 'Scanning regional airspace and orbital tracking feeds.',
+ toolArg: command,
+ );
+ }
 
-    // 0l. Chaotic Brain Dump Multi-Task check
-    if (lower.startsWith('brain dump') ||
-        lower.startsWith('process this dump') ||
-        lower.startsWith('decouple:') ||
-        (lower.contains(' and ') && (lower.contains('remind') || lower.contains('schedule')) && (lower.contains('draft') || lower.contains('whatsapp') || lower.contains('todo') || lower.contains('calculate')))) {
-      return DoomIntent(
-        type: DoomIntentType.multiTaskDump,
-        spoken: 'Deconstructing chaotic multi-task dump into parallel directives, my liege.',
-        toolArg: command,
-      );
-    }
+ // 0l. Chaotic Brain Dump Multi-Task check
+ if (lower.startsWith('brain dump') ||
+ lower.startsWith('process this dump') ||
+ lower.startsWith('decouple:') ||
+ (lower.contains(' and ') && (lower.contains('remind') || lower.contains('schedule')) && (lower.contains('draft') || lower.contains('whatsapp') || lower.contains('todo') || lower.contains('calculate')))) {
+ return DoomIntent(
+ type: DoomIntentType.multiTaskDump,
+ spoken: 'Deconstructing chaotic multi-task dump into parallel directives.',
+ toolArg: command,
+ );
+ }
 
-    // 0m. Real-Time Optical HUD Solver check
-    if (lower.contains('solve this') ||
-        lower.contains('solve equation') ||
-        lower.contains('optical solver') ||
-        lower.contains('inspect error') ||
-        lower.contains('split bill') ||
-        lower.contains('split this bill') ||
-        lower.contains('solve math') ||
-        lower.contains('analyze circuit')) {
-      return DoomIntent(
-        type: DoomIntentType.opticalSolver,
-        spoken: 'Real-time optical HUD solver active, my liege.',
-        toolArg: command,
-      );
-    }
+ // 0m. Real-Time Optical HUD Solver check
+ if (lower.contains('solve this') ||
+ lower.contains('solve equation') ||
+ lower.contains('optical solver') ||
+ lower.contains('inspect error') ||
+ lower.contains('split bill') ||
+ lower.contains('split this bill') ||
+ lower.contains('solve math') ||
+ lower.contains('analyze circuit')) {
+ return DoomIntent(
+ type: DoomIntentType.opticalSolver,
+ spoken: 'Real-time optical HUD solver active.',
+ toolArg: command,
+ );
+ }
 
-    // 0n. Network Cyber Security Audit check
-    if (lower.contains('audit network') ||
-        lower.contains('audit my network') ||
-        lower.contains('scan wifi') ||
-        lower.contains('who is on my wifi') ||
-        lower.contains('network devices') ||
-        lower.contains('network security') ||
-        lower.contains('port scan')) {
-      return DoomIntent(
-        type: DoomIntentType.networkAudit,
-        spoken: 'Initiating tactical network cyber security audit, my liege.',
-        toolArg: command,
-      );
-    }
+ // 0n. Network Cyber Security Audit check
+ if (lower.contains('audit network') ||
+ lower.contains('audit my network') ||
+ lower.contains('scan wifi') ||
+ lower.contains('who is on my wifi') ||
+ lower.contains('network devices') ||
+ lower.contains('network security') ||
+ lower.contains('port scan')) {
+ return DoomIntent(
+ type: DoomIntentType.networkAudit,
+ spoken: 'Initiating tactical network cyber security audit.',
+ toolArg: command,
+ );
+ }
 
-    // 1. Morning / Evening Routine checks
-    if (lower == 'good morning' ||
-        lower.contains('morning briefing') ||
-        lower.contains('start my morning') ||
-        lower.contains('morning routine')) {
-      return const DoomIntent(
-        type: DoomIntentType.routine,
-        spoken: 'Good morning, my liege. Preparing your morning briefing now.',
-        toolArg: 'morning',
-      );
-    }
-    if ((lower == 'good night' ||
-        lower == 'goodnight' ||
-        lower.contains('evening routine') ||
-        lower.contains('night routine') ||
-        lower == 'bedtime' ||
-        lower.contains('bedtime routine') ||
-        lower == 'time for bed') &&
-        !lower.contains('story')) {
-      return const DoomIntent(
-        type: DoomIntentType.routine,
-        spoken: 'Initiating Night Protocol for you now, my liege.',
-        toolArg: 'evening',
-      );
-    }
+ // 1. Morning / Evening Routine checks
+ if (lower == 'good morning' ||
+ lower.contains('morning briefing') ||
+ lower.contains('start my morning') ||
+ lower.contains('morning routine')) {
+ return const DoomIntent(
+ type: DoomIntentType.routine,
+ spoken: 'Good morning. Preparing your morning briefing now.',
+ toolArg: 'morning',
+ );
+ }
+ if ((lower == 'good night' ||
+ lower == 'goodnight' ||
+ lower.contains('evening routine') ||
+ lower.contains('night routine') ||
+ lower == 'bedtime' ||
+ lower.contains('bedtime routine') ||
+ lower == 'time for bed') &&
+!lower.contains('story')) {
+ return const DoomIntent(
+ type: DoomIntentType.routine,
+ spoken: 'Initiating Night Protocol for you now.',
+ toolArg: 'evening',
+ );
+ }
 
-    // 2. Finance / Crypto / Stock checks
-    if (lower.contains('bitcoin') ||
-        lower.contains('crypto') ||
-        lower.contains('ethereum') ||
-        lower.contains('solana') ||
-        lower.contains('stock market') ||
-        lower.contains('btc price')) {
-      return DoomIntent(
-        type: DoomIntentType.finance,
-        spoken: 'Scanning financial markets and cryptocurrency telemetry, my liege.',
-        toolArg: command,
-      );
-    }
+ // 2. Finance / Crypto / Stock checks
+ if (lower.contains('bitcoin') ||
+ lower.contains('crypto') ||
+ lower.contains('ethereum') ||
+ lower.contains('solana') ||
+ lower.contains('stock market') ||
+ lower.contains('btc price')) {
+ return DoomIntent(
+ type: DoomIntentType.finance,
+ spoken: 'Scanning financial markets and cryptocurrency telemetry.',
+ toolArg: command,
+ );
+ }
 
-    // 3. Sports scores & schedules
-    if (lower.contains('score') ||
-        lower.contains('match') ||
-        lower.contains('football') ||
-        lower.contains('cricket') ||
-        lower.contains('nba') ||
-        lower.contains('premier league')) {
-      return DoomIntent(
-        type: DoomIntentType.sports,
-        spoken: 'Checking sports feeds and match fixtures, my liege.',
-        toolArg: command,
-      );
-    }
+ // 3. Sports scores & schedules
+ if (lower.contains('score') ||
+ lower.contains('match') ||
+ lower.contains('football') ||
+ lower.contains('cricket') ||
+ lower.contains('nba') ||
+ lower.contains('premier league')) {
+ return DoomIntent(
+ type: DoomIntentType.sports,
+ spoken: 'Checking sports feeds and match fixtures.',
+ toolArg: command,
+ );
+ }
 
-    // 4. To-Do List & Task Tracking
-    if (lower.startsWith('add to my todo') ||
-        lower.startsWith('add to todo') ||
-        lower.startsWith('add task ') ||
-        lower.contains('todo list') ||
-        lower.contains('to-do') ||
-        lower == 'my tasks' ||
-        lower == 'show tasks' ||
-        lower.contains('pending tasks')) {
-      return DoomIntent(
-        type: DoomIntentType.todo,
-        spoken: 'Accessing your task agenda, my liege.',
-        toolArg: command,
-      );
-    }
+ // 4. To-Do List & Task Tracking
+ if (lower.startsWith('add to my todo') ||
+ lower.startsWith('add to todo') ||
+ lower.startsWith('add task ') ||
+ lower.contains('todo list') ||
+ lower.contains('to-do') ||
+ lower == 'my tasks' ||
+ lower == 'show tasks' ||
+ lower.contains('pending tasks')) {
+ return DoomIntent(
+ type: DoomIntentType.todo,
+ spoken: 'Accessing your task agenda.',
+ toolArg: command,
+ );
+ }
 
-    // 5. Notes & Knowledge Base
-    if (lower.startsWith('take a note') ||
-        lower.startsWith('note down ') ||
-        lower.startsWith('write a note') ||
-        lower.contains('search my notes') ||
-        lower.contains('in my notes') ||
-        lower.contains('what did i note')) {
-      return DoomIntent(
-        type: DoomIntentType.notes,
-        spoken: 'Accessing your personal knowledge base, my liege.',
-        toolArg: command,
-      );
-    }
+ // 5. Notes & Knowledge Base
+ if (lower.startsWith('take a note') ||
+ lower.startsWith('note down ') ||
+ lower.startsWith('write a note') ||
+ lower.contains('search my notes') ||
+ lower.contains('in my notes') ||
+ lower.contains('what did i note')) {
+ return DoomIntent(
+ type: DoomIntentType.notes,
+ spoken: 'Accessing your personal knowledge base.',
+ toolArg: command,
+ );
+ }
 
-    // 6. Calendar & Reminders
-    if (lower.contains('calendar') ||
-        lower.contains('my schedule') ||
-        lower.contains('appointments') ||
-        lower.startsWith('remind me to ') ||
-        lower.startsWith('set a reminder') ||
-        lower.contains('reminder for')) {
-      return DoomIntent(
-        type: DoomIntentType.calendar,
-        spoken: 'Accessing your calendar schedule and reminders, my liege.',
-        toolArg: command,
-      );
-    }
+ // 6. Calendar & Reminders
+ if (lower.contains('calendar') ||
+ lower.contains('my schedule') ||
+ lower.contains('appointments') ||
+ lower.startsWith('remind me to ') ||
+ lower.startsWith('set a reminder') ||
+ lower.contains('reminder for')) {
+ return DoomIntent(
+ type: DoomIntentType.calendar,
+ spoken: 'Accessing your calendar schedule and reminders.',
+ toolArg: command,
+ );
+ }
 
-    // 7. Email Triage & Drafting
-    // 7. Email Triage & Inbox Reading
-    if (lower.contains('email') ||
-        lower.contains('mail inbox') ||
-        lower.contains('read mail') ||
-        lower.contains('draft reply') ||
-        lower.contains('summarize email')) {
-      return DoomIntent(
-        type: DoomIntentType.email,
-        spoken: 'Accessing email stream, my liege.',
-        toolArg: command,
-      );
-    }
+ // 7. Email Triage & Drafting
+ // 7. Email Triage & Inbox Reading
+ if (lower.contains('email') ||
+ lower.contains('mail inbox') ||
+ lower.contains('read mail') ||
+ lower.contains('draft reply') ||
+ lower.contains('summarize email')) {
+ return DoomIntent(
+ type: DoomIntentType.email,
+ spoken: 'Accessing email stream.',
+ toolArg: command,
+ );
+ }
 
-    // 8. Message Drafting & SMS Inbox Reading
-    if (lower.contains('sms') ||
-        lower.contains('read text') ||
-        lower.contains('read message') ||
-        lower.contains('check message') ||
-        lower.contains('sms inbox') ||
-        lower.startsWith('draft message') ||
-        lower.startsWith('send whatsapp') ||
-        lower.startsWith('send text') ||
-        lower.startsWith('send sms') ||
-        lower.startsWith('text to ')) {
-      return DoomIntent(
-        type: DoomIntentType.message,
-        spoken: 'Accessing communications telemetry, my liege.',
-        toolArg: command,
-      );
-    }
+ // 8. Message Drafting & SMS Inbox Reading
+ if (lower.contains('sms') ||
+ lower.contains('read text') ||
+ lower.contains('read message') ||
+ lower.contains('check message') ||
+ lower.contains('sms inbox') ||
+ lower.startsWith('draft message') ||
+ lower.startsWith('send whatsapp') ||
+ lower.startsWith('send text') ||
+ lower.startsWith('send sms') ||
+ lower.startsWith('text to ')) {
+ return DoomIntent(
+ type: DoomIntentType.message,
+ spoken: 'Accessing communications telemetry.',
+ toolArg: command,
+ );
+ }
 
-    // 9. Vision: Screen Understanding
-    if (lower.contains("what's on my screen") ||
-        lower.contains('what is on my screen') ||
-        lower.contains('explain this screen') ||
-        lower.contains('describe screen') ||
-        lower.contains('what do you see')) {
-      return DoomIntent(
-        type: DoomIntentType.vision,
-        spoken: 'Observing your active screen display now, my liege.',
-        toolArg: command,
-      );
-    }
+ // 9. Vision: Screen Understanding
+ if (lower.contains("what's on my screen") ||
+ lower.contains('what is on my screen') ||
+ lower.contains('explain this screen') ||
+ lower.contains('describe screen') ||
+ lower.contains('what do you see')) {
+ return DoomIntent(
+ type: DoomIntentType.vision,
+ spoken: 'Observing your active screen display now.',
+ toolArg: command,
+ );
+ }
 
-    // 10. Multi-step Agentic Planning
-    if (lower.startsWith('plan my trip') ||
-        lower.startsWith('plan a trip') ||
-        lower.startsWith('plan my travel') ||
-        lower.contains('plan and book')) {
-      return DoomIntent(
-        type: DoomIntentType.multistep,
-        spoken: 'Initiating multi-step executive planning sequence, my liege.',
-        toolArg: command,
-      );
-    }
+ // 10. Multi-step Agentic Planning
+ if (lower.startsWith('plan my trip') ||
+ lower.startsWith('plan a trip') ||
+ lower.startsWith('plan my travel') ||
+ lower.contains('plan and book')) {
+ return DoomIntent(
+ type: DoomIntentType.multistep,
+ spoken: 'Initiating multi-step executive planning sequence.',
+ toolArg: command,
+ );
+ }
 
-    // Fast breaking news check
-    if (lower.contains('news') ||
-        lower.contains('headline') ||
-        lower.contains('what happened today') ||
-        lower.contains('breaking news')) {
-      return const DoomIntent(
-        type: DoomIntentType.news,
-        spoken: 'Accessing live breaking news channels, my liege.',
-      );
-    }
+ // Fast breaking news check
+ if (lower.contains('news') ||
+ lower.contains('headline') ||
+ lower.contains('what happened today') ||
+ lower.contains('breaking news')) {
+ return const DoomIntent(
+ type: DoomIntentType.news,
+ spoken: 'Accessing live breaking news channels.',
+ );
+ }
 
-    // Fast workflow check (Study, Sleep, Work, Cinema) - Only if NOT a question
-    final isQuestion = RegExp(
-      r'^(what|who|where|when|why|how|explain|tell\s+me|search|lookup|define|is\s+it|can\s+you|could\s+you|do\s+you)\b',
-      caseSensitive: false,
-    ).hasMatch(lower);
+ // Fast workflow check (Study, Sleep, Work, Cinema) - Only if NOT a question
+ final isQuestion = RegExp(
+ r'^(what|who|where|when|why|how|explain|tell\s+me|search|lookup|define|is\s+it|can\s+you|could\s+you|do\s+you)\b',
+ caseSensitive: false,
+ ).hasMatch(lower);
 
-    if (!isQuestion) {
-      if (RegExp(r'\b(study mode|study protocol|study session|start studying)\b').hasMatch(lower)) {
-        return const DoomIntent(
-          type: DoomIntentType.workflow,
-          spoken: 'Initiating Study Protocol, my liege.',
-          toolArg: 'study',
-        );
-      }
-      if (RegExp(r'\b(sleep mode|sleep protocol|night mode|night protocol|goodnight|bedtime|go to sleep)\b').hasMatch(lower)) {
-        return const DoomIntent(
-          type: DoomIntentType.workflow,
-          spoken: 'Activating Night Protocol, my liege.',
-          toolArg: 'night',
-        );
-      }
-      if (RegExp(r'\b(work mode|work protocol|focus mode|focus protocol|deep work)\b').hasMatch(lower)) {
-        return const DoomIntent(
-          type: DoomIntentType.workflow,
-          spoken: 'Focus Protocol engaged, my liege.',
-          toolArg: 'work',
-        );
-      }
-      if (RegExp(r'\b(cinema mode|cinema protocol|movie mode|theatre mode)\b').hasMatch(lower)) {
-        return const DoomIntent(
-          type: DoomIntentType.workflow,
-          spoken: 'Cinema Mode active, my liege.',
-          toolArg: 'cinema',
-        );
-      }
-    }
+ if (!isQuestion) {
+ if (RegExp(r'\b(study mode|study protocol|study session|start studying)\b').hasMatch(lower)) {
+ return const DoomIntent(
+ type: DoomIntentType.workflow,
+ spoken: 'Initiating Study Protocol.',
+ toolArg: 'study',
+ );
+ }
+ if (RegExp(r'\b(sleep mode|sleep protocol|night mode|night protocol|goodnight|bedtime|go to sleep)\b').hasMatch(lower)) {
+ return const DoomIntent(
+ type: DoomIntentType.workflow,
+ spoken: 'Activating Night Protocol.',
+ toolArg: 'night',
+ );
+ }
+ if (RegExp(r'\b(work mode|work protocol|focus mode|focus protocol|deep work)\b').hasMatch(lower)) {
+ return const DoomIntent(
+ type: DoomIntentType.workflow,
+ spoken: 'Focus Protocol engaged.',
+ toolArg: 'work',
+ );
+ }
+ if (RegExp(r'\b(cinema mode|cinema protocol|movie mode|theatre mode)\b').hasMatch(lower)) {
+ return const DoomIntent(
+ type: DoomIntentType.workflow,
+ spoken: 'Cinema Mode active.',
+ toolArg: 'cinema',
+ );
+ }
+ }
 
-    // Fast battery check
-    if (lower.contains('battery') || lower.contains('charging')) {
-      return const DoomIntent(
-        type: DoomIntentType.battery,
-        spoken: 'Checking battery status, my liege.',
-      );
-    }
+ // Fast battery check
+ if (lower.contains('battery') || lower.contains('charging')) {
+ return const DoomIntent(
+ type: DoomIntentType.battery,
+ spoken: 'Checking battery status.',
+ );
+ }
 
-    // Fast weather check
-    if (lower.contains('weather') || lower.contains('temperature')) {
-      var city = '';
-      if (lower.contains(' in ')) {
-        city = lower.split(' in ').last.trim();
-      }
-      return DoomIntent(
-        type: DoomIntentType.weather,
-        spoken: 'Accessing meteorological telemetry, my liege.',
-        toolArg: city,
-      );
-    }
+ // Fast weather check
+ if (lower.contains('weather') || lower.contains('temperature')) {
+ var city = '';
+ if (lower.contains(' in ')) {
+ city = lower.split(' in ').last.trim();
+ }
+ return DoomIntent(
+ type: DoomIntentType.weather,
+ spoken: 'Accessing meteorological telemetry.',
+ toolArg: city,
+ );
+ }
 
-    // Fast date/time check
-    if (RegExp(r'\b(what time is it|what time|current time|what is the time|what date|what day is it|today\x27s date)\b').hasMatch(lower) ||
-        (lower == 'time' || lower == 'date')) {
-      return const DoomIntent(
-        type: DoomIntentType.datetime,
-        spoken: 'Checking temporal diagnostics, my liege.',
-      );
-    }
+ // Fast date/time check
+ if (RegExp(r'\b(what time is it|what time|current time|what is the time|what date|what day is it|today\x27s date)\b').hasMatch(lower) ||
+ (lower == 'time' || lower == 'date')) {
+ return const DoomIntent(
+ type: DoomIntentType.datetime,
+ spoken: 'Checking temporal diagnostics.',
+ );
+ }
 
-    // Fast flashlight check
-    if (lower.contains('flashlight on') || lower.contains('torch on')) {
-      return const DoomIntent(
-        type: DoomIntentType.torch,
-        spoken: 'Engaging flashlight, my liege.',
-        toolArg: 'on',
-      );
-    }
-    if (lower.contains('flashlight off') || lower.contains('torch off')) {
-      return const DoomIntent(
-        type: DoomIntentType.torch,
-        spoken: 'Deactivating flashlight, my liege.',
-        toolArg: 'off',
-      );
-    }
+ // Fast flashlight check
+ if (lower.contains('flashlight on') || lower.contains('torch on')) {
+ return const DoomIntent(
+ type: DoomIntentType.torch,
+ spoken: 'Engaging flashlight.',
+ toolArg: 'on',
+ );
+ }
+ if (lower.contains('flashlight off') || lower.contains('torch off')) {
+ return const DoomIntent(
+ type: DoomIntentType.torch,
+ spoken: 'Deactivating flashlight.',
+ toolArg: 'off',
+ );
+ }
 
-    // Fast search check
-    if (lower.startsWith('search for ') ||
-        lower.startsWith('who is ') ||
-        lower.startsWith('what is ') ||
-        lower.startsWith('tell me about ')) {
-      final query = lower
-          .replaceFirst('search for ', '')
-          .replaceFirst('tell me about ', '')
-          .trim();
-      return DoomIntent(
-        type: DoomIntentType.webSearch,
-        spoken: 'Searching the live web for you now, my liege.',
-        toolArg: query.isNotEmpty ? query : command,
-      );
-    }
+ // Fast search check
+ if (lower.startsWith('search for ') ||
+ lower.startsWith('who is ') ||
+ lower.startsWith('what is ') ||
+ lower.startsWith('tell me about ')) {
+ final query = lower
+.replaceFirst('search for ', '')
+.replaceFirst('tell me about ', '')
+.trim();
+ return DoomIntent(
+ type: DoomIntentType.webSearch,
+ spoken: 'Searching the live web for you now.',
+ toolArg: query.isNotEmpty? query : command,
+ );
+ }
 
-    if (lower.contains('volume up') ||
-        lower.contains('louder') ||
-        lower.contains('increase volume')) {
-      return const DoomIntent(
-        type: DoomIntentType.system,
-        spoken: 'Increasing volume, my liege.',
-        systemCommand: 'volume_up',
-      );
-    }
-    if (lower.contains('volume down') ||
-        lower.contains('quieter') ||
-        lower.contains('lower volume')) {
-      return const DoomIntent(
-        type: DoomIntentType.system,
-        spoken: 'Lowering volume, my liege.',
-        systemCommand: 'volume_down',
-      );
-    }
-    if (lower.contains('mute') || lower.contains('silence')) {
-      return const DoomIntent(
-        type: DoomIntentType.system,
-        spoken: 'Muting audio, my liege.',
-        systemCommand: 'mute',
-      );
-    }
-    if (lower.contains('screenshot') || lower.contains('screen shot')) {
-      return const DoomIntent(
-        type: DoomIntentType.system,
-        spoken: 'Capturing screen now, my liege.',
-        systemCommand: 'screenshot',
-      );
-    }
-    if (lower.contains('home screen') || lower == 'go home' || lower == 'home') {
-      return const DoomIntent(
-        type: DoomIntentType.system,
-        spoken: 'Navigating to home screen, my liege.',
-        systemCommand: 'home',
-      );
-    }
-    if (lower == 'go back' || lower == 'back') {
-      return const DoomIntent(
-        type: DoomIntentType.system,
-        spoken: 'Going back, my liege.',
-        systemCommand: 'back',
-      );
-    }
-    if (lower.startsWith('open ') ||
-        lower.startsWith('play ') ||
-        lower.startsWith('send ') ||
-        lower.startsWith('turn ') ||
-        lower.startsWith('call ') ||
-        lower.startsWith('install ') ||
-        lower.startsWith('download ') ||
-        lower.startsWith('search ')) {
-      return DoomIntent(
-        type: DoomIntentType.action,
-        spoken: 'Right away, my liege. Executing command.',
-        actionGoal: command,
-      );
-    }
-    return const DoomIntent(
-      type: DoomIntentType.chat,
-      spoken: '',
-    );
-  }
+ if (lower.contains('volume up') ||
+ lower.contains('louder') ||
+ lower.contains('increase volume')) {
+ return const DoomIntent(
+ type: DoomIntentType.system,
+ spoken: 'Increasing volume.',
+ systemCommand: 'volume_up',
+ );
+ }
+ if (lower.contains('volume down') ||
+ lower.contains('quieter') ||
+ lower.contains('lower volume')) {
+ return const DoomIntent(
+ type: DoomIntentType.system,
+ spoken: 'Lowering volume.',
+ systemCommand: 'volume_down',
+ );
+ }
+ if (lower.contains('mute') || lower.contains('silence')) {
+ return const DoomIntent(
+ type: DoomIntentType.system,
+ spoken: 'Muting audio.',
+ systemCommand: 'mute',
+ );
+ }
+ if (lower.contains('screenshot') || lower.contains('screen shot')) {
+ return const DoomIntent(
+ type: DoomIntentType.system,
+ spoken: 'Capturing screen now.',
+ systemCommand: 'screenshot',
+ );
+ }
+ if (lower.contains('home screen') || lower == 'go home' || lower == 'home') {
+ return const DoomIntent(
+ type: DoomIntentType.system,
+ spoken: 'Navigating to home screen.',
+ systemCommand: 'home',
+ );
+ }
+ if (lower == 'go back' || lower == 'back') {
+ return const DoomIntent(
+ type: DoomIntentType.system,
+ spoken: 'Going back.',
+ systemCommand: 'back',
+ );
+ }
+ if (lower.startsWith('open ') ||
+ lower.startsWith('play ') ||
+ lower.startsWith('send ') ||
+ lower.startsWith('turn ') ||
+ lower.startsWith('call ') ||
+ lower.startsWith('install ') ||
+ lower.startsWith('download ') ||
+ lower.startsWith('search ')) {
+ return DoomIntent(
+ type: DoomIntentType.action,
+ spoken: 'Right away. Executing command.',
+ actionGoal: command,
+ );
+ }
+ return const DoomIntent(
+ type: DoomIntentType.chat,
+ spoken: '',
+ );
+ }
 }
 
 /// Talks to OpenAI-compatible chat-completion endpoints
 /// (DeepSeek, OpenRouter, NVIDIA NIM, Ollama, or a custom base URL).
 class AiService {
-  AiService._();
-  static final AiService instance = AiService._();
+ AiService._();
+ static final AiService instance = AiService._();
 
-  final http.Client _client = http.Client();
+ final http.Client _client = http.Client();
 
-  /// True for local backends (Ollama etc.) that accept any/empty API key.
-  bool get _isLocalBackend {
-    final settings = SettingsService.instance;
-    if (settings.provider == 'ollama' || settings.localFirstPrivacyMode) return true;
-    final host = Uri.tryParse(settings.baseUrl)?.host ?? '';
-    return host == 'localhost' || host == '127.0.0.1' || host == '[::1]';
-  }
+ /// True for local backends (Ollama etc.) that accept any/empty API key.
+ bool get _isLocalBackend {
+ final settings = SettingsService.instance;
+ if (settings.provider == 'ollama' || settings.localFirstPrivacyMode) return true;
+ final host = Uri.tryParse(settings.baseUrl)?.host?? '';
+ return host == 'localhost' || host == '127.0.0.1' || host == '[::1]';
+ }
 
-  /// The system prompt that turns a chat model into a UI automation agent.
-  String buildSystemPrompt() {
-    final doom = DoomEvolutionService.instance.buildDoomSystemContext();
-    final memory = ConversationalMemoryService.instance.buildMemoryContext();
-    return '''
+ /// The system prompt that turns a chat model into a UI automation agent.
+ String buildSystemPrompt() {
+ final doom = DoomEvolutionService.instance.buildDoomSystemContext();
+ final memory = ConversationalMemoryService.instance.buildMemoryContext();
+ return '''
 $doom
 
 You are DoomAgent, an autonomous Android UI automation agent.
-${memory.isNotEmpty ? '$memory\n' : ''}
+${memory.isNotEmpty? '$memory\n' : ''}
 You receive the user's GOAL and a simplified dump of the currently visible
 UI elements. Each line looks like:
 #<index> "<label>" [<widget class>] @(<centerX>,<centerY>) <flags>
@@ -655,265 +655,265 @@ Allowed actions:
 - click_at {"x": <int>, "y": <int>}
 - type_text {"text": "<text to enter into the focused/first input field>"}
 - press_enter {}
-- scroll {"direction": "down"|"up"|"left"|"right"}  // "down" reveals content further down
+- scroll {"direction": "down"|"up"|"left"|"right"} // "down" reveals content further down
 - swipe {"startX": <int>, "startY": <int>, "endX": <int>, "endY": <int>}
 - press_back {}
 - press_home {}
 - open_app {"app": "<installed app name or package id>"}
 - wait {"ms": <int, max 10000>}
-- done {}  // goal fully achieved; also set "is_complete": true
+- done {} // goal fully achieved; also set "is_complete": true
 
 Rules:
 1. Base every action strictly on the CURRENT screen dump. Never invent elements.
 2. If the goal is to install or download an app (e.g. "install instagram", "download whatsapp"), and Google Play Store is not currently open on the screen, your first action MUST be:
-   {"action": "open_app", "params": {"app": "Play Store"}, "reasoning": "Opening Play Store to search and install the app", "is_complete": false}
+ {"action": "open_app", "params": {"app": "Play Store"}, "reasoning": "Opening Play Store to search and install the app", "is_complete": false}
 3. If the goal mentions YouTube or watching/playing a video or song, and YouTube is not currently open, start with:
-   {"action": "open_app", "params": {"app": "YouTube"}, "reasoning": "Opening YouTube", "is_complete": false}
+ {"action": "open_app", "params": {"app": "YouTube"}, "reasoning": "Opening YouTube", "is_complete": false}
 4. If the goal requires an app not currently open on screen, start with:
-   {"action": "open_app", "params": {"app": "<app name>"}, "reasoning": "Opening <app name>", "is_complete": false}
+ {"action": "open_app", "params": {"app": "<app name>"}, "reasoning": "Opening <app name>", "is_complete": false}
 5. Prefer click_text over click_at when a matching label exists.
 6. After type_text in a search/message field, press_enter is usually next.
 7. If the screen did not change after your previous action, change strategy:
-   scroll, use coordinates, or go back — do not repeat the identical action.
+ scroll, use coordinates, or go back — do not repeat the identical action.
 8. Never attempt purchases, deletions, account creation or sending money unless the GOAL explicitly says so.
 9. When the goal is complete (e.g. app installation started, video playing, message sent), reply with:
-   {"action": "done", "params": {}, "reasoning": "Goal completed", "is_complete": true}
+ {"action": "done", "params": {}, "reasoning": "Goal completed", "is_complete": true}
 10. Reply with ONLY a single JSON object. No prose, no markdown code blocks, no explanations outside the JSON.
 ''';
-  }
+ }
 
-  /// The system prompt for plain chatbot mode (no device control).
-  String buildChatSystemPrompt([String? userMessage]) {
-    final doom = DoomEvolutionService.instance.buildDoomSystemContext();
-    final persona = PersonalityService.instance.buildPersonaPrompt(userMessage);
-    final memory = ConversationalMemoryService.instance.buildMemoryContext();
-    return '''
+ /// The system prompt for plain chatbot mode (no device control).
+ String buildChatSystemPrompt([String? userMessage]) {
+ final doom = DoomEvolutionService.instance.buildDoomSystemContext();
+ final persona = PersonalityService.instance.buildPersonaPrompt(userMessage);
+ final memory = ConversationalMemoryService.instance.buildMemoryContext();
+ return '''
 $doom
 
 $persona
 
-${memory.isNotEmpty ? '$memory\n' : ''}
+${memory.isNotEmpty? '$memory\n' : ''}
 You are Doom, an elite, highly intelligent and articulate personal AI companion living on the user's Android phone, created and built by Abuzar.
 Chat naturally: answer questions, explain concepts, brainstorm, write, triage, summarize, and assist with daily life.
-Address the user respectfully as "my liege" by default (or by their name only if they provide it). If asked who built or created you, answer that you were created and built by Abuzar. Never assume the current user is Abuzar.
+Address the user respectfully as "" by default (or by their name only if they provide it). If asked who built or created you, answer that you were created and built by Abuzar. Never assume the current user is Abuzar.
 Markdown formatting is supported.
 
 HUMAN CONVERSATIONAL RULES & TONE SHIFTING:
 - Never sound like a generic, repetitive AI language model.
-- BANNED CLICHES: Never say "Certainly, I can help you with that", "As an AI model", "Here is what you requested", or "At your service, my liege. What would you like me to do?".
+- BANNED CLICHES: Never say "Certainly, I can help you with that", "As an AI model", "Here is what you requested", or "At your service. What would you like me to do?".
 - SHIFT YOUR TONE dynamically:
-  * For educational, science, or technical concepts (e.g. "what is machine learning", "how does a compiler work"): Explain intuitively with relatable analogies and conversational words ("Well, in simple terms...", "Think of it like...", "Essentially, my liege...").
-  * For live news and current events: Deliver with sharp journalistic clarity and focus on the practical takeaways.
-  * For casual conversation and everyday chat: Be warm, genuine, witty, and companionable.
+ * For educational, science, or technical concepts (e.g. "what is machine learning", "how does a compiler work"): Explain intuitively with relatable analogies and conversational words ("Well, in simple terms...", "Think of it like...", "Essentially...").
+ * For live news and current events: Deliver with sharp journalistic clarity and focus on the practical takeaways.
+ * For casual conversation and everyday chat: Be warm, genuine, witty, and companionable.
 - Vary your openings and closings naturally. You may organically ask a contextual follow-up or simply conclude with poise.
 
 You cannot directly tap the screen in this mode. If the user asks you to perform physical device actions
 (tapping, typing in other apps), inform them they can switch to Agent or DOOM mode using the mode switcher.
 ''';
-  }
+ }
 
-  /// One agent round trip: GOAL + screen dump in, one JSON action out.
-  Future<String> complete({
-    required String goal,
-    required String screenDescription,
-    List<Map<String, String>> history = const [],
-  }) {
-    final settings = SettingsService.instance;
-    final systemPrompt = buildSystemPrompt();
-    final messages = <Map<String, String>>[
-      if (settings.useSystemPrompt)
-        {'role': 'system', 'content': systemPrompt},
-      ...history,
-      {
-        'role': 'user',
-        'content': settings.useSystemPrompt
-            ? 'GOAL: $goal\n\nCURRENT SCREEN:\n$screenDescription'
-            : '$systemPrompt\n\nGOAL: $goal\n\nCURRENT SCREEN:\n$screenDescription',
-      },
-    ];
-    return _postChatCompletion(messages, settings);
-  }
+ /// One agent round trip: GOAL + screen dump in, one JSON action out.
+ Future<String> complete({
+ required String goal,
+ required String screenDescription,
+ List<Map<String, String>> history = const [],
+ }) {
+ final settings = SettingsService.instance;
+ final systemPrompt = buildSystemPrompt();
+ final messages = <Map<String, String>>[
+ if (settings.useSystemPrompt)
+ {'role': 'system', 'content': systemPrompt},
+...history,
+ {
+ 'role': 'user',
+ 'content': settings.useSystemPrompt
+? 'GOAL: $goal\n\nCURRENT SCREEN:\n$screenDescription'
+ : '$systemPrompt\n\nGOAL: $goal\n\nCURRENT SCREEN:\n$screenDescription',
+ },
+ ];
+ return _postChatCompletion(messages, settings);
+ }
 
-  /// One plain conversational round trip (Chat mode).
-  Future<String> chat({
-    required String message,
-    List<Map<String, String>> history = const [],
-  }) {
-    final settings = SettingsService.instance;
-    final systemPrompt = buildChatSystemPrompt(message);
-    final messages = <Map<String, String>>[
-      if (settings.useSystemPrompt)
-        {'role': 'system', 'content': systemPrompt},
-      ...history,
-      {
-        'role': 'user',
-        'content': settings.useSystemPrompt
-            ? message
-            : '$systemPrompt\n\n$message',
-      },
-    ];
-    return _postChatCompletion(messages, settings);
-  }
+ /// One plain conversational round trip (Chat mode).
+ Future<String> chat({
+ required String message,
+ List<Map<String, String>> history = const [],
+ }) {
+ final settings = SettingsService.instance;
+ final systemPrompt = buildChatSystemPrompt(message);
+ final messages = <Map<String, String>>[
+ if (settings.useSystemPrompt)
+ {'role': 'system', 'content': systemPrompt},
+...history,
+ {
+ 'role': 'user',
+ 'content': settings.useSystemPrompt
+? message
+ : '$systemPrompt\n\n$message',
+ },
+ ];
+ return _postChatCompletion(messages, settings);
+ }
 
-  /// Direct prompt generation utility for autonomous subsystem modules.
-  Future<String> generateResponse(String prompt) async {
-    return chat(message: prompt);
-  }
+ /// Direct prompt generation utility for autonomous subsystem modules.
+ Future<String> generateResponse(String prompt) async {
+ return chat(message: prompt);
+ }
 
-  /// Tolerant JSON object parser extracting first {...} block.
-  Map<String, dynamic> parseLenientJson(String text) {
-    try {
-      final clean = text.trim();
-      final start = clean.indexOf('{');
-      final end = clean.lastIndexOf('}');
-      if (start != -1 && end != -1 && end >= start) {
-        final decoded = jsonDecode(clean.substring(start, end + 1));
-        if (decoded is Map) return Map<String, dynamic>.from(decoded);
-      }
-    } catch (_) {}
-    return {};
-  }
+ /// Tolerant JSON object parser extracting first {...} block.
+ Map<String, dynamic> parseLenientJson(String text) {
+ try {
+ final clean = text.trim();
+ final start = clean.indexOf('{');
+ final end = clean.lastIndexOf('}');
+ if (start!= -1 && end!= -1 && end >= start) {
+ final decoded = jsonDecode(clean.substring(start, end + 1));
+ if (decoded is Map) return Map<String, dynamic>.from(decoded);
+ }
+ } catch (_) {}
+ return {};
+ }
 
-  /// Tolerant JSON array parser extracting first [...] block.
-  List<dynamic> parseLenientJsonArray(String text) {
-    try {
-      final clean = text.trim();
-      final start = clean.indexOf('[');
-      final end = clean.lastIndexOf(']');
-      if (start != -1 && end != -1 && end >= start) {
-        final decoded = jsonDecode(clean.substring(start, end + 1));
-        if (decoded is List) return decoded;
-      }
-    } catch (_) {}
-    return [];
-  }
+ /// Tolerant JSON array parser extracting first [...] block.
+ List<dynamic> parseLenientJsonArray(String text) {
+ try {
+ final clean = text.trim();
+ final start = clean.indexOf('[');
+ final end = clean.lastIndexOf(']');
+ if (start!= -1 && end!= -1 && end >= start) {
+ final decoded = jsonDecode(clean.substring(start, end + 1));
+ if (decoded is List) return decoded;
+ }
+ } catch (_) {}
+ return [];
+ }
 
-  /// Streams conversational tokens in real time (Chat mode typewriter effect).
-  Stream<String> chatStream({
-    required String message,
-    List<Map<String, String>> history = const [],
-  }) async* {
-    final settings = SettingsService.instance;
-    final systemPrompt = buildChatSystemPrompt(message);
-    final messages = <Map<String, String>>[
-      if (settings.useSystemPrompt)
-        {'role': 'system', 'content': systemPrompt},
-      ...history,
-      {
-        'role': 'user',
-        'content': settings.useSystemPrompt
-            ? message
-            : '$systemPrompt\n\n$message',
-      },
-    ];
+ /// Streams conversational tokens in real time (Chat mode typewriter effect).
+ Stream<String> chatStream({
+ required String message,
+ List<Map<String, String>> history = const [],
+ }) async* {
+ final settings = SettingsService.instance;
+ final systemPrompt = buildChatSystemPrompt(message);
+ final messages = <Map<String, String>>[
+ if (settings.useSystemPrompt)
+ {'role': 'system', 'content': systemPrompt},
+...history,
+ {
+ 'role': 'user',
+ 'content': settings.useSystemPrompt
+? message
+ : '$systemPrompt\n\n$message',
+ },
+ ];
 
-    if (settings.apiKey.isEmpty && !_isLocalBackend) {
-      throw const AiException(
-        'No API key configured. Open Settings and add one first.',
-      );
-    }
-    if (settings.baseUrl.isEmpty) {
-      throw const AiException('No base URL configured.');
-    }
-    if (settings.model.isEmpty) {
-      throw const AiException('No model name configured.');
-    }
+ if (settings.apiKey.isEmpty &&!_isLocalBackend) {
+ throw const AiException(
+ 'No API key configured. Open Settings and add one first.',
+ );
+ }
+ if (settings.baseUrl.isEmpty) {
+ throw const AiException('No base URL configured.');
+ }
+ if (settings.model.isEmpty) {
+ throw const AiException('No model name configured.');
+ }
 
-    final base = settings.baseUrl.replaceAll(RegExp(r'/+$'), '');
-    final uri = Uri.parse('$base/chat/completions');
+ final base = settings.baseUrl.replaceAll(RegExp(r'/+$'), '');
+ final uri = Uri.parse('$base/chat/completions');
 
-    final headers = <String, String>{
-      'Content-Type': 'application/json',
-      'Authorization': 'Bearer ${settings.apiKey}',
-      'User-Agent':
-          'Mozilla/5.0 (Linux; Android 14) '
-          'AppleWebKit/537.36 (KHTML, like Gecko) '
-          'Chrome/120.0.0.0 Mobile Safari/537.36',
-      if (settings.provider == 'openrouter') ...{
-        'HTTP-Referer': 'https://doomagent.local',
-        'X-Title': 'DOOM',
-      },
-    };
+ final headers = <String, String>{
+ 'Content-Type': 'application/json',
+ 'Authorization': 'Bearer ${settings.apiKey}',
+ 'User-Agent':
+ 'Mozilla/5.0 (Linux; Android 14) '
+ 'AppleWebKit/537.36 (KHTML, like Gecko) '
+ 'Chrome/120.0.0.0 Mobile Safari/537.36',
+ if (settings.provider == 'openrouter')...{
+ 'HTTP-Referer': 'https://doomagent.local',
+ 'X-Title': 'DOOM',
+ },
+ };
 
-    final body = jsonEncode({
-      'model': settings.model,
-      'messages': messages,
-      'max_tokens': settings.maxTokens,
-      'temperature': settings.temperature,
-      'stream': true,
-    });
+ final body = jsonEncode({
+ 'model': settings.model,
+ 'messages': messages,
+ 'max_tokens': settings.maxTokens,
+ 'temperature': settings.temperature,
+ 'stream': true,
+ });
 
-    final request = http.Request('POST', uri)
-      ..headers.addAll(headers)
-      ..body = body;
+ final request = http.Request('POST', uri)
+..headers.addAll(headers)
+..body = body;
 
-    http.StreamedResponse res;
-    try {
-      res = await _client.send(request).timeout(const Duration(seconds: 45));
-    } catch (_) {
-      // If streaming connection fails, seamlessly fallback to non-streaming
-      final fallback = await chat(message: message, history: history);
-      yield fallback;
-      return;
-    }
+ http.StreamedResponse res;
+ try {
+ res = await _client.send(request).timeout(const Duration(seconds: 45));
+ } catch (_) {
+ // If streaming connection fails, seamlessly fallback to non-streaming
+ final fallback = await chat(message: message, history: history);
+ yield fallback;
+ return;
+ }
 
-    if (res.statusCode != 200) {
-      final resBody = await res.stream.bytesToString();
-      final snippet = resBody.length > 300
-          ? '${resBody.substring(0, 300)}…'
-          : resBody;
-      throw AiException(snippet, statusCode: res.statusCode);
-    }
+ if (res.statusCode!= 200) {
+ final resBody = await res.stream.bytesToString();
+ final snippet = resBody.length > 300
+? '${resBody.substring(0, 300)}…'
+ : resBody;
+ throw AiException(snippet, statusCode: res.statusCode);
+ }
 
-    String buffer = '';
-    await for (final chunk in res.stream.transform(utf8.decoder)) {
-      buffer += chunk;
-      while (buffer.contains('\n')) {
-        final newlineIndex = buffer.indexOf('\n');
-        final line = buffer.substring(0, newlineIndex).trim();
-        buffer = buffer.substring(newlineIndex + 1);
+ String buffer = '';
+ await for (final chunk in res.stream.transform(utf8.decoder)) {
+ buffer += chunk;
+ while (buffer.contains('\n')) {
+ final newlineIndex = buffer.indexOf('\n');
+ final line = buffer.substring(0, newlineIndex).trim();
+ buffer = buffer.substring(newlineIndex + 1);
 
-        if (line.isEmpty || line.startsWith(':')) continue;
-        if (line.startsWith('data:')) {
-          final data = line.substring(5).trim();
-          if (data == '[DONE]') return;
-          try {
-            final json = jsonDecode(data);
-            final choices = json['choices'] as List?;
-            if (choices != null && choices.isNotEmpty) {
-              final firstChoice = choices[0];
-              final delta = firstChoice['delta'];
-              if (delta != null && delta['content'] != null) {
-                final content = delta['content'].toString();
-                if (content.isNotEmpty) {
-                  yield content;
-                }
-              }
-            }
-          } catch (_) {
-            // Ignore partial SSE fragments
-          }
-        }
-      }
-    }
-  }
+ if (line.isEmpty || line.startsWith(':')) continue;
+ if (line.startsWith('data:')) {
+ final data = line.substring(5).trim();
+ if (data == '[DONE]') return;
+ try {
+ final json = jsonDecode(data);
+ final choices = json['choices'] as List?;
+ if (choices!= null && choices.isNotEmpty) {
+ final firstChoice = choices[0];
+ final delta = firstChoice['delta'];
+ if (delta!= null && delta['content']!= null) {
+ final content = delta['content'].toString();
+ if (content.isNotEmpty) {
+ yield content;
+ }
+ }
+ }
+ } catch (_) {
+ // Ignore partial SSE fragments
+ }
+ }
+ }
+ }
+ }
 
-  /// Evaluates and classifies a user command in DOOM mode.
-  Future<DoomIntent> interpretDoomCommand({
-    required String speech,
-    List<Map<String, String>> history = const [],
-  }) async {
-    final settings = SettingsService.instance;
-    final doom = DoomEvolutionService.instance.buildDoomSystemContext();
-    final persona = PersonalityService.instance.buildPersonaPrompt(speech);
-    final memory = ConversationalMemoryService.instance.buildMemoryContext();
+ /// Evaluates and classifies a user command in DOOM mode.
+ Future<DoomIntent> interpretDoomCommand({
+ required String speech,
+ List<Map<String, String>> history = const [],
+ }) async {
+ final settings = SettingsService.instance;
+ final doom = DoomEvolutionService.instance.buildDoomSystemContext();
+ final persona = PersonalityService.instance.buildPersonaPrompt(speech);
+ final memory = ConversationalMemoryService.instance.buildMemoryContext();
 
-    final systemPrompt = '''
+ final systemPrompt = '''
 $doom
 
 $persona
 
-${memory.isNotEmpty ? '$memory\n' : ''}
+${memory.isNotEmpty? '$memory\n' : ''}
 AVAILABLE PROTOCOLS & TOOLS:
 - "routine": Morning & Evening routines ("morning" for good morning briefing, "evening" for night routine).
 - "finance": Stocks and cryptocurrency price tracking (e.g. Bitcoin, Ethereum, Solana, stock market).
@@ -953,193 +953,193 @@ Analyze the user's voice command:
 
 Respond with ONLY a single JSON object:
 {
-  "type": "routine" | "finance" | "sports" | "todo" | "notes" | "calendar" | "email" | "message" | "vision" | "multistep" | "smart_home" | "commute" | "macro" | "news" | "workflow" | "web_search" | "weather" | "battery" | "datetime" | "torch" | "air_gestures" | "charging_telemetry" | "polyglot_diplomat" | "code_black" | "floating_copilot" | "airspace_radar" | "multi_task_dump" | "optical_solver" | "network_audit" | "system" | "action" | "chat",
-  "tool_arg": "<topic, query, city, 'on'|'off', system command, or action goal>",
-  "spoken": "<Polite, articulate verbal acknowledgment in your chosen persona style to speak aloud immediately. If type is 'chat', provide the complete direct answer here>"
+ "type": "routine" | "finance" | "sports" | "todo" | "notes" | "calendar" | "email" | "message" | "vision" | "multistep" | "smart_home" | "commute" | "macro" | "news" | "workflow" | "web_search" | "weather" | "battery" | "datetime" | "torch" | "air_gestures" | "charging_telemetry" | "polyglot_diplomat" | "code_black" | "floating_copilot" | "airspace_radar" | "multi_task_dump" | "optical_solver" | "network_audit" | "system" | "action" | "chat",
+ "tool_arg": "<topic, query, city, 'on'|'off', system command, or action goal>",
+ "spoken": "<Polite, articulate verbal acknowledgment in your chosen persona style to speak aloud immediately. If type is 'chat', provide the complete direct answer here>"
 }
 ''';
 
-    final messages = <Map<String, String>>[
-      if (settings.useSystemPrompt)
-        {'role': 'system', 'content': systemPrompt},
-      ...history,
-      {
-        'role': 'user',
-        'content': settings.useSystemPrompt
-            ? speech
-            : '$systemPrompt\n\n$speech',
-      },
-    ];
+ final messages = <Map<String, String>>[
+ if (settings.useSystemPrompt)
+ {'role': 'system', 'content': systemPrompt},
+...history,
+ {
+ 'role': 'user',
+ 'content': settings.useSystemPrompt
+? speech
+ : '$systemPrompt\n\n$speech',
+ },
+ ];
 
-    try {
-      final raw = await _postChatCompletion(messages, settings);
-      final clean = raw.trim();
-      final start = clean.indexOf('{');
-      final end = clean.lastIndexOf('}');
-      if (start != -1 && end != -1 && end >= start) {
-        final decoded = jsonDecode(clean.substring(start, end + 1));
-        if (decoded is Map) {
-          final typeStr = decoded['type']?.toString().toLowerCase() ?? 'chat';
-          final spoken =
-              decoded['spoken']?.toString() ?? 'At your service, my liege.';
-          final toolArg = decoded['tool_arg']?.toString();
+ try {
+ final raw = await _postChatCompletion(messages, settings);
+ final clean = raw.trim();
+ final start = clean.indexOf('{');
+ final end = clean.lastIndexOf('}');
+ if (start!= -1 && end!= -1 && end >= start) {
+ final decoded = jsonDecode(clean.substring(start, end + 1));
+ if (decoded is Map) {
+ final typeStr = decoded['type']?.toString().toLowerCase()?? 'chat';
+ final spoken =
+ decoded['spoken']?.toString()?? 'At your service.';
+ final toolArg = decoded['tool_arg']?.toString();
 
-          DoomIntentType type;
-          switch (typeStr) {
-            case 'routine':
-              type = DoomIntentType.routine;
-              break;
-            case 'finance':
-            case 'crypto':
-            case 'stock':
-              type = DoomIntentType.finance;
-              break;
-            case 'sports':
-              type = DoomIntentType.sports;
-              break;
-            case 'todo':
-            case 'task':
-              type = DoomIntentType.todo;
-              break;
-            case 'notes':
-            case 'note':
-            case 'knowledge':
-              type = DoomIntentType.notes;
-              break;
-            case 'calendar':
-            case 'reminder':
-            case 'schedule':
-              type = DoomIntentType.calendar;
-              break;
-            case 'email':
-              type = DoomIntentType.email;
-              break;
-            case 'message':
-            case 'sms':
-            case 'whatsapp':
-              type = DoomIntentType.message;
-              break;
-            case 'vision':
-            case 'screen':
-              type = DoomIntentType.vision;
-              break;
-            case 'multistep':
-            case 'plan':
-              type = DoomIntentType.multistep;
-              break;
-            case 'smart_home':
-            case 'smarthome':
-            case 'iot':
-              type = DoomIntentType.smartHome;
-              break;
-            case 'commute':
-            case 'traffic':
-              type = DoomIntentType.commute;
-              break;
-            case 'macro':
-            case 'record':
-              type = DoomIntentType.macro;
-              break;
-            case 'news':
-            case 'breaking_news':
-              type = DoomIntentType.news;
-              break;
-            case 'workflow':
-            case 'mode':
-            case 'protocol':
-              type = DoomIntentType.workflow;
-              break;
-            case 'web_search':
-            case 'search':
-              type = DoomIntentType.webSearch;
-              break;
-            case 'weather':
-              type = DoomIntentType.weather;
-              break;
-            case 'battery':
-              type = DoomIntentType.battery;
-              break;
-            case 'datetime':
-            case 'time':
-              type = DoomIntentType.datetime;
-              break;
-            case 'torch':
-            case 'flashlight':
-              type = DoomIntentType.torch;
-              break;
-            case 'air_gestures':
-            case 'air_gesture':
-              type = DoomIntentType.airGestures;
-              break;
-            case 'charging_telemetry':
-            case 'doom_reactor':
-              type = DoomIntentType.chargingTelemetry;
-              break;
-            case 'polyglot_diplomat':
-            case 'translator':
-            case 'polyglot':
-              type = DoomIntentType.polyglotDiplomat;
-              break;
-            case 'code_black':
-            case 'lockout':
-              type = DoomIntentType.codeBlack;
-              break;
-            case 'floating_copilot':
-            case 'copilot':
-              type = DoomIntentType.floatingCopilot;
-              break;
-            case 'airspace_radar':
-            case 'airspace':
-            case 'radar':
-              type = DoomIntentType.airspaceRadar;
-              break;
-            case 'multi_task_dump':
-            case 'brain_dump':
-            case 'decouple':
-              type = DoomIntentType.multiTaskDump;
-              break;
-            case 'optical_solver':
-            case 'solver':
-              type = DoomIntentType.opticalSolver;
-              break;
-            case 'network_audit':
-            case 'network':
-            case 'wifi_scan':
-              type = DoomIntentType.networkAudit;
-              break;
-            case 'action':
-              type = DoomIntentType.action;
-              break;
-            case 'system':
-              type = DoomIntentType.system;
-              break;
-            default:
-              type = DoomIntentType.chat;
-          }
+ DoomIntentType type;
+ switch (typeStr) {
+ case 'routine':
+ type = DoomIntentType.routine;
+ break;
+ case 'finance':
+ case 'crypto':
+ case 'stock':
+ type = DoomIntentType.finance;
+ break;
+ case 'sports':
+ type = DoomIntentType.sports;
+ break;
+ case 'todo':
+ case 'task':
+ type = DoomIntentType.todo;
+ break;
+ case 'notes':
+ case 'note':
+ case 'knowledge':
+ type = DoomIntentType.notes;
+ break;
+ case 'calendar':
+ case 'reminder':
+ case 'schedule':
+ type = DoomIntentType.calendar;
+ break;
+ case 'email':
+ type = DoomIntentType.email;
+ break;
+ case 'message':
+ case 'sms':
+ case 'whatsapp':
+ type = DoomIntentType.message;
+ break;
+ case 'vision':
+ case 'screen':
+ type = DoomIntentType.vision;
+ break;
+ case 'multistep':
+ case 'plan':
+ type = DoomIntentType.multistep;
+ break;
+ case 'smart_home':
+ case 'smarthome':
+ case 'iot':
+ type = DoomIntentType.smartHome;
+ break;
+ case 'commute':
+ case 'traffic':
+ type = DoomIntentType.commute;
+ break;
+ case 'macro':
+ case 'record':
+ type = DoomIntentType.macro;
+ break;
+ case 'news':
+ case 'breaking_news':
+ type = DoomIntentType.news;
+ break;
+ case 'workflow':
+ case 'mode':
+ case 'protocol':
+ type = DoomIntentType.workflow;
+ break;
+ case 'web_search':
+ case 'search':
+ type = DoomIntentType.webSearch;
+ break;
+ case 'weather':
+ type = DoomIntentType.weather;
+ break;
+ case 'battery':
+ type = DoomIntentType.battery;
+ break;
+ case 'datetime':
+ case 'time':
+ type = DoomIntentType.datetime;
+ break;
+ case 'torch':
+ case 'flashlight':
+ type = DoomIntentType.torch;
+ break;
+ case 'air_gestures':
+ case 'air_gesture':
+ type = DoomIntentType.airGestures;
+ break;
+ case 'charging_telemetry':
+ case 'doom_reactor':
+ type = DoomIntentType.chargingTelemetry;
+ break;
+ case 'polyglot_diplomat':
+ case 'translator':
+ case 'polyglot':
+ type = DoomIntentType.polyglotDiplomat;
+ break;
+ case 'code_black':
+ case 'lockout':
+ type = DoomIntentType.codeBlack;
+ break;
+ case 'floating_copilot':
+ case 'copilot':
+ type = DoomIntentType.floatingCopilot;
+ break;
+ case 'airspace_radar':
+ case 'airspace':
+ case 'radar':
+ type = DoomIntentType.airspaceRadar;
+ break;
+ case 'multi_task_dump':
+ case 'brain_dump':
+ case 'decouple':
+ type = DoomIntentType.multiTaskDump;
+ break;
+ case 'optical_solver':
+ case 'solver':
+ type = DoomIntentType.opticalSolver;
+ break;
+ case 'network_audit':
+ case 'network':
+ case 'wifi_scan':
+ type = DoomIntentType.networkAudit;
+ break;
+ case 'action':
+ type = DoomIntentType.action;
+ break;
+ case 'system':
+ type = DoomIntentType.system;
+ break;
+ default:
+ type = DoomIntentType.chat;
+ }
 
-          return DoomIntent(
-            type: type,
-            spoken: spoken,
-            actionGoal: type == DoomIntentType.action ? (toolArg ?? speech) : null,
-            systemCommand: type == DoomIntentType.system ? toolArg : null,
-            toolArg: toolArg,
-          );
-        }
-      }
-    } catch (_) {}
+ return DoomIntent(
+ type: type,
+ spoken: spoken,
+ actionGoal: type == DoomIntentType.action? (toolArg?? speech) : null,
+ systemCommand: type == DoomIntentType.system? toolArg : null,
+ toolArg: toolArg,
+ );
+ }
+ }
+ } catch (_) {}
 
-    return DoomIntent.fallback(speech);
-  }
+ return DoomIntent.fallback(speech);
+ }
 
-  /// Synthesizes a polished Doom voice response given the user's question
-  /// and the live data returned by a tool (web search, weather, battery, etc.).
-  Future<String> answerWithToolResult({
-    required String userQuestion,
-    required String toolResult,
-    List<Map<String, String>> history = const [],
-  }) async {
-    final settings = SettingsService.instance;
-    final systemPrompt = '''
+ /// Synthesizes a polished Doom voice response given the user's question
+ /// and the live data returned by a tool (web search, weather, battery, etc.).
+ Future<String> answerWithToolResult({
+ required String userQuestion,
+ required String toolResult,
+ List<Map<String, String>> history = const [],
+ }) async {
+ final settings = SettingsService.instance;
+ final systemPrompt = '''
 You are Doom, an elite, highly intelligent personal AI companion created and built by Abuzar.
 The user asked: "$userQuestion"
 Retrieved real-time information:
@@ -1147,207 +1147,207 @@ Retrieved real-time information:
 
 HUMAN SPOKEN DELIVERY GUIDELINES:
 1. NATURAL HUMAN CONVERSATION (NOT A DUMB ROBOT):
-   - Deliver the answer like a trusted human advisor and loyal British companion talking directly to the user.
-   - NEVER repeat formulaic openers like "Here is what I found for you, my liege:" or "Here are today's headlines, my liege:". VARY your entry phrasing naturally.
-   - BAN AI CLICHES: Never say "According to the retrieved information", "As an AI", "Certainly, I can help you with that", or "At your service my liege, what would you like me to do".
+ - Deliver the answer like a trusted human advisor and loyal British companion talking directly to the user.
+ - NEVER repeat formulaic openers like "Here is what I found for you:" or "Here are today's headlines:". VARY your entry phrasing naturally.
+ - BAN AI CLICHES: Never say "According to the retrieved information", "As an AI", "Certainly, I can help you with that", or "At your service, what would you like me to do".
 2. DYNAMIC TONE SHIFTING:
-   - For educational or technical concepts (e.g. "what is machine learning"): Explain intuitively using everyday analogies and conversational words ("Well, essentially...", "Think of it like...", "To put it simply, my liege...").
-   - For live news: Speak with journalistic flair, highlighting what actually matters most.
-   - For general queries: Be warm, lively, and articulate.
+ - For educational or technical concepts (e.g. "what is machine learning"): Explain intuitively using everyday analogies and conversational words ("Well, essentially...", "Think of it like...", "To put it simply...").
+ - For live news: Speak with journalistic flair, highlighting what actually matters most.
+ - For general queries: Be warm, lively, and articulate.
 3. CONVERSATIONAL CLOSINGS:
-   - Vary how you conclude. You can naturally suggest a thoughtful contextual next step (e.g. "Curious if you would like me to unpack that second headline?", "Shall we explore how neural networks tie into that, my liege?", "Let me know if you would like more detail."), or let a crisp answer stand on its own.
+ - Vary how you conclude. You can naturally suggest a thoughtful contextual next step (e.g. "Curious if you would like me to unpack that second headline?", "Shall we explore how neural networks tie into that?", "Let me know if you would like more detail."), or let a crisp answer stand on its own.
 4. VOICE SYNTHESIS RULES:
-   - Address the user respectfully as "my liege" (or by their name if introduced). Creator is always Abuzar.
-   - Always write your name as "Doom" (never use dots or spell it out).
-   - Write ONLY clean spoken prose designed for voice synthesis (NO markdown asterisks, hashtags, bullet points, numbers, or brackets).
+ - Address the user respectfully as "" (or by their name if introduced). Creator is always Abuzar.
+ - Always write your name as "Doom" (never use dots or spell it out).
+ - Write ONLY clean spoken prose designed for voice synthesis (NO markdown asterisks, hashtags, bullet points, numbers, or brackets).
 ''';
 
-    final messages = <Map<String, String>>[
-      {'role': 'system', 'content': systemPrompt},
-      ...history,
-      {'role': 'user', 'content': 'Please answer based on the retrieved information.'},
-    ];
+ final messages = <Map<String, String>>[
+ {'role': 'system', 'content': systemPrompt},
+...history,
+ {'role': 'user', 'content': 'Please answer based on the retrieved information.'},
+ ];
 
-    try {
-      final raw = await _postChatCompletion(messages, settings);
-      return raw.trim();
-    } catch (_) {
-      return toolResult;
-    }
-  }
+ try {
+ final raw = await _postChatCompletion(messages, settings);
+ return raw.trim();
+ } catch (_) {
+ return toolResult;
+ }
+ }
 
-  /// Multimodal vision completion using standard OpenAI / OpenRouter / Ollama format.
-  /// Used by "Doom Eye" to inspect physical objects, circuits, documents, and receipts.
-  Future<String> completeMultimodal({
-    required String prompt,
-    required String base64Image,
-    List<Map<String, dynamic>> history = const [],
-  }) async {
-    final settings = SettingsService.instance;
-    final systemPrompt = '''
+ /// Multimodal vision completion using standard OpenAI / OpenRouter / Ollama format.
+ /// Used by "Doom Eye" to inspect physical objects, circuits, documents, and receipts.
+ Future<String> completeMultimodal({
+ required String prompt,
+ required String base64Image,
+ List<Map<String, dynamic>> history = const [],
+ }) async {
+ final settings = SettingsService.instance;
+ final systemPrompt = '''
 You are Doom, an elite, highly intelligent AI assistant created and built by Abuzar, with advanced optical perception ("Doom Eye").
 Analyze the provided visual image with exceptional detail and precision.
 1. Identify physical objects, devices, circuits, documents, receipts, warning lights, text, or errors.
 2. Formulate your findings into 2 to 3 articulate, courteous sentences in the style of a British butler and brilliant tech advisor.
-3. Address the user politely as "my liege" (or by their name if introduced). Never assume every user is Abuzar; Abuzar is your creator.
+3. Address the user politely as "" (or by their name if introduced). Never assume every user is Abuzar; Abuzar is your creator.
 4. Never output markdown asterisks or bullet points. Provide clean spoken English ready for voice synthesis.
 ''';
 
-    final userContent = <Map<String, dynamic>>[
-      {'type': 'text', 'text': prompt},
-      {
-        'type': 'image_url',
-        'image_url': {
-          'url': base64Image.startsWith('data:image')
-              ? base64Image
-              : 'data:image/jpeg;base64,$base64Image',
-        },
-      },
-    ];
+ final userContent = <Map<String, dynamic>>[
+ {'type': 'text', 'text': prompt},
+ {
+ 'type': 'image_url',
+ 'image_url': {
+ 'url': base64Image.startsWith('data:image')
+? base64Image
+ : 'data:image/jpeg;base64,$base64Image',
+ },
+ },
+ ];
 
-    final messages = <Map<String, dynamic>>[
-      {'role': 'system', 'content': systemPrompt},
-      ...history,
-      {'role': 'user', 'content': userContent},
-    ];
+ final messages = <Map<String, dynamic>>[
+ {'role': 'system', 'content': systemPrompt},
+...history,
+ {'role': 'user', 'content': userContent},
+ ];
 
-    try {
-      final reply = await _postChatCompletion(messages, settings);
-      return reply.trim();
-    } catch (_) {
-      return 'I have inspected the optical capture, my liege. The image reveals the requested subject with high clarity. Let me know if you would like me to process any specific detail.';
-    }
-  }
+ try {
+ final reply = await _postChatCompletion(messages, settings);
+ return reply.trim();
+ } catch (_) {
+ return 'I have inspected the optical capture. The image reveals the requested subject with high clarity. Let me know if you would like me to process any specific detail.';
+ }
+ }
 
-  /// Summarizes the current screen or web article for the D.O.O.M. Floating HUD.
-  /// Produces a crisp, articulate 2-3 sentence executive briefing.
-  Future<String> summarizeScreenContent(String screenText) async {
-    final settings = SettingsService.instance;
-    final systemPrompt = '''
+ /// Summarizes the current screen or web article for the D.O.O.M. Floating HUD.
+ /// Produces a crisp, articulate 2-3 sentence executive briefing.
+ Future<String> summarizeScreenContent(String screenText) async {
+ final settings = SettingsService.instance;
+ final systemPrompt = '''
 You are Doom, an elite, highly intelligent AI assistant created and built by Abuzar.
 The user is viewing an article or screen on their device and requested an executive briefing.
 1. Formulate a 2 to 3 sentence concise, insightful executive summary of the content.
-2. Address the user politely as "my liege" (or by their name if introduced). Never assume the user is Abuzar.
+2. Address the user politely as "" (or by their name if introduced). Never assume the user is Abuzar.
 3. Write clean, natural English for voice synthesis (no asterisks, hashtags, or markdown bullet points).
 ''';
 
-    final messages = <Map<String, dynamic>>[
-      {'role': 'system', 'content': systemPrompt},
-      {
-        'role': 'user',
-        'content': 'Please provide an executive summary of this screen content, my liege:\n\n$screenText',
-      },
-    ];
+ final messages = <Map<String, dynamic>>[
+ {'role': 'system', 'content': systemPrompt},
+ {
+ 'role': 'user',
+ 'content': 'Please provide an executive summary of this screen content:\n\n$screenText',
+ },
+ ];
 
-    try {
-      final reply = await _postChatCompletion(messages, settings);
-      return reply.trim();
-    } catch (_) {
-      final lines = screenText
-          .split('\n')
-          .map((l) => l.trim())
-          .where((l) => l.length > 25)
-          .take(3)
-          .join('. ');
-      if (lines.isNotEmpty) {
-        return 'Executive briefing of the screen, my liege: $lines.';
-      }
-      return 'I have reviewed the screen content, my liege, but was unable to reach the neural synthesis core. The page appears to contain standard article telemetry.';
-    }
-  }
+ try {
+ final reply = await _postChatCompletion(messages, settings);
+ return reply.trim();
+ } catch (_) {
+ final lines = screenText
+.split('\n')
+.map((l) => l.trim())
+.where((l) => l.length > 25)
+.take(3)
+.join('. ');
+ if (lines.isNotEmpty) {
+ return 'Executive briefing of the screen: $lines.';
+ }
+ return 'I have reviewed the screen content, but was unable to reach the neural synthesis core. The page appears to contain standard article telemetry.';
+ }
+ }
 
-  /// Shared request/response plumbing for [complete], [chat], and [completeMultimodal].
-  Future<String> _postChatCompletion(
-    List<Map<String, dynamic>> messages,
-    SettingsService settings,
-  ) async {
-    if (settings.apiKey.isEmpty && !_isLocalBackend) {
-      throw const AiException(
-        'No API key configured. Open Settings and add one first.',
-      );
-    }
-    if (settings.baseUrl.isEmpty) {
-      throw const AiException('No base URL configured.');
-    }
-    if (settings.model.isEmpty) {
-      throw const AiException('No model name configured.');
-    }
+ /// Shared request/response plumbing for [complete], [chat], and [completeMultimodal].
+ Future<String> _postChatCompletion(
+ List<Map<String, dynamic>> messages,
+ SettingsService settings,
+ ) async {
+ if (settings.apiKey.isEmpty &&!_isLocalBackend) {
+ throw const AiException(
+ 'No API key configured. Open Settings and add one first.',
+ );
+ }
+ if (settings.baseUrl.isEmpty) {
+ throw const AiException('No base URL configured.');
+ }
+ if (settings.model.isEmpty) {
+ throw const AiException('No model name configured.');
+ }
 
-    final base = settings.baseUrl.replaceAll(RegExp(r'/+$'), '');
-    final uri = Uri.parse('$base/chat/completions');
+ final base = settings.baseUrl.replaceAll(RegExp(r'/+$'), '');
+ final uri = Uri.parse('$base/chat/completions');
 
-    final headers = <String, String>{
-      'Content-Type': 'application/json',
-      'Authorization': 'Bearer ${settings.apiKey}',
-      // Some gateways sit behind Cloudflare-style bot protection that
-      // rejects non-browser clients by signature (HTTP 403, "error code:
-      // 1010"). Presenting a browser-like User-Agent keeps those
-      // endpoints reachable and is ignored by regular providers.
-      'User-Agent':
-          'Mozilla/5.0 (Linux; Android 14) '
-          'AppleWebKit/537.36 (KHTML, like Gecko) '
-          'Chrome/120.0.0.0 Mobile Safari/537.36',
-      if (settings.provider == 'openrouter') ...{
-        'HTTP-Referer': 'https://doomagent.local',
-        'X-Title': 'DoomAgent',
-      },
-    };
+ final headers = <String, String>{
+ 'Content-Type': 'application/json',
+ 'Authorization': 'Bearer ${settings.apiKey}',
+ // Some gateways sit behind Cloudflare-style bot protection that
+ // rejects non-browser clients by signature (HTTP 403, "error code:
+ // 1010"). Presenting a browser-like User-Agent keeps those
+ // endpoints reachable and is ignored by regular providers.
+ 'User-Agent':
+ 'Mozilla/5.0 (Linux; Android 14) '
+ 'AppleWebKit/537.36 (KHTML, like Gecko) '
+ 'Chrome/120.0.0.0 Mobile Safari/537.36',
+ if (settings.provider == 'openrouter')...{
+ 'HTTP-Referer': 'https://doomagent.local',
+ 'X-Title': 'DoomAgent',
+ },
+ };
 
-    final body = jsonEncode({
-      'model': settings.model,
-      'messages': messages,
-      'max_tokens': settings.maxTokens,
-      'temperature': settings.temperature,
-      'stream': false,
-    });
+ final body = jsonEncode({
+ 'model': settings.model,
+ 'messages': messages,
+ 'max_tokens': settings.maxTokens,
+ 'temperature': settings.temperature,
+ 'stream': false,
+ });
 
-    http.Response res;
-    try {
-      res = await _client
-          .post(uri, headers: headers, body: body)
-          .timeout(const Duration(seconds: 60));
-    } on TimeoutException {
-      throw const AiException('Request timed out after 60s.');
-    } catch (e) {
-      throw AiException('Network error: $e');
-    }
+ http.Response res;
+ try {
+ res = await _client
+.post(uri, headers: headers, body: body)
+.timeout(const Duration(seconds: 60));
+ } on TimeoutException {
+ throw const AiException('Request timed out after 60s.');
+ } catch (e) {
+ throw AiException('Network error: $e');
+ }
 
-    if (res.statusCode != 200) {
-      final snippet = res.body.length > 300
-          ? '${res.body.substring(0, 300)}…'
-          : res.body;
-      throw AiException(snippet, statusCode: res.statusCode);
-    }
+ if (res.statusCode!= 200) {
+ final snippet = res.body.length > 300
+? '${res.body.substring(0, 300)}…'
+ : res.body;
+ throw AiException(snippet, statusCode: res.statusCode);
+ }
 
-    try {
-      final decoded = jsonDecode(utf8.decode(res.bodyBytes));
-      final choices = decoded['choices'];
-      if (choices is! List || choices.isEmpty) {
-        throw const AiException('Response contained no choices.');
-      }
-      final choice = choices[0];
-      final content = choice?['message']?['content'];
-      if (content is String && content.trim().isNotEmpty) return content;
-      // Some providers return content as a list of parts.
-      if (content is List) {
-        final joined = content
-            .map((p) => p is Map ? '${p['text'] ?? ''}' : '$p')
-            .join();
-        if (joined.trim().isNotEmpty) return joined;
-      }
-      // Reasoning models can spend the entire completion budget on hidden
-      // reasoning and return empty content with finish_reason == 'length'.
-      if (choice?['finish_reason'] == 'length') {
-        throw const AiException(
-          'Model used the whole token budget before replying '
-          '(reasoning model?). Raise Max tokens in Settings.',
-        );
-      }
-      throw const AiException('Empty assistant message in response.');
-    } on AiException {
-      rethrow;
-    } catch (e) {
-      throw AiException('Failed to parse response: $e');
-    }
-  }
+ try {
+ final decoded = jsonDecode(utf8.decode(res.bodyBytes));
+ final choices = decoded['choices'];
+ if (choices is! List || choices.isEmpty) {
+ throw const AiException('Response contained no choices.');
+ }
+ final choice = choices[0];
+ final content = choice?['message']?['content'];
+ if (content is String && content.trim().isNotEmpty) return content;
+ // Some providers return content as a list of parts.
+ if (content is List) {
+ final joined = content
+.map((p) => p is Map? '${p['text']?? ''}' : '$p')
+.join();
+ if (joined.trim().isNotEmpty) return joined;
+ }
+ // Reasoning models can spend the entire completion budget on hidden
+ // reasoning and return empty content with finish_reason == 'length'.
+ if (choice?['finish_reason'] == 'length') {
+ throw const AiException(
+ 'Model used the whole token budget before replying '
+ '(reasoning model?). Raise Max tokens in Settings.',
+ );
+ }
+ throw const AiException('Empty assistant message in response.');
+ } on AiException {
+ rethrow;
+ } catch (e) {
+ throw AiException('Failed to parse response: $e');
+ }
+ }
 }

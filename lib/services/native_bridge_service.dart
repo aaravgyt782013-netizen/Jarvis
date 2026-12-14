@@ -10,43 +10,43 @@ import 'sentry_service.dart';
 /// Prevents handler collisions where multiple services overwrite
 /// `setMethodCallHandler` on `'com.doom.agent/accessibility'`.
 class NativeBridgeService {
-  NativeBridgeService._();
-  static final NativeBridgeService instance = NativeBridgeService._();
+ NativeBridgeService._();
+ static final NativeBridgeService instance = NativeBridgeService._();
 
-  static const MethodChannel _channel =
-      MethodChannel('com.doom.agent/accessibility');
+ static const MethodChannel _channel =
+ MethodChannel('com.doom.agent/accessibility');
 
-  bool _initialized = false;
+ bool _initialized = false;
 
-  void init() {
-    if (_initialized) return;
-    _initialized = true;
-    _channel.setMethodCallHandler(_dispatchCall);
-    debugPrint('[NativeBridgeService] Initialized unified method call handler.');
-  }
+ void init() {
+ if (_initialized) return;
+ _initialized = true;
+ _channel.setMethodCallHandler(_dispatchCall);
+ debugPrint('[NativeBridgeService] Initialized unified method call handler.');
+ }
 
-  Future<void> _dispatchCall(MethodCall call) async {
-    try {
-      switch (call.method) {
-        case 'onAirGesture':
-          await AirGestureService.instance.handleNativeCall(call);
-          break;
+ Future<void> _dispatchCall(MethodCall call) async {
+ try {
+ switch (call.method) {
+ case 'onAirGesture':
+ await AirGestureService.instance.handleNativeCall(call);
+ break;
 
-        case 'onPowerConnected':
-        case 'onPowerDisconnected':
-          await ChargingTelemetryService.instance.handleNativeCall(call);
-          break;
+ case 'onPowerConnected':
+ case 'onPowerDisconnected':
+ await ChargingTelemetryService.instance.handleNativeCall(call);
+ break;
 
-        case 'onSentryMovementDetected':
-          await SentryService.instance.handleNativeCall(call);
-          break;
+ case 'onSentryMovementDetected':
+ await SentryService.instance.handleNativeCall(call);
+ break;
 
-        default:
-          debugPrint('[NativeBridgeService] Unhandled native call: ${call.method}');
-      }
-    } catch (e, stack) {
-      debugPrint('[NativeBridgeService] Error routing ${call.method}: $e\n$stack');
-    }
-  }
+ default:
+ debugPrint('[NativeBridgeService] Unhandled native call: ${call.method}');
+ }
+ } catch (e, stack) {
+ debugPrint('[NativeBridgeService] Error routing ${call.method}: $e\n$stack');
+ }
+ }
 }
 

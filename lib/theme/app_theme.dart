@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 
-/// DOOM design system — Dr. Doom / Latverian monarch aesthetic.
+/// DOOM design system — original tactical command-center aesthetic.
 /// Palette: cloak green, gunmetal armor, gold trim, emerald energy.
 class AppTheme {
   AppTheme._();
 
-  // Core Dr. Doom palette
+  // Core DOOM palette
   static const doomGreen = Color(0xFF1F8F5F);
   static const doomGreenBright = Color(0xFF5BE3A1);
   static const doomGreenDeep = Color(0xFF0E3B2C);

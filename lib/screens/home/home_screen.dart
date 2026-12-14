@@ -149,6 +149,11 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   }
 
   Future<void> _toggleListening() async {
+    if (_mode == AppMode.doom) {
+      // In DOOM mode, delegate to DoomService so phase/state stays consistent.
+      await DoomService.instance.toggleListening();
+      return;
+    }
     if (_listening) {
       await _voice.stopListening();
       setState(() => _listening = false);
@@ -156,6 +161,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     }
     final started = await _voice.startListening(
       continuous: false,
+      manual: true,
       onResult: (words, isFinal, candidates) {
         if (!mounted) return;
         setState(() {
@@ -224,7 +230,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         title: Row(
           children: [
             Text(
-              isDoom ? 'DR. DOOM' : 'DR. DOOM',
+              isDoom ? 'DOOM' : 'DOOM',
               style: isDoom
                   ? const TextStyle(
                       color: Color(0xFFD4AF37),
@@ -273,7 +279,12 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             _agentProactiveBanner(theme),
           Expanded(
             child: _mode == AppMode.doom
-                ? const DoomHudWidget()
+                ? Column(
+                    children: [
+                      const Expanded(child: DoomHudWidget()),
+                      _inputBar(theme),
+                    ],
+                  )
                 : Column(
                     children: [
                       if (_executor.isBusy) _activeTaskBar(theme),
@@ -736,13 +747,25 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               const SizedBox(height: 8),
               Text(
                 isAgent
-                    ? 'Tell DOOM what to do on your phone. It can open apps, tap, type, and complete tasks.'
-                    : 'Ask DOOM anything. Use Agent mode when you want it to control your device.',
+                    ? 'Tell DOOM what to do on your phone. You can give multiple commands in one go.'
+                    : 'Ask DOOM anything. You can also give multiple commands in one message.',
                 textAlign: TextAlign.center,
                 style: theme.textTheme.bodyMedium?.copyWith(
                   color: theme.colorScheme.onSurfaceVariant,
                   height: 1.45,
                 ),
+              ),
+              const SizedBox(height: 18),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                alignment: WrapAlignment.center,
+                children: [
+                  _suggestionChip('Open YouTube', () => _submit('Open YouTube'), theme),
+                  _suggestionChip('Turn on flashlight', () => _submit('Turn on flashlight'), theme),
+                  _suggestionChip('Check battery', () => _submit('What is my battery level?'), theme),
+                  _suggestionChip('Open settings and turn on Wi-Fi', () => _submit('Open settings and turn on Wi-Fi'), theme),
+                ],
               ),
             ],
           ),

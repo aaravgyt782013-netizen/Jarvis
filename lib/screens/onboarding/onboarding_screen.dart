@@ -178,7 +178,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
       theme,
       icon: Icons.shield_moon_rounded,
       title: 'DOOM AWAITS',
-      subtitle: 'Your personal Dr. Doom command system. '
+      subtitle: 'Your personal DOOM command system. '
           'Voice-locked, hands-free, and built to carry out your orders across your phone.',
       children: [
         _featureRow(
@@ -196,8 +196,8 @@ class _OnboardingScreenState extends State<OnboardingScreen>
         _featureRow(
           theme,
           Icons.auto_awesome_rounded,
-          'Latverian Command Console',
-          'A fresh Dr. Doom-themed HUD with live status, quick actions, and a command-first interface.',
+          'DOOM Command Console',
+          'A fresh DOOM-themed HUD with live status, quick actions, and a command-first interface.',
         ),
         _featureRow(
           theme,

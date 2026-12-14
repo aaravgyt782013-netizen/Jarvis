@@ -11,16 +11,16 @@ import '../services/settings_service.dart';
 import 'air_gestures_hud_widget.dart';
 import 'brain_dump_dialog.dart';
 
-/// Next-Generation DR. DOOM Latverian Command Hologram Core.
+/// Next-Generation DOOM original Command Hologram Core.
 ///
 /// Features:
-/// - Movie-accurate floating 3D spherical AI consciousness matrix from Doctor Doom / Avengers (doom.jpg).
+/// - Movie-accurate floating 3D spherical AI consciousness matrix from a custom 3D holographic core.
 /// - Zero floor pedestal / zero bottom light: floats freely in zero-gravity space.
 /// - Pure OLED Obsidian Black void backdrop with subtle celestial quantum field.
 /// - Mid-Screen Tap-to-Talk activation with tactile haptic and holographic sonic ripple feedback.
 /// - Zero on-screen chat message clutter or bottom mic docks — pure cinematic holographic entity.
 /// - Dynamic real-time color shifting:
-///   * LISTENING / IDLE: Latverian Emerald (0xFF5BE3A1).
+///   * LISTENING / IDLE: DOOM Emerald (0xFF5BE3A1).
 ///   * SPEAKING: Radiant Doom Amber / Solar Gold (0xFFFFB300) directly matching doom.jpg.
 ///   * COMPUTING / THINKING: High-Energy Quantum Fusion Violet-Gold (0xFFBA68C8).
 /// - Ultra-cool, interesting 3D live animation:
@@ -925,13 +925,13 @@ class _DoomHudWidgetState extends State<DoomHudWidget>
     );
   }
 
-  /// Builds the 3D Doctor Doom Hologram Suit / Avatar screen.
+  /// Builds the 3D DOOM Armor Hologram / Avatar screen.
   /// Features:
   /// - Translucent male holographic 3D avatar bust inspired by doom avrtar.avif
   /// - Minimal, clean, cinematic look without floating telemetry clutter
   /// - Dynamic real-time color shifting:
-  ///   * IDLE: Electric Latverian Emerald (0xFF5BE3A1)
-  ///   * LISTENING: Calm Pulsing Latverian Emerald
+  ///   * IDLE: Electric DOOM Emerald (0xFF5BE3A1)
+  ///   * LISTENING: Calm Pulsing DOOM Emerald
   ///   * COMPUTING: High-Energy Quantum Fusion Violet-Purple (0xFFBA68C8)
   ///   * SPEAKING: Radiant Doom Amber / Solar Gold (0xFFFFB300)
   /// - Rotating elliptical holographic emitter pedestal beneath with glowing floor rings and conical light beam
@@ -1858,7 +1858,7 @@ class DoomHologramFxPainter extends CustomPainter {
   bool shouldRepaint(covariant DoomHologramFxPainter oldDelegate) => true;
 }
 
-/// Renders the rotating circular holographic projection pedestal beneath the 3D Doctor Doom suit
+/// Renders the rotating circular holographic projection pedestal beneath the 3D DOOM suit
 class DoomEmitterPedestalPainter extends CustomPainter {
   final double progress;
   final Color color;

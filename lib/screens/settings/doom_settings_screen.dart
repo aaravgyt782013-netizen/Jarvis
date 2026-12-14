@@ -246,7 +246,7 @@ class _DoomSettingsScreenState extends State<DoomSettingsScreen> {
                   child: _screenStyleOption(
                     theme: theme,
                     title: 'Doom Armor',
-                    subtitle: '3D Doctor Doom Hologram Suit',
+                    subtitle: '3D DOOM Armor Hologram',
                     icon: Icons.accessibility_new_rounded,
                     isSelected: currentStyle == DoomScreenStyle.doomArmor,
                     onTap: () async {
@@ -1383,7 +1383,7 @@ class _DoomSettingsScreenState extends State<DoomSettingsScreen> {
             ListTile(
               contentPadding: EdgeInsets.zero,
               leading: const Icon(Icons.pan_tool_outlined, color: cyan),
-              title: const Text('Doctor Doom Zero-Touch Air Gestures'),
+              title: const Text('DOOM Zero-Touch Air Gestures'),
               subtitle: const Text('Wave or hover hand above proximity sensor to skip, pause, or screenshot'),
               trailing: ElevatedButton(
                 style: ElevatedButton.styleFrom(
