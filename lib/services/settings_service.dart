@@ -202,11 +202,11 @@ class SettingsService extends ChangeNotifier {
   /// ([AppMode.agent]), treats them as plain conversation
   /// ([AppMode.chat]), or enters voice-first hands-free ([AppMode.jarvis]).
   AppMode get appMode {
-    final raw = _prefs?.getString('ui_app_mode') ?? 'agent';
+    final raw = _prefs?.getString('ui_app_mode') ?? 'jarvis';
     if (raw == 'genie') return AppMode.agent;
     return AppMode.values.firstWhere(
       (m) => m.name == raw,
-      orElse: () => AppMode.agent,
+      orElse: () => AppMode.jarvis,
     );
   }
 
