@@ -52,7 +52,7 @@
         android:usesCleartextTraffic="false"
         android:networkSecurityConfig="@xml/network_security_config"
         android:requestLegacyExternalStorage="true"
-        android:icon="@mipmap/ic_launcher">
+        android:icon="@drawable/doom_icon">
         <activity
             android:name=".MainActivity"
             android:exported="true"
