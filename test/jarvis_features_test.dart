@@ -87,7 +87,7 @@ void main() {
       await personality.setHumor(HumorLevel.subtle);
 
       final jarvisPrompt = personality.buildPersonaPrompt('Please help me quickly');
-      expect(jarvisPrompt, contains('ARCHETYPE: You are Jarvis'));
+      expect(jarvisPrompt, contains('ARCHETYPE: You are DOOM'));
       expect(jarvisPrompt, contains('FORMALITY'));
 
       // Emotional state detection
@@ -363,36 +363,36 @@ void main() {
     });
 
     test('Accurately detects Jarvis wake phrases and extracts user commands', () {
-      // User says: "Hey Jarvis what are today to new headlines"
+      // User says: "Hey Doom what are today to new headlines"
       expect(
-        JarvisService.extractWakeCommand('Hey Jarvis, what are today to new headlines'),
+        JarvisService.extractWakeCommand('Hey Doom, what are today to new headlines'),
         'what are today to new headlines',
       );
       expect(
-        JarvisService.extractWakeCommand('jarvis what are today to new headlines'),
+        JarvisService.extractWakeCommand('doom what are today to new headlines'),
         'what are today to new headlines',
       );
       expect(
-        JarvisService.extractWakeCommand('Hello Jarvis what are today to new headlines?'),
+        JarvisService.extractWakeCommand('Hello Doom what are today to new headlines?'),
         'what are today to new headlines',
       );
       expect(
-        JarvisService.extractWakeCommand('what are today to new headlines, Jarvis?'),
+        JarvisService.extractWakeCommand('what are today to new headlines, Doom?'),
         'what are today to new headlines',
       );
     });
 
     test('Recognizes stand-alone wake greetings', () {
-      expect(JarvisService.extractWakeCommand('Hey Jarvis'), '');
+      expect(JarvisService.extractWakeCommand('Hey Doom'), '');
       expect(JarvisService.extractWakeCommand('Hey, Jarvis'), '');
-      expect(JarvisService.extractWakeCommand('Jarvis!'), '');
-      expect(JarvisService.extractWakeCommand('Hello Jarvis'), '');
-      expect(JarvisService.extractWakeCommand('Hello, Jarvis!'), '');
-      expect(JarvisService.extractWakeCommand('Ok Jarvis'), '');
-      expect(JarvisService.extractWakeCommand('Hi Jarvis'), '');
+      expect(JarvisService.extractWakeCommand('Doom!'), '');
+      expect(JarvisService.extractWakeCommand('Hello Doom'), '');
+      expect(JarvisService.extractWakeCommand('Hello, Doom!'), '');
+      expect(JarvisService.extractWakeCommand('Ok Doom'), '');
+      expect(JarvisService.extractWakeCommand('Hi Doom'), '');
       expect(JarvisService.extractWakeCommand('Hey Javis'), '');
-      expect(JarvisService.extractWakeCommand('Wake up Jarvis'), '');
-      expect(JarvisService.extractWakeCommand('Jarvis wake up'), '');
+      expect(JarvisService.extractWakeCommand('Wake up Doom'), '');
+      expect(JarvisService.extractWakeCommand('Doom wake up'), '');
       expect(JarvisService.extractWakeCommand('Hey service'), '');
       expect(JarvisService.extractWakeCommand('Hey Travis'), '');
       expect(JarvisService.extractWakeCommand('Hey Davis'), '');
@@ -987,12 +987,12 @@ void main() {
       solver.activeMode = OpticalSolveMode.auto;
     });
 
-    test('11. Jarvis visual screen style can switch between Arc Reactor and Jarvis suit', () async {
+    test('11. DOOM visual screen style can switch between Arc Reactor and DOOM mask', () async {
       final settings = SettingsService.instance;
       await settings.init();
 
-      // Default should be arcReactor
-      expect(settings.jarvisScreenStyle, JarvisScreenStyle.arcReactor);
+      // Default should be the DOOM mask hologram.
+      expect(settings.jarvisScreenStyle, JarvisScreenStyle.jarvis);
 
       // Switch to jarvis suit hologram
       await settings.setJarvisScreenStyle(JarvisScreenStyle.jarvis);
