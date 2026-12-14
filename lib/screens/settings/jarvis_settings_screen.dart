@@ -168,7 +168,7 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
       );
 
   // ---------------------------------------------------------------------------
-  // 0. JARVIS Screen (Visual Style) Card
+  // 0. DOOM Screen (Visual Style) Card
   // ---------------------------------------------------------------------------
   Widget _screenStyleCard(ThemeData theme) {
     final currentStyle = _settings.jarvisScreenStyle;
@@ -343,7 +343,7 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
   // ---------------------------------------------------------------------------
   Widget _voiceCard(ThemeData theme) {
     final neuralVoiceOptions = [
-      ('en-GB-RyanNeural', 'Ryan (British Neural - Authentic Jarvis)', 'Paul Bettany style, warm, articulate & human'),
+      ('en-GB-RyanNeural', 'Ryan (British Neural - DOOM)', 'Paul Bettany style, warm, articulate & human'),
       ('en-GB-ThomasNeural', 'Thomas (British Neural - Conversational)', 'Natural UK cadence and smooth phrasing'),
       ('en-US-GuyNeural', 'Guy (US Neural - Studio Male)', 'Polished, authoritative US broadcaster tone'),
       ('en-US-ChristopherNeural', 'Christopher (US Neural - Confident)', 'Direct, crisp and focused'),
@@ -2146,7 +2146,7 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
               ),
               const SizedBox(height: 4),
               const Text(
-                'Tap any prompt to test Jarvis speaking aloud and awaiting your hands-free voice confirmation ("Yes" / "No"):',
+                'Tap any prompt to test DOOM speaking aloud and awaiting your hands-free voice confirmation ("Yes" / "No"):',
                 style: TextStyle(fontSize: 12, color: Colors.grey),
               ),
               const SizedBox(height: 10),
