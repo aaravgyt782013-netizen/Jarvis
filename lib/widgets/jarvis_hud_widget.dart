@@ -2106,7 +2106,7 @@ class DoomMaskPainter extends CustomPainter {
     final w = size.width;
     final h = size.height;
     final cx = w / 2;
-    final glow = (0.35 + pulse * 0.35).clamp(0.0, 1.0);
+    final glow = (0.35 + pulse * 0.35).clamp(0.0, 1.0).toDouble();
 
     final hood = Path()
       ..moveTo(cx, h * 0.025)
