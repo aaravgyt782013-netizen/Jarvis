@@ -221,10 +221,10 @@ class SettingsService extends ChangeNotifier {
   /// Visual HUD display style for JARVIS mode.
   /// Options: [JarvisScreenStyle.arcReactor] ("Arc Reactor"), [JarvisScreenStyle.jarvis] ("Jarvis").
   JarvisScreenStyle get jarvisScreenStyle {
-    final raw = _prefs?.getString('jarvis_screen_style') ?? 'arcReactor';
+    final raw = _prefs?.getString('jarvis_screen_style') ?? 'jarvis';
     return JarvisScreenStyle.values.firstWhere(
       (s) => s.name == raw,
-      orElse: () => JarvisScreenStyle.arcReactor,
+      orElse: () => JarvisScreenStyle.jarvis,
     );
   }
 
