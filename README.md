@@ -78,7 +78,7 @@ flowchart TD
         AiService["AiService & Intent Router"]
         TaskExecutor["TaskExecutor\n(Observe-Think-Act Engine)"]
         Hermes["Hermes Evolution Service\n(SOUL.md | USER.md | AGENT.md)"]
-        VoiceEngine["VoiceService & Edge Neural TTS\n(en-GB-RyanNeural Studio Voice)"]
+        VoiceEngine["VoiceService & Edge Neural TTS\n(en-US-ChristopherNeural Studio Voice)"]
     end
 
     subgraph PlatformBridge ["Native Android Bridge (Kotlin Platform Channels)"]
@@ -333,7 +333,7 @@ D.O.O.M bypasses standard robotic Android TTS engines by integrating **Microsoft
 - **Zero API Keys Required**: Streams high-fidelity MP3 neural audio directly without requiring an Azure subscription.
 - **Intelligent Local Caching**: MD5-hashes spoken responses to disk; recurring phrases speak instantaneously with zero bandwidth usage.
 - **Voice Preset Catalog**:
-  - **`en-GB-RyanNeural`** *(Default)*: Authentic Paul Bettany British DOOM style — warm, articulate, and poised.
+  - **`en-US-ChristopherNeural`** *(Default)*: Authentic deep, composed DOOM voice — warm, articulate, and poised.
   - **`en-IE-EmilyNeural`**: Authentic F.R.I.D.A.Y. — charming, crisp Irish female cadence.
   - **`en-GB-ThomasNeural`**: Natural UK conversational tone.
   - **`en-US-GuyNeural`**: Polished, authoritative US broadcaster tone.
