@@ -1,6 +1,6 @@
 <div align="center">
 
-# ⚡ D.O.O.M (PrivateAgent)
+# ⚡ D.O.O.M (DOOM Android)
 
 ### **Autonomous, Self-Evolving On-Device AI Assistant & Android UI Automation Agent**
 *Architected and Engineered with Precision by **Abuzar***
@@ -27,7 +27,7 @@
 
 ## 🌟 System Overview
 
-**D.O.O.M** (PrivateAgent) is an autonomous, on-device AI assistant, system automation framework, and cybernetic operating HUD for Android, architected and built by **Abuzar**. 
+**D.O.O.M** (DOOM Android) is an autonomous, on-device AI assistant, system automation framework, and cybernetic operating HUD for Android, architected and built by **Abuzar**. 
 
 Unlike conventional voice assistants that merely return web searches or canned voice responses, D.O.O.M acts as a true autonomous operator on your smartphone. By coupling on-device accessibility inspection, native sensor hardware access, multimodal machine vision, and OpenAI-compatible LLM backends (cloud or 100% offline via Ollama), D.O.O.M can:
 
@@ -230,7 +230,7 @@ Cinema-grade simulated kernel panic designed to stop phone snoopers and prying f
 - **Intruder Tamper Alarm**: Any touch attempt on the screen triggers aggressive haptic vibrations and increments an escalating warning counter:
   > *"TAMPER VIOLATIONS: [N] — TRANSMITTING INTRUDER BIOMETRICS TO DEFENSE COMMAND"*
 - **Disarm Methods**:
-  - **Voice Passphrase**: Say *"override alpha"*, *"stand down jarvis"*, *"abuzar protocol"*, or *"disarm"* (speech recognizer runs in background).
+  - **Voice Passphrase**: Say *"override alpha"*, *"stand down DOOM"*, *"abuzar protocol"*, or *"disarm"* (speech recognizer runs in background).
   - **Hidden Gesture**: 4 rapid taps in the top-right corner.
   - **Emergency Override**: Double-tap or long-press the emergency override slider bar.
 
