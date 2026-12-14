@@ -316,7 +316,7 @@ class _OverlayAppState extends State<OverlayApp>
         children: [
           Row(
             children: [
-              const Icon(Icons.auto_awesome, color: Color(0xFFB7D85A), size: 15),
+              const Icon(Icons.shield_rounded, color: Color(0xFFB7D85A), size: 15),
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
