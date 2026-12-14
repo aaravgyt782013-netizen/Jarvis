@@ -178,16 +178,16 @@ class _JarvisHudWidgetState extends State<JarvisHudWidget>
     setState(() {});
   }
 
-  /// Interpolates the theme color smoothly between Cyan and Gold
+  /// Interpolates the DOOM palette between emerald, forged silver, and crimson
   Color _getDynamicThemeColor(double goldFactor) {
-    const cyanColor = Color(0xFFB7D85A);
-    const purpleColor = Color(0xFFBA68C8);
-    const goldColor = Color(0xFFFFB300);
+    const emeraldColor = Color(0xFFB7D85A);
+    const steelColor = Color(0xFFBFC8C1);
+    const crimsonColor = Color(0xFFB32636);
 
     if (goldFactor <= 0.5) {
-      return Color.lerp(cyanColor, purpleColor, goldFactor * 2.0)!;
+      return Color.lerp(emeraldColor, steelColor, goldFactor * 2.0)!;
     } else {
-      return Color.lerp(purpleColor, goldColor, (goldFactor - 0.5) * 2.0)!;
+      return Color.lerp(steelColor, crimsonColor, (goldFactor - 0.5) * 2.0)!;
     }
   }
 
@@ -925,15 +925,11 @@ class _JarvisHudWidgetState extends State<JarvisHudWidget>
     );
   }
 
-  /// Builds the 3D Iron Man Hologram Suit / Avatar screen.
+  /// Builds DOOM's animated forged-metal mask / armor hologram.
   /// Features:
-  /// - Translucent male holographic 3D avatar bust inspired by jarvis avrtar.avif
+  /// - Native vector-rendered metallic mask, green hood, and armored shoulders
   /// - Minimal, clean, cinematic look without floating telemetry clutter
-  /// - Dynamic real-time color shifting:
-  ///   * IDLE: Electric Arc Cyan (0xFFB7D85A)
-  ///   * LISTENING: Calm Pulsing Electric Cyan
-  ///   * COMPUTING: High-Energy Quantum Fusion Violet-Purple (0xFFBA68C8)
-  ///   * SPEAKING: Radiant Stark Amber / Solar Gold (0xFFFFB300)
+  /// - Dynamic emerald, steel, and crimson lighting keyed to assistant state
   /// - Rotating elliptical holographic emitter pedestal beneath with glowing floor rings and conical light beam
   /// - Gentle chest Arc Reactor acoustic ripple (steady, calm, non-erratic)
   /// - Fine digital horizontal scanlines sweeping vertically over the suit
@@ -957,15 +953,6 @@ class _JarvisHudWidgetState extends State<JarvisHudWidget>
     final avatarHeight = (arenaHeight * 0.72).clamp(320.0, 500.0);
     final avatarWidth = avatarHeight * (896 / 1200);
 
-    // Multi-color crossfade factors: Cyan (0.0) -> Purple (0.5) -> Gold (1.0)
-    final double purpleOpacity = goldFactor <= 0.5
-        ? (goldFactor * 2.0).clamp(0.0, 1.0)
-        : ((1.0 - goldFactor) * 2.0).clamp(0.0, 1.0);
-    final double goldOpacity = goldFactor > 0.5
-        ? ((goldFactor - 0.5) * 2.0).clamp(0.0, 1.0)
-        : 0.0;
-    final double cyanOpacity = (1.0 - purpleOpacity - goldOpacity).clamp(0.0, 1.0);
-
     final tiltX = (_dragOffset.dx * 0.0015).clamp(-0.20, 0.20);
     final tiltY = (_dragOffset.dy * 0.0015).clamp(-0.20, 0.20);
 
@@ -983,7 +970,7 @@ class _JarvisHudWidgetState extends State<JarvisHudWidget>
           ),
         ),
 
-        // 2. 3D Floating Hologram Suit Avatar (Steady scale, anchored with smooth 3D perspective)
+        // 2. DOOM mask hologram (steady scale, anchored with smooth 3D perspective)
         Transform.translate(
           offset: Offset(_dragOffset.dx, _dragOffset.dy + floatY - 10),
           child: Transform(
@@ -1027,42 +1014,17 @@ class _JarvisHudWidgetState extends State<JarvisHudWidget>
                     ),
                   ),
 
-                  // Base Cyan Hologram Suit (Idle / Standby)
-                  Opacity(
-                    opacity: cyanOpacity,
-                    child: Image.asset(
-                      'assets/images/jarvis_male_hologram.png',
-                      width: avatarWidth,
-                      height: avatarHeight,
-                      fit: BoxFit.contain,
+                  // DOOM's forged-metal mask and hood are drawn natively,
+                  // so the identity remains crisp at every phone resolution.
+                  CustomPaint(
+                    size: Size(avatarWidth, avatarHeight),
+                    painter: DoomMaskPainter(
+                      accent: themeColor,
+                      pulse: _pulseController.value,
                     ),
                   ),
 
-                  // Intermediate Purple Hologram Suit (Thinking / Computing)
-                  if (purpleOpacity > 0.01)
-                    Opacity(
-                      opacity: purpleOpacity,
-                      child: Image.asset(
-                        'assets/images/jarvis_male_hologram_purple.png',
-                        width: avatarWidth,
-                        height: avatarHeight,
-                        fit: BoxFit.contain,
-                      ),
-                    ),
-
-                  // Gold Hologram Suit (Speaking)
-                  if (goldOpacity > 0.01)
-                    Opacity(
-                      opacity: goldOpacity,
-                      child: Image.asset(
-                        'assets/images/jarvis_male_hologram_gold.png',
-                        width: avatarWidth,
-                        height: avatarHeight,
-                        fit: BoxFit.contain,
-                      ),
-                    ),
-
-                  // Subtle calm Arc Reactor breathing glow at chest core
+                  // Subtle DOOM armor-core breathing glow
                   Positioned(
                     top: avatarHeight * 0.36,
                     child: Container(
@@ -1085,7 +1047,7 @@ class _JarvisHudWidgetState extends State<JarvisHudWidget>
                     ),
                   ),
 
-                  // Subtle Chest Arc Reactor Acoustic Ripples (Calm, non-erratic)
+                  // Subtle armor-core acoustic ripples
                   if (isSpeaking || isListening)
                     Positioned.fill(
                       child: CustomPaint(
@@ -2128,4 +2090,167 @@ class JarvisSuitScanlinePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant JarvisSuitScanlinePainter oldDelegate) => true;
+}
+
+
+/// A resolution-independent Doctor Doom-inspired mask, rendered in Flutter
+/// rather than relying on Iron Man/JARVIS artwork from the original project.
+class DoomMaskPainter extends CustomPainter {
+  const DoomMaskPainter({required this.accent, required this.pulse});
+
+  final Color accent;
+  final double pulse;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+    final cx = w / 2;
+    final glow = (0.35 + pulse * 0.35).clamp(0.0, 1.0);
+
+    final hood = Path()
+      ..moveTo(cx, h * 0.025)
+      ..cubicTo(w * 0.20, h * 0.08, w * 0.12, h * 0.34, w * 0.08, h * 0.70)
+      ..lineTo(w * 0.02, h * 0.94)
+      ..quadraticBezierTo(cx, h * 0.82, w * 0.98, h * 0.94)
+      ..lineTo(w * 0.92, h * 0.70)
+      ..cubicTo(w * 0.88, h * 0.34, w * 0.80, h * 0.08, cx, h * 0.025)
+      ..close();
+    canvas.drawPath(
+      hood,
+      Paint()
+        ..shader = const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFF263B2C), Color(0xFF0B130E), Color(0xFF304A32)],
+        ).createShader(Offset.zero & size),
+    );
+    canvas.drawPath(
+      hood,
+      Paint()
+        ..color = accent.withValues(alpha: 0.48)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2.0,
+    );
+
+    final shoulders = Path()
+      ..moveTo(w * 0.20, h * 0.72)
+      ..lineTo(w * 0.34, h * 0.66)
+      ..lineTo(w * 0.66, h * 0.66)
+      ..lineTo(w * 0.80, h * 0.72)
+      ..lineTo(w * 0.94, h * 0.98)
+      ..lineTo(w * 0.06, h * 0.98)
+      ..close();
+    canvas.drawPath(
+      shoulders,
+      Paint()
+        ..shader = const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color(0xFF62736A), Color(0xFF1B2720), Color(0xFF080D0A)],
+        ).createShader(Offset.zero & size),
+    );
+    canvas.drawPath(
+      shoulders,
+      Paint()
+        ..color = const Color(0xFFB9C3BA).withValues(alpha: 0.72)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.4,
+    );
+
+    final face = Path()
+      ..moveTo(cx, h * 0.105)
+      ..lineTo(w * 0.72, h * 0.17)
+      ..lineTo(w * 0.77, h * 0.43)
+      ..lineTo(w * 0.68, h * 0.64)
+      ..lineTo(cx, h * 0.735)
+      ..lineTo(w * 0.32, h * 0.64)
+      ..lineTo(w * 0.23, h * 0.43)
+      ..lineTo(w * 0.28, h * 0.17)
+      ..close();
+    canvas.drawShadow(face, Colors.black, 18, true);
+    canvas.drawPath(
+      face,
+      Paint()
+        ..shader = const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFFF0F1E9), Color(0xFF8D9992), Color(0xFF39453F)],
+          stops: [0.0, 0.48, 1.0],
+        ).createShader(Offset.zero & size),
+    );
+    canvas.drawPath(
+      face,
+      Paint()
+        ..color = const Color(0xFFD7DED7)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2.2,
+    );
+
+    final brow = Path()
+      ..moveTo(w * 0.27, h * 0.30)
+      ..lineTo(cx, h * 0.255)
+      ..lineTo(w * 0.73, h * 0.30)
+      ..lineTo(w * 0.68, h * 0.355)
+      ..lineTo(cx, h * 0.325)
+      ..lineTo(w * 0.32, h * 0.355)
+      ..close();
+    canvas.drawPath(brow, Paint()..color = const Color(0xFF27332D));
+
+    final eyePaint = Paint()
+      ..color = const Color(0xFFB32636)
+      ..strokeWidth = 5.0
+      ..strokeCap = StrokeCap.round
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5);
+    canvas.drawLine(Offset(w * 0.335, h * 0.385), Offset(w * 0.465, h * 0.405), eyePaint);
+    canvas.drawLine(Offset(w * 0.535, h * 0.405), Offset(w * 0.665, h * 0.385), eyePaint);
+    final eyeCore = Paint()
+      ..color = const Color(0xFFFF6670)
+      ..strokeWidth = 2.0
+      ..strokeCap = StrokeCap.round;
+    canvas.drawLine(Offset(w * 0.345, h * 0.385), Offset(w * 0.46, h * 0.402), eyeCore);
+    canvas.drawLine(Offset(w * 0.54, h * 0.402), Offset(w * 0.655, h * 0.385), eyeCore);
+
+    final nose = Path()
+      ..moveTo(cx, h * 0.34)
+      ..lineTo(w * 0.555, h * 0.535)
+      ..lineTo(cx, h * 0.575)
+      ..lineTo(w * 0.445, h * 0.535)
+      ..close();
+    canvas.drawPath(nose, Paint()..color = const Color(0xFF536159));
+    canvas.drawLine(
+      Offset(cx, h * 0.36),
+      Offset(cx, h * 0.555),
+      Paint()
+        ..color = const Color(0xFFE4E9E1).withValues(alpha: 0.75)
+        ..strokeWidth = 2,
+    );
+
+    final mouth = RRect.fromRectAndRadius(
+      Rect.fromCenter(center: Offset(cx, h * 0.615), width: w * 0.245, height: h * 0.055),
+      Radius.circular(w * 0.018),
+    );
+    canvas.drawRRect(mouth, Paint()..color = const Color(0xFF111915));
+    final ventPaint = Paint()
+      ..color = const Color(0xFF9CA79F)
+      ..strokeWidth = 2;
+    for (var i = 0; i < 5; i++) {
+      final x = cx - w * 0.085 + i * w * 0.0425;
+      canvas.drawLine(Offset(x, h * 0.596), Offset(x, h * 0.636), ventPaint);
+    }
+
+    final seamPaint = Paint()
+      ..color = const Color(0xFF27332D)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.4;
+    canvas.drawLine(Offset(w * 0.29, h * 0.46), Offset(w * 0.36, h * 0.59), seamPaint);
+    canvas.drawLine(Offset(w * 0.71, h * 0.46), Offset(w * 0.64, h * 0.59), seamPaint);
+    canvas.drawLine(Offset(cx, h * 0.11), Offset(cx, h * 0.245), Paint()
+      ..color = accent.withValues(alpha: glow)
+      ..strokeWidth = 1.5);
+  }
+
+  @override
+  bool shouldRepaint(covariant DoomMaskPainter oldDelegate) =>
+      oldDelegate.accent != accent || oldDelegate.pulse != pulse;
 }
