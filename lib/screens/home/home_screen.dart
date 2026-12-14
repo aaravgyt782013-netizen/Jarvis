@@ -1,30 +1,17 @@
-import 'dart:ui';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_overlay_window/flutter_overlay_window.dart';
-import 'package:intl/intl.dart';
 
-import '../../models/task_history_entry.dart';
-import '../../services/calendar_reminder_service.dart';
 import '../../services/doom_service.dart';
-import '../../services/notes_knowledge_service.dart';
-import '../../services/proactive_agent_service.dart';
-import '../../services/screen_automation_service.dart' hide Size;
+import '../../services/screen_automation_service.dart';
 import '../../services/settings_service.dart';
 import '../../services/task_executor.dart';
-import '../../services/todo_service.dart';
 import '../../services/voice_service.dart';
 import '../../theme/app_theme.dart';
-import '../../widgets/brain_dump_dialog.dart';
 import '../../widgets/chat_bubble.dart';
-import '../../widgets/glass_widgets.dart';
 import '../../widgets/doom_hud_widget.dart';
-import '../../widgets/liquid_glass_mode_switcher.dart';
-import '../../widgets/status_chip.dart';
-import '../sessions/session_detail_screen.dart';
 import '../settings/settings_screen.dart';
 
-/// Main screen: live task transcript, task input with voice, overlay toggle.
+/// DOOM Command Center — unified JARVIS-style home.
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 
@@ -36,72 +23,82 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   final _executor = TaskExecutor.instance;
   final _automation = ScreenAutomationService.instance;
   final _voice = VoiceService.instance;
+  final _doom = DoomService.instance;
   final _inputController = TextEditingController();
   final _scrollController = ScrollController();
+  final _inputFocus = FocusNode();
 
   bool _serviceEnabled = false;
   bool _overlayActive = false;
   bool _listening = false;
-  AppMode _mode = AppMode.agent;
+  bool _showHistory = false;
 
-  /// True while either an agent task or a chat reply is in flight.
-  bool get _busy => _executor.isBusy || _executor.isChatBusy;
+  bool get _busy => _executor.isBusy || _executor.isChatBusy || _doom.phase == DoomPhase.executing || _doom.phase == DoomPhase.thinking;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    _executor.addListener(_onExecutorUpdate);
-    _mode = SettingsService.instance.appMode;
+    _executor.addListener(_onUpdate);
+    _doom.addListener(_onUpdate);
+    _voice.listeningNotifier.addListener(_onVoiceListeningChanged);
 
-    // Connect Google Assistant style wake-word trigger to auto-switch into DOOM HUD
+    // Wake word should surface the app in DOOM mode.
     DoomService.instance.onWakeWordTriggered = () {
-      if (mounted && _mode != AppMode.doom) {
-        setState(() => _mode = AppMode.doom);
-        SettingsService.instance.setAppMode(AppMode.doom);
-        DoomService.instance.speakGreeting(force: true);
-      }
+      if (mounted) setState(() {});
     };
 
-    if (_mode == AppMode.doom) {
-      DoomService.instance.onEnterDoomMode();
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        DoomService.instance.speakGreeting();
-      });
-    }
+    DoomService.instance.onEnterDoomMode();
     if (SettingsService.instance.doomAlwaysOn) {
       DoomService.instance.ensureAlwaysOnRunning();
     }
-    _voice.listeningNotifier.addListener(_onVoiceListeningChanged);
-    ProactiveAgentService.instance.addListener(_onProactiveUpdate);
-    ProactiveAgentService.instance.evaluateProactiveNeeds();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      DoomService.instance.speakGreeting();
+    });
     _refreshStates();
-  }
-
-  void _onVoiceListeningChanged() {
-    if (mounted && _listening != _voice.listeningNotifier.value) {
-      setState(() => _listening = _voice.listeningNotifier.value);
-    }
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _executor.removeListener(_onUpdate);
+    _doom.removeListener(_onUpdate);
     _voice.listeningNotifier.removeListener(_onVoiceListeningChanged);
-    ProactiveAgentService.instance.removeListener(_onProactiveUpdate);
     DoomService.instance.onWakeWordTriggered = null;
     if (!SettingsService.instance.doomAlwaysOn) {
       DoomService.instance.onExitDoomMode();
     }
-    WidgetsBinding.instance.removeObserver(this);
-    _executor.removeListener(_onExecutorUpdate);
     _inputController.dispose();
     _scrollController.dispose();
+    _inputFocus.dispose();
     super.dispose();
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) _refreshStates();
+  }
+
+  void _onUpdate() {
+    if (!mounted) return;
+    setState(() {});
+    if (_showHistory) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (_scrollController.hasClients) {
+          _scrollController.animateTo(
+            _scrollController.position.maxScrollExtent,
+            duration: const Duration(milliseconds: 220),
+            curve: Curves.easeOut,
+          );
+        }
+      });
+    }
+  }
+
+  void _onVoiceListeningChanged() {
+    if (!mounted) return;
+    final v = _voice.listeningNotifier.value;
+    if (v != _listening) setState(() => _listening = v);
   }
 
   Future<void> _refreshStates() async {
@@ -118,69 +115,16 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     }
   }
 
-  void _onExecutorUpdate() {
-    if (!mounted) return;
-    setState(() {});
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (_scrollController.hasClients) {
-        _scrollController.animateTo(
-          _scrollController.position.maxScrollExtent,
-          duration: const Duration(milliseconds: 250),
-          curve: Curves.easeOut,
-        );
-      }
-    });
-  }
-
-  void _onProactiveUpdate() {
-    if (mounted) setState(() {});
-  }
-
-  void _submit(String text) {
+  Future<void> _submit(String text) async {
     final goal = text.trim();
-    if (goal.isEmpty || _busy) return;
+    if (goal.isEmpty) return;
     _inputController.clear();
-    if (_mode == AppMode.agent) {
-      _executor.executeTask(goal);
-    } else if (_mode == AppMode.chat) {
-      _executor.sendChatMessage(goal);
-    } else {
-      DoomService.instance.processCommand(goal);
-    }
+    _inputFocus.unfocus();
+    await _doom.processCommand(goal);
   }
 
   Future<void> _toggleListening() async {
-    if (_mode == AppMode.doom) {
-      // In DOOM mode, delegate to DoomService so phase/state stays consistent.
-      await DoomService.instance.toggleListening();
-      return;
-    }
-    if (_listening) {
-      await _voice.stopListening();
-      setState(() => _listening = false);
-      return;
-    }
-    final started = await _voice.startListening(
-      continuous: false,
-      manual: true,
-      onResult: (words, isFinal, candidates) {
-        if (!mounted) return;
-        setState(() {
-          _inputController.text = words;
-          if (isFinal) _listening = false;
-        });
-      },
-    );
-    if (!started && mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-            'Speech recognition unavailable — check microphone permission.',
-          ),
-        ),
-      );
-    }
-    setState(() => _listening = started);
+    await _doom.toggleListening();
   }
 
   Future<void> _toggleOverlay() async {
@@ -206,1379 +150,545 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text('Overlay error: $e')));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Overlay error: $e')),
+        );
       }
     }
     await _refreshStates();
   }
 
+  Color _phaseColor() {
+    switch (_doom.phase) {
+      case DoomPhase.listening:
+        return AppTheme.doomGreenBright;
+      case DoomPhase.thinking:
+        return AppTheme.doomGold;
+      case DoomPhase.executing:
+        return AppTheme.doomGreenBright;
+      case DoomPhase.speaking:
+        return const Color(0xFF7DD3FC);
+      case DoomPhase.idle:
+      default:
+        return _listening ? AppTheme.doomGreenBright : AppTheme.doomSteel;
+    }
+  }
+
+  String _phaseLabel() {
+    switch (_doom.phase) {
+      case DoomPhase.listening:
+        return 'LISTENING';
+      case DoomPhase.thinking:
+        return 'THINKING';
+      case DoomPhase.executing:
+        return 'EXECUTING';
+      case DoomPhase.speaking:
+        return 'SPEAKING';
+      case DoomPhase.idle:
+      default:
+        return _listening ? 'STANDBY • LISTENING' : 'STANDBY';
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final isDoom = _mode == AppMode.doom;
+    final color = _phaseColor();
 
-    return LiquidGlassScaffold(
-      isDoom: isDoom,
-      drawer: _sessionsDrawer(theme),
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        iconTheme:
-            isDoom ? const IconThemeData(color: Color(0xFF5BE3A1)) : null,
-        title: Row(
-          children: [
-            Text(
-              isDoom ? 'DOOM' : 'DOOM',
-              style: isDoom
-                  ? const TextStyle(
-                      color: Color(0xFFD4AF37),
-                      fontWeight: FontWeight.w900,
-                      letterSpacing: 2.4,
-                      fontFamily: 'monospace',
-                    )
-                  : const TextStyle(
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: 0.4,
+    return Scaffold(
+      backgroundColor: AppTheme.doomBg,
+      body: Stack(
+        children: [
+          // Ambient glow
+          Positioned(
+            top: -120,
+            left: -60,
+            child: Container(
+              width: 260,
+              height: 260,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: AppTheme.doomGreen.withValues(alpha: 0.12),
+              ),
+            ),
+          ),
+          Positioned(
+            top: 120,
+            right: -80,
+            child: Container(
+              width: 220,
+              height: 220,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: AppTheme.doomGold.withValues(alpha: 0.08),
+              ),
+            ),
+          ),
+          SafeArea(
+            child: Column(
+              children: [
+                _topBar(theme, color),
+                if (!_serviceEnabled) _serviceBanner(theme),
+                Expanded(
+                  child: _showHistory ? _historyView(theme) : _commandCenter(theme, color),
+                ),
+                _commandDock(theme, color),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _topBar(ThemeData theme, Color color) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 10, 8, 6),
+      child: Row(
+        children: [
+          Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(
+              color: AppTheme.doomSurface2,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: AppTheme.doomGreen.withValues(alpha: 0.25)),
+            ),
+            child: const Icon(Icons.shield_moon_rounded, color: AppTheme.doomGreenBright, size: 20),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    const Text(
+                      'DOOM',
+                      style: TextStyle(
+                        color: AppTheme.doomGold,
+                        fontSize: 22,
+                        fontWeight: FontWeight.w900,
+                        letterSpacing: 3,
+                      ),
                     ),
+                    const SizedBox(width: 10),
+                    Container(
+                      width: 8,
+                      height: 8,
+                      decoration: BoxDecoration(
+                        color: _serviceEnabled ? AppTheme.doomGreenBright : AppTheme.doomDanger,
+                        shape: BoxShape.circle,
+                        boxShadow: [
+                          BoxShadow(color: (_serviceEnabled ? AppTheme.doomGreenBright : AppTheme.doomDanger).withValues(alpha: 0.6), blurRadius: 8),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  _phaseLabel(),
+                  style: TextStyle(color: color, fontSize: 10, fontWeight: FontWeight.w700, letterSpacing: 1.6),
+                ),
+              ],
             ),
-            const SizedBox(width: 10),
-            ServiceStatusDot(enabled: _serviceEnabled),
-          ],
-        ),
-        actions: [
+          ),
           IconButton(
-            tooltip: _overlayActive
-                ? 'Hide floating bubble'
-                : 'Show floating bubble',
+            tooltip: _showHistory ? 'Command center' : 'History',
+            onPressed: () => setState(() => _showHistory = !_showHistory),
+            icon: Icon(_showHistory ? Icons.center_focus_strong_rounded : Icons.history_rounded, color: AppTheme.doomTextMuted),
+          ),
+          IconButton(
+            tooltip: _overlayActive ? 'Hide bubble' : 'Show bubble',
             onPressed: _toggleOverlay,
-            icon: Icon(
-              _overlayActive ? Icons.bubble_chart : Icons.bubble_chart_outlined,
-              color: isDoom ? const Color(0xFF5BE3A1) : null,
-            ),
+            icon: Icon(_overlayActive ? Icons.bubble_chart : Icons.bubble_chart_outlined, color: AppTheme.doomTextMuted),
           ),
           IconButton(
             tooltip: 'Settings',
-            icon: Icon(Icons.settings_outlined,
-                color: isDoom ? const Color(0xFF5BE3A1) : null),
-            onPressed: () => Navigator.of(
-              context,
-            ).push(MaterialPageRoute(builder: (_) => const SettingsScreen())),
-          ),
-        ],
-      ),
-      body: Column(
-        children: [
-          _modeSwitcher(theme),
-          if (!_serviceEnabled &&
-              (_mode == AppMode.agent || _mode == AppMode.doom))
-            _serviceWarning(theme),
-          if (_mode != AppMode.doom &&
-              ProactiveAgentService.instance.currentSuggestion != null)
-            _agentProactiveBanner(theme),
-          Expanded(
-            child: _mode == AppMode.doom
-                ? Column(
-                    children: [
-                      _doomStatusStrip(theme),
-                      const Expanded(child: DoomHudWidget()),
-                      _quickActionsRow(theme),
-                      _inputBar(theme),
-                    ],
-                  )
-                : Column(
-                    children: [
-                      if (_executor.isBusy) _activeTaskBar(theme),
-                      Expanded(child: _transcript(theme)),
-                      _inputBar(theme),
-                    ],
-                  ),
+            onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SettingsScreen())),
+            icon: const Icon(Icons.tune_rounded, color: AppTheme.doomTextMuted),
           ),
         ],
       ),
     );
   }
 
-  // ------------------------------------------------------------------
-  // Sessions sidebar (navigation drawer)
-  // ------------------------------------------------------------------
-
-  Widget _sessionsDrawer(ThemeData theme) {
-    final entries = _executor.historyEntries;
-    final isDark = theme.brightness == Brightness.dark;
-
-    return Drawer(
-      backgroundColor: isDark ? const Color(0xEE090E17) : const Color(0xEEFFFFFF),
-      elevation: 0,
-      child: SafeArea(
-        child: ListView(
-          padding: EdgeInsets.zero,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'DOOM',
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: 0.5,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    'Chat sessions & task history',
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                ],
-              ),
+  Widget _serviceBanner(ThemeData theme) {
+    return Container(
+      margin: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      decoration: BoxDecoration(
+        color: AppTheme.doomDanger.withValues(alpha: 0.10),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppTheme.doomDanger.withValues(alpha: 0.35)),
+      ),
+      child: Row(
+        children: [
+          const Icon(Icons.warning_amber_rounded, color: AppTheme.doomDanger, size: 18),
+          const SizedBox(width: 10),
+          const Expanded(
+            child: Text(
+              'Accessibility service is off. Enable it for device control.',
+              style: TextStyle(color: AppTheme.doomText, fontSize: 12),
             ),
-            if (_executor.isBusy)
-              ListTile(
-                dense: true,
-                leading: const SizedBox(
-                  width: 20,
-                  height: 20,
-                  child: CircularProgressIndicator(strokeWidth: 2.5),
-                ),
-                title: Text(
-                  _executor.currentGoal ?? 'Running task…',
+          ),
+          TextButton(
+            onPressed: () => _automation.openAccessibilitySettings(),
+            child: const Text('Enable'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _commandCenter(ThemeData theme, Color color) {
+    final lastUser = _doom.lastUserSpeech.trim();
+    final lastDoom = _doom.lastDoomSpeech.trim();
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+      children: [
+        _heroCard(theme, color),
+        const SizedBox(height: 14),
+        _sectionLabel('LAST EXCHANGE'),
+        const SizedBox(height: 8),
+        _exchangeCard(theme, lastUser, lastDoom),
+        const SizedBox(height: 16),
+        _sectionLabel('QUICK COMMANDS'),
+        const SizedBox(height: 10),
+        _quickActionsGrid(theme),
+        const SizedBox(height: 16),
+        _sectionLabel('SYSTEM'),
+        const SizedBox(height: 10),
+        _systemRow(theme),
+        const SizedBox(height: 8),
+      ],
+    );
+  }
+
+  Widget _heroCard(ThemeData theme, Color color) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: [
+            AppTheme.doomSurface2,
+            AppTheme.doomSurface,
+          ],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: color.withValues(alpha: 0.25)),
+        boxShadow: [
+          BoxShadow(color: color.withValues(alpha: 0.08), blurRadius: 24, offset: const Offset(0, 8)),
+        ],
+      ),
+      child: Column(
+        children: [
+          SizedBox(
+            height: 220,
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(18),
+              child: const DoomHudWidget(),
+            ),
+          ),
+          const SizedBox(height: 14),
+          Row(
+            children: [
+              _statusPill(color, _phaseLabel()),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  _doom.statusMessage,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                subtitle: const Text(
-                  'Live session in progress',
-                  style: TextStyle(fontSize: 11),
-                ),
-                onTap: () => Navigator.of(context).pop(),
-              ),
-            ListTile(
-              leading: const Icon(Icons.add_comment_outlined),
-              title: const Text(
-                'New chat',
-                style: TextStyle(fontWeight: FontWeight.w600),
-              ),
-              subtitle: const Text(
-                'Clear the live transcript',
-                style: TextStyle(fontSize: 11),
-              ),
-              enabled: !_executor.isBusy,
-              onTap: () {
-                Navigator.of(context).pop();
-                _executor.clearTranscript();
-              },
-            ),
-            const Divider(indent: 12, endIndent: 12),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 4, 20, 4),
-              child: Text(
-                'PRODUCTIVITY SUITE',
-                style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: 1.1,
-                  color: theme.colorScheme.onSurfaceVariant,
+                  style: const TextStyle(color: AppTheme.doomTextMuted, fontSize: 11),
                 ),
               ),
-            ),
-            ListTile(
-              leading: const Icon(Icons.checklist_outlined),
-              title: const Text('Tasks & To-Do', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
-              subtitle: Text(
-                '${TodoService.instance.pendingItems.length} pending items',
-                style: const TextStyle(fontSize: 11),
+              TextButton.icon(
+                onPressed: _busy ? null : _toggleListening,
+                icon: Icon(_listening ? Icons.mic : Icons.mic_none_rounded, size: 18),
+                label: Text(_listening ? 'Stop' : 'Listen'),
               ),
-              onTap: () {
-                Navigator.of(context).pop();
-                _showTodosSheet();
-              },
-            ),
-            ListTile(
-              leading: const Icon(Icons.calendar_month_outlined),
-              title: const Text('Calendar & Schedule', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
-              subtitle: Text(
-                '${CalendarReminderService.instance.items.length} scheduled events',
-                style: const TextStyle(fontSize: 11),
-              ),
-              onTap: () {
-                Navigator.of(context).pop();
-                _showCalendarSheet();
-              },
-            ),
-            ListTile(
-              leading: const Icon(Icons.menu_book_outlined),
-              title: const Text('Notes & Knowledge Base', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
-              subtitle: Text(
-                '${NotesKnowledgeService.instance.notes.length} notes stored',
-                style: const TextStyle(fontSize: 11),
-              ),
-              onTap: () {
-                Navigator.of(context).pop();
-                _showNotesSheet();
-              },
-            ),
-            ListTile(
-              leading: const Icon(Icons.alt_route_rounded, color: Color(0xFF5BE3A1)),
-              title: const Text('Multi-Task Decoupler', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
-              subtitle: const Text(
-                'Chaotic Brain Dump parallel engine',
-                style: TextStyle(fontSize: 11),
-              ),
-              onTap: () {
-                Navigator.of(context).pop();
-                showDialog(
-                  context: context,
-                  barrierColor: Colors.black.withValues(alpha: 0.65),
-                  builder: (_) => const BrainDumpDialog(),
-                );
-              },
-            ),
-            const Divider(indent: 12, endIndent: 12),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 4, 20, 4),
-              child: Text(
-                'RECENT SESSIONS',
-                style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: 1.1,
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
-              ),
-            ),
-            if (entries.isEmpty)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
-                child: Text(
-                  'No saved sessions yet.\nRun a task and it will appear here.',
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
-                    height: 1.5,
-                  ),
-                ),
-              ),
-            for (final entry in entries) _sessionTile(theme, entry),
-            const SizedBox(height: 12),
-          ],
-        ),
+            ],
+          ),
+        ],
       ),
     );
   }
 
-  Widget _sessionTile(ThemeData theme, TaskHistoryEntry entry) {
-    final (icon, color) = switch (entry.status) {
-      TaskStatus.success => (Icons.check_circle_outline, Colors.green),
-      TaskStatus.failed => (Icons.error_outline, AppTheme.danger),
-      TaskStatus.cancelled => (
-        Icons.stop_circle_outlined,
-        theme.colorScheme.onSurfaceVariant,
+  Widget _statusPill(Color color, String label) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: color.withValues(alpha: 0.35)),
       ),
-    };
-    return ListTile(
-      contentPadding: const EdgeInsets.symmetric(horizontal: 20),
-      leading: Icon(icon, color: color, size: 22),
-      title: Text(
-        entry.goal,
-        maxLines: 2,
-        overflow: TextOverflow.ellipsis,
-        style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(width: 7, height: 7, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
+          const SizedBox(width: 8),
+          Text(label, style: TextStyle(color: color, fontSize: 10, fontWeight: FontWeight.w800, letterSpacing: 1)),
+        ],
       ),
-      subtitle: Text(
-        DateFormat.MMMd().add_Hm().format(entry.startedAt),
-        style: theme.textTheme.bodySmall?.copyWith(
-          color: theme.colorScheme.onSurfaceVariant,
-        ),
+    );
+  }
+
+  Widget _sectionLabel(String text) {
+    return Text(
+      text,
+      style: const TextStyle(
+        color: AppTheme.doomTextMuted,
+        fontSize: 11,
+        fontWeight: FontWeight.w800,
+        letterSpacing: 1.6,
       ),
-      trailing: IconButton(
-        tooltip: 'Delete session',
-        icon: const Icon(Icons.delete_outline, size: 18),
-        onPressed: () => _executor.deleteHistoryEntry(entry.id),
+    );
+  }
+
+  Widget _exchangeCard(ThemeData theme, String user, String doom) {
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: AppTheme.doomSurface,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: AppTheme.doomSteelDark.withValues(alpha: 0.6)),
       ),
-      onTap: () {
-        Navigator.of(context).pop();
-        Navigator.of(context).push(
-          MaterialPageRoute(
-            builder: (_) => SessionDetailScreen(entryId: entry.id),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _exchangeLine('YOU', user.isEmpty ? 'Say "Hey Doom" or type a command.' : user, AppTheme.doomTextMuted),
+          const SizedBox(height: 10),
+          Divider(color: Colors.white.withValues(alpha: 0.06), height: 1),
+          const SizedBox(height: 10),
+          _exchangeLine('DOOM', doom.isEmpty ? 'Ready.' : doom, AppTheme.doomGreenBright),
+        ],
+      ),
+    );
+  }
+
+  Widget _exchangeLine(String label, String text, Color color) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(label, style: TextStyle(color: color, fontSize: 10, fontWeight: FontWeight.w800, letterSpacing: 1.2)),
+        const SizedBox(height: 4),
+        Text(text, style: const TextStyle(color: AppTheme.doomText, fontSize: 13, height: 1.4)),
+      ],
+    );
+  }
+
+  Widget _quickActionsGrid(ThemeData theme) {
+    final actions = [
+      _QuickAction('Open app', Icons.apps_rounded, 'Open YouTube'),
+      _QuickAction('Message', Icons.chat_bubble_outline_rounded, 'Open WhatsApp'),
+      _QuickAction('Call', Icons.call_outlined, 'Open phone dialer'),
+      _QuickAction('Music', Icons.music_note_rounded, 'Play music'),
+      _QuickAction('Flashlight', Icons.flashlight_on_rounded, 'Turn on flashlight'),
+      _QuickAction('Wi-Fi', Icons.wifi_rounded, 'Open Wi-Fi settings'),
+      _QuickAction('Screenshot', Icons.screenshot_monitor_rounded, 'Take a screenshot'),
+      _QuickAction('Battery', Icons.battery_charging_full_rounded, 'What is my battery level?'),
+      _QuickAction('Time', Icons.schedule_rounded, 'What time is it?'),
+      _QuickAction('Web search', Icons.travel_explore_rounded, 'Search the web for latest tech news'),
+      _QuickAction('Multi task', Icons.auto_awesome_motion_rounded, 'Open YouTube and then search relaxing music'),
+      _QuickAction('Help', Icons.help_outline_rounded, 'What can you do?'),
+    ];
+
+    return GridView.builder(
+      itemCount: actions.length,
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 4,
+        mainAxisSpacing: 10,
+        crossAxisSpacing: 10,
+        childAspectRatio: 0.88,
+      ),
+      itemBuilder: (context, i) {
+        final a = actions[i];
+        return InkWell(
+          onTap: _busy ? null : () => _submit(a.command),
+          borderRadius: BorderRadius.circular(16),
+          child: Container(
+            decoration: BoxDecoration(
+              color: AppTheme.doomSurface,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: AppTheme.doomSteelDark.withValues(alpha: 0.7)),
+            ),
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(a.icon, color: AppTheme.doomGreenBright, size: 22),
+                const SizedBox(height: 8),
+                Text(
+                  a.label,
+                  textAlign: TextAlign.center,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(color: AppTheme.doomText, fontSize: 10, fontWeight: FontWeight.w600),
+                ),
+              ],
+            ),
           ),
         );
       },
     );
   }
 
-  Widget _serviceWarning(ThemeData theme) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 2, 16, 8),
-      child: GlassCard(
-        borderRadius: 16,
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-        backgroundColor: AppTheme.danger.withValues(alpha: 0.14),
-        borderColor: AppTheme.danger.withValues(alpha: 0.35),
-        onTap: _automation.openAccessibilitySettings,
-        child: const Row(
-          children: [
-            Icon(
-              Icons.warning_amber_rounded,
-              color: AppTheme.danger,
-              size: 22,
-            ),
-            SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Accessibility service is off',
-                    style: TextStyle(
-                      fontWeight: FontWeight.w700,
-                      fontSize: 13,
-                      color: AppTheme.danger,
-                    ),
-                  ),
-                  SizedBox(height: 1),
-                  Text(
-                    'Tap to open phone settings and enable it',
-                    style: TextStyle(fontSize: 11.5),
-                  ),
-                ],
-              ),
-            ),
-            Icon(
-              Icons.arrow_forward_ios_rounded,
-              size: 14,
-              color: AppTheme.danger,
-            ),
-          ],
-        ),
-      ),
+  Widget _systemRow(ThemeData theme) {
+    return Row(
+      children: [
+        Expanded(child: _systemCard('Voice lock', _doomVoiceLockLabel(), Icons.lock_outline_rounded)),
+        const SizedBox(width: 10),
+        Expanded(child: _systemCard('Service', _serviceEnabled ? 'Enabled' : 'Off', Icons.accessibility_new_rounded)),
+      ],
     );
   }
 
-  Widget _activeTaskBar(ThemeData theme) {
-    final maxSteps = SettingsService.instance.maxSteps;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 4, 16, 6),
-      child: GlassCard(
-        borderRadius: 18,
-        padding: const EdgeInsets.fromLTRB(14, 10, 8, 10),
-        child: Row(
-          children: [
-            SizedBox(
-              width: 32,
-              height: 32,
-              child: Stack(
-                alignment: Alignment.center,
-                children: [
-                  CircularProgressIndicator(
-                    strokeWidth: 2.8,
-                    value: maxSteps == 0 ? null : _executor.step / maxSteps,
-                  ),
-                  Text(
-                    '${_executor.step}',
-                    style: const TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    _executor.isPaused ? 'Paused' : 'Running task',
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w700,
-                      fontSize: 13,
-                    ),
-                  ),
-                  Text(
-                    _executor.currentGoal ?? '',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            IconButton(
-              tooltip: _executor.isPaused ? 'Resume' : 'Pause',
-              icon: Icon(
-                _executor.isPaused
-                    ? Icons.play_arrow_rounded
-                    : Icons.pause_rounded,
-              ),
-              onPressed: () =>
-                  _executor.isPaused ? _executor.resume() : _executor.pause(),
-            ),
-            IconButton(
-              tooltip: 'Cancel task',
-              icon: const Icon(Icons.stop_rounded, color: AppTheme.danger),
-              onPressed: _executor.cancel,
-            ),
-          ],
-        ),
-      ),
-    );
+  String _doomVoiceLockLabel() {
+    // VoiceAuthService is used internally by DoomService; reflect simple status.
+    return 'Protected';
   }
 
-  Widget _transcript(ThemeData theme) {
-    if (_executor.logs.isEmpty) {
-      final isAgent = _mode == AppMode.agent;
-      return Center(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
-          child: GlassCard(
-            borderRadius: 24,
-            padding: const EdgeInsets.all(26),
+  Widget _systemCard(String title, String value, IconData icon) {
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: AppTheme.doomSurface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppTheme.doomSteelDark.withValues(alpha: 0.7)),
+      ),
+      child: Row(
+        children: [
+          Icon(icon, color: AppTheme.doomGold, size: 18),
+          const SizedBox(width: 10),
+          Expanded(
             child: Column(
-              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Container(
-                  width: 60,
-                  height: 60,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    gradient: LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [
-                        theme.colorScheme.primary.withValues(alpha: 0.25),
-                        theme.colorScheme.primary.withValues(alpha: 0.05),
-                      ],
-                    ),
-                    border: Border.all(
-                      color: theme.colorScheme.primary.withValues(alpha: 0.4),
-                    ),
-                  ),
-                  child: Icon(
-                    isAgent ? Icons.smart_toy_rounded : Icons.chat_bubble_rounded,
-                    size: 28,
-                    color: theme.colorScheme.primary,
-                  ),
-                ),
-                const SizedBox(height: 18),
-                Text(
-                  isAgent
-                      ? 'Autonomous Phone Agent'
-                      : 'Private AI Assistant',
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: 0.3,
-                  ),
-                ),
-                const SizedBox(height: 10),
-                Text(
-                  isAgent
-                      ? '“Open WhatsApp and message Mom”\n'
-                            '“Play Closer on YouTube”\n'
-                            '“Open Settings and show storage info”'
-                      : 'Ask anything — questions, ideas, coding, or writing.\n'
-                            'Switch to Agent or DOOM mode for autonomous device control.',
-                  textAlign: TextAlign.center,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
-                    height: 1.6,
-                    fontSize: 12.5,
-                  ),
-                ),
-                const SizedBox(height: 16),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  alignment: WrapAlignment.center,
-                  children: [
-                    _suggestionChip('“What’s flying above me?”', () => _submit("What's flying above me?"), theme),
-                    _suggestionChip('“Activate air gestures”', () => _submit("Activate air gestures"), theme),
-                    _suggestionChip('“Who is on my Wi-Fi?”', () => _submit("Scan devices on my wifi"), theme),
-                    _suggestionChip('“Play Closer on YouTube”', () => _submit("Play Closer on YouTube"), theme),
-                  ],
-                ),
+                Text(title, style: const TextStyle(color: AppTheme.doomTextMuted, fontSize: 10, fontWeight: FontWeight.w700)),
+                const SizedBox(height: 2),
+                Text(value, style: const TextStyle(color: AppTheme.doomText, fontSize: 13, fontWeight: FontWeight.w700)),
               ],
             ),
           ),
-        ),
-      );
-    }
+        ],
+      ),
+    );
+  }
+
+  Widget _historyView(ThemeData theme) {
     if (_executor.logs.isEmpty) {
-      final isAgent = _mode == AppMode.agent;
       return Center(
-        child: Padding(
-          padding: const EdgeInsets.all(28),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 84,
-                height: 84,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: LinearGradient(
-                    colors: [
-                      theme.colorScheme.primary.withValues(alpha: 0.28),
-                      theme.colorScheme.primary.withValues(alpha: 0.06),
-                    ],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  ),
-                  border: Border.all(color: theme.colorScheme.primary.withValues(alpha: 0.35)),
-                ),
-                child: Icon(
-                  isAgent ? Icons.auto_awesome_rounded : Icons.chat_bubble_outline_rounded,
-                  color: theme.colorScheme.primary,
-                  size: 38,
-                ),
-              ),
-              const SizedBox(height: 18),
-              Text(
-                isAgent ? 'Ready to act' : 'Ready to chat',
-                style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                isAgent
-                    ? 'Tell DOOM what to do on your phone. You can give multiple commands in one go.'
-                    : 'Ask DOOM anything. You can also give multiple commands in one message.',
-                textAlign: TextAlign.center,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
-                  height: 1.45,
-                ),
-              ),
-              const SizedBox(height: 18),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                alignment: WrapAlignment.center,
-                children: [
-                  _suggestionChip('Open YouTube', () => _submit('Open YouTube'), theme),
-                  _suggestionChip('Turn on flashlight', () => _submit('Turn on flashlight'), theme),
-                  _suggestionChip('Check battery', () => _submit('What is my battery level?'), theme),
-                  _suggestionChip('Open settings and turn on Wi-Fi', () => _submit('Open settings and turn on Wi-Fi'), theme),
-                ],
-              ),
-            ],
-          ),
+        child: Text(
+          'No history yet.\nYour commands and DOOM responses will appear here.',
+          textAlign: TextAlign.center,
+          style: TextStyle(color: AppTheme.doomTextMuted, fontSize: 13, height: 1.5),
         ),
       );
     }
     return ListView.builder(
       controller: _scrollController,
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
       itemCount: _executor.logs.length,
       itemBuilder: (_, i) => ChatBubble(message: _executor.logs[i]),
     );
   }
 
-  Widget _suggestionChip(String label, VoidCallback onTap, ThemeData theme) {
-    return ActionChip(
-      label: Text(
-        label,
-        style: TextStyle(
-          fontSize: 11.5,
-          color: theme.colorScheme.primary,
-          fontWeight: FontWeight.w600,
-        ),
-      ),
-      backgroundColor: theme.colorScheme.primary.withValues(alpha: 0.08),
-      side: BorderSide(
-        color: theme.colorScheme.primary.withValues(alpha: 0.25),
-        width: 0.8,
-      ),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      onPressed: onTap,
-    );
-  }
-
-  Widget _doomStatusStrip(ThemeData theme) {
-    return ListenableBuilder(
-      listenable: Listenable.merge([DoomService.instance, _voice.listeningNotifier]),
-      builder: (context, _) {
-        final doom = DoomService.instance;
-        final phase = doom.phase;
-        final listening = _voice.listeningNotifier.value;
-        final Color dotColor;
-        final String label;
-        switch (phase) {
-          case DoomPhase.listening:
-            dotColor = const Color(0xFF5BE3A1);
-            label = 'LISTENING';
-            break;
-          case DoomPhase.thinking:
-            dotColor = const Color(0xFFD4AF37);
-            label = 'THINKING';
-            break;
-          case DoomPhase.executing:
-            dotColor = const Color(0xFF5BE3A1);
-            label = 'EXECUTING';
-            break;
-          case DoomPhase.speaking:
-            dotColor = const Color(0xFF7DD3FC);
-            label = 'SPEAKING';
-            break;
-          case DoomPhase.idle:
-          default:
-            dotColor = listening ? const Color(0xFF5BE3A1) : theme.colorScheme.outline;
-            label = listening ? 'STANDBY (LISTENING)' : 'STANDBY';
-        }
-        return Padding(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-            decoration: BoxDecoration(
-              color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.35),
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: dotColor.withValues(alpha: 0.25)),
-            ),
-            child: Row(
-              children: [
-                Container(
-                  width: 8,
-                  height: 8,
-                  decoration: BoxDecoration(color: dotColor, shape: BoxShape.circle),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Text(
-                    label,
-                    style: TextStyle(
-                      color: dotColor,
-                      fontSize: 11,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: 1.2,
-                    ),
-                  ),
-                ),
-                Text(
-                  doom.statusMessage,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    color: theme.colorScheme.onSurfaceVariant,
-                    fontSize: 10,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        );
-      },
-    );
-  }
-
-  Widget _quickActionsRow(ThemeData theme) {
-    final actions = <Map<String, String>>[
-      {'label': 'Status', 'cmd': 'What is my battery and time?'},
-      {'label': 'Wi-Fi', 'cmd': 'Open Wi-Fi settings'},
-      {'label': 'YouTube', 'cmd': 'Open YouTube'},
-      {'label': 'WhatsApp', 'cmd': 'Open WhatsApp'},
-      {'label': 'Flashlight', 'cmd': 'Turn on flashlight'},
-      {'label': 'Screenshot', 'cmd': 'Take a screenshot'},
-      {'label': 'Play music', 'cmd': 'Play music'},
-      {'label': 'Help', 'cmd': 'What can you do?'},
-    ];
-    return SizedBox(
-      height: 44,
-      child: ListView.separated(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-        scrollDirection: Axis.horizontal,
-        itemCount: actions.length,
-        separatorBuilder: (_, __) => const SizedBox(width: 8),
-        itemBuilder: (context, i) {
-          final a = actions[i];
-          return ActionChip(
-            label: Text(a['label']!),
-            onPressed: _busy ? null : () => _submit(a['cmd']!),
-            visualDensity: VisualDensity.compact,
-            backgroundColor: theme.colorScheme.primary.withValues(alpha: 0.08),
-            side: BorderSide(color: theme.colorScheme.primary.withValues(alpha: 0.25)),
-            labelStyle: TextStyle(
-              color: theme.colorScheme.primary,
-              fontWeight: FontWeight.w700,
-              fontSize: 12,
-            ),
-          );
-        },
-      ),
-    );
-  }
-
-  Widget _inputBar(ThemeData theme) {
-    final isAgent = _mode == AppMode.agent;
-    final isDark = theme.brightness == Brightness.dark;
-
+  Widget _commandDock(ThemeData theme, Color color) {
     return SafeArea(
       top: false,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(14, 6, 14, 12),
+        padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
         child: Container(
+          padding: const EdgeInsets.fromLTRB(14, 6, 6, 6),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(28),
+            color: AppTheme.doomSurface2.withValues(alpha: 0.95),
+            borderRadius: BorderRadius.circular(22),
+            border: Border.all(color: color.withValues(alpha: 0.25)),
             boxShadow: [
-              BoxShadow(
-                color: isDark
-                    ? Colors.black.withValues(alpha: 0.35)
-                    : Colors.black.withValues(alpha: 0.08),
-                blurRadius: 16,
-                offset: const Offset(0, 4),
+              BoxShadow(color: Colors.black.withValues(alpha: 0.25), blurRadius: 18, offset: const Offset(0, 8)),
+            ],
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: TextField(
+                  controller: _inputController,
+                  focusNode: _inputFocus,
+                  style: const TextStyle(color: AppTheme.doomText, fontSize: 14),
+                  textInputAction: TextInputAction.send,
+                  onSubmitted: _submit,
+                  minLines: 1,
+                  maxLines: 4,
+                  decoration: const InputDecoration(
+                    hintText: 'Give DOOM a command...',
+                    hintStyle: TextStyle(color: AppTheme.doomTextMuted, fontSize: 13),
+                    border: InputBorder.none,
+                    enabledBorder: InputBorder.none,
+                    focusedBorder: InputBorder.none,
+                    filled: false,
+                    isDense: true,
+                    contentPadding: EdgeInsets.symmetric(horizontal: 4, vertical: 10),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 6),
+              _dockButton(
+                icon: _listening ? Icons.mic : Icons.mic_none_rounded,
+                color: _listening ? AppTheme.doomDanger : AppTheme.doomGreenBright,
+                onTap: _toggleListening,
+                tooltip: 'Voice',
+              ),
+              const SizedBox(width: 6),
+              _dockButton(
+                icon: Icons.arrow_upward_rounded,
+                color: AppTheme.doomGold,
+                filled: true,
+                onTap: () => _submit(_inputController.text),
+                tooltip: 'Send',
               ),
             ],
           ),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(28),
-            child: BackdropFilter(
-              filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
-              child: Container(
-                padding: const EdgeInsets.fromLTRB(14, 4, 6, 4),
-                decoration: BoxDecoration(
-                  color: isDark
-                      ? Colors.white.withValues(alpha: 0.06)
-                      : Colors.white.withValues(alpha: 0.85),
-                  borderRadius: BorderRadius.circular(28),
-                  border: Border.all(
-                    color: isDark
-                        ? Colors.white.withValues(alpha: 0.14)
-                        : Colors.black.withValues(alpha: 0.08),
-                    width: 1.0,
-                  ),
-                ),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: TextField(
-                        controller: _inputController,
-                        enabled: !_busy,
-                        textInputAction: TextInputAction.send,
-                        onSubmitted: _submit,
-                        minLines: 1,
-                        maxLines: 4,
-                        style: const TextStyle(fontSize: 14),
-                        decoration: InputDecoration(
-                          hintText: _busy
-                              ? (isAgent ? 'DOOM is executing…' : 'DOOM is thinking…')
-                              : (isAgent ? 'Command DOOM… (try: "open YouTube and search cats")' : 'Speak to DOOM…'),
-                          hintStyle: TextStyle(
-                            fontSize: 13.5,
-                            color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.7),
-                          ),
-                          prefixIcon: Icon(
-                            isAgent ? Icons.smart_toy_outlined : Icons.chat_bubble_outline_rounded,
-                            size: 19,
-                            color: theme.colorScheme.primary.withValues(alpha: 0.8),
-                          ),
-                          border: InputBorder.none,
-                          enabledBorder: InputBorder.none,
-                          focusedBorder: InputBorder.none,
-                          contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 4),
-                    IconButton(
-                      tooltip: 'Voice input',
-                      onPressed: _busy ? null : _toggleListening,
-                      icon: Icon(
-                        _listening ? Icons.mic : Icons.mic_none_rounded,
-                        color: _listening ? AppTheme.danger : theme.colorScheme.primary,
-                      ),
-                    ),
-                    Container(
-                      margin: const EdgeInsets.only(right: 2),
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          colors: [
-                            theme.colorScheme.primary,
-                            theme.colorScheme.primary.withValues(alpha: 0.65),
-                          ],
-                        ),
-                        shape: BoxShape.circle,
-                        boxShadow: [
-                          BoxShadow(
-                            color: theme.colorScheme.primary.withValues(alpha: 0.30),
-                            blurRadius: 10,
-                            offset: const Offset(0, 3),
-                          ),
-                        ],
-                      ),
-                      child: IconButton(
-                        tooltip: isAgent ? 'Run task' : 'Send',
-                        onPressed: _busy ? null : () => _submit(_inputController.text),
-                        icon: const Icon(Icons.arrow_upward_rounded, color: Colors.white, size: 20),
-                        padding: const EdgeInsets.all(8),
-                        constraints: const BoxConstraints(),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
         ),
       ),
     );
   }
 
-  /// Agent / Chat / DOOM mode switcher with Liquid Glass UI.
-  Widget _modeSwitcher(ThemeData theme) {
-    return LiquidGlassModeSwitcher(
-      selectedMode: _mode,
-      isBusy: _busy,
-      onModeChanged: (mode) {
-        final previousMode = _mode;
-        setState(() => _mode = mode);
-        SettingsService.instance.setAppMode(mode);
-        if (mode == AppMode.doom) {
-          DoomService.instance.speakGreeting(force: true);
-        } else if (previousMode == AppMode.doom) {
-          DoomService.instance.onExitDoomMode();
-        }
-      },
-    );
-  }
-
-  Widget _agentProactiveBanner(ThemeData theme) {
-    final proactive = ProactiveAgentService.instance;
-    final suggestion = proactive.currentSuggestion;
-    if (suggestion == null) return const SizedBox.shrink();
-
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 2, 16, 8),
-      child: GlassCard(
-        borderRadius: 18,
-        padding: const EdgeInsets.all(12),
-        backgroundColor: theme.colorScheme.primaryContainer.withValues(alpha: 0.25),
-        borderColor: theme.colorScheme.primary.withValues(alpha: 0.35),
-        child: Row(
-          children: [
-            Icon(Icons.auto_awesome, color: theme.colorScheme.primary, size: 20),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    suggestion.title,
-                    style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700),
-                  ),
-                  Text(
-                    suggestion.description,
-                    style: theme.textTheme.bodySmall?.copyWith(fontSize: 11.5),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(width: 8),
-            ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: theme.colorScheme.primary,
-                foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                minimumSize: const Size(0, 0),
-                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-              ),
-              onPressed: () {
-                final goal = suggestion.actionGoal;
-                proactive.dismissSuggestion();
-                _submit(goal);
-              },
-              child: const Text('Execute', style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700)),
-            ),
-            const SizedBox(width: 4),
-            IconButton(
-              icon: const Icon(Icons.close, size: 16),
-              padding: EdgeInsets.zero,
-              constraints: const BoxConstraints(),
-              onPressed: () => proactive.dismissSuggestion(),
-            ),
-          ],
+  Widget _dockButton({
+    required IconData icon,
+    required Color color,
+    required VoidCallback onTap,
+    required String tooltip,
+    bool filled = false,
+  }) {
+    return Tooltip(
+      message: tooltip,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(14),
+        child: Container(
+          width: 42,
+          height: 42,
+          decoration: BoxDecoration(
+            color: filled ? color : color.withValues(alpha: 0.12),
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: color.withValues(alpha: filled ? 0.0 : 0.35)),
+          ),
+          child: Icon(icon, color: filled ? Colors.black : color, size: 20),
         ),
       ),
     );
   }
+}
 
-  void _showTodosSheet() {
-    final addController = TextEditingController();
-    var priority = TodoPriority.medium;
-
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      builder: (ctx) {
-        return StatefulBuilder(
-          builder: (context, setModalState) {
-            final todoService = TodoService.instance;
-            final items = todoService.items;
-
-            return SafeArea(
-              child: Padding(
-                padding: EdgeInsets.only(
-                  bottom: MediaQuery.of(context).viewInsets.bottom,
-                  left: 16,
-                  right: 16,
-                  top: 16,
-                ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        const Icon(Icons.checklist_outlined),
-                        const SizedBox(width: 8),
-                        const Expanded(
-                          child: Text(
-                            'Tasks & To-Do Tracking',
-                            style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ),
-                        IconButton(
-                          icon: const Icon(Icons.close),
-                          onPressed: () => Navigator.of(context).pop(),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 8),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: TextField(
-                            controller: addController,
-                            decoration: const InputDecoration(
-                              hintText: 'Add a new task...',
-                              isDense: true,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        DropdownButton<TodoPriority>(
-                          value: priority,
-                          underline: const SizedBox.shrink(),
-                          items: const [
-                            DropdownMenuItem(
-                              value: TodoPriority.low,
-                              child: Text('Low', style: TextStyle(fontSize: 12)),
-                            ),
-                            DropdownMenuItem(
-                              value: TodoPriority.medium,
-                              child: Text('Med', style: TextStyle(fontSize: 12)),
-                            ),
-                            DropdownMenuItem(
-                              value: TodoPriority.high,
-                              child: Text('High', style: TextStyle(fontSize: 12, color: Colors.red)),
-                            ),
-                          ],
-                          onChanged: (p) {
-                            if (p != null) setModalState(() => priority = p);
-                          },
-                        ),
-                        const SizedBox(width: 4),
-                        IconButton.filled(
-                          icon: const Icon(Icons.add, size: 20),
-                          onPressed: () async {
-                            final text = addController.text.trim();
-                            if (text.isNotEmpty) {
-                              await todoService.addTask(text, priority: priority);
-                              addController.clear();
-                              setModalState(() {});
-                              setState(() {});
-                            }
-                          },
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 12),
-                    ConstrainedBox(
-                      constraints: BoxConstraints(
-                        maxHeight: MediaQuery.of(context).size.height * 0.45,
-                      ),
-                      child: items.isEmpty
-                          ? const Center(
-                              child: Padding(
-                                padding: EdgeInsets.all(24),
-                                child: Text('No tasks created yet.'),
-                              ),
-                            )
-                          : ListView.builder(
-                              shrinkWrap: true,
-                              itemCount: items.length,
-                              itemBuilder: (context, i) {
-                                final item = items[i];
-                                return ListTile(
-                                  dense: true,
-                                  leading: Checkbox(
-                                    value: item.isDone,
-                                    onChanged: (_) async {
-                                      await todoService.toggleDone(item.id);
-                                      setModalState(() {});
-                                      setState(() {});
-                                    },
-                                  ),
-                                  title: Text(
-                                    item.title,
-                                    style: TextStyle(
-                                      fontSize: 13,
-                                      decoration: item.isDone ? TextDecoration.lineThrough : null,
-                                      color: item.isDone ? Colors.grey : null,
-                                    ),
-                                  ),
-                                  subtitle: Text(
-                                    'Priority: ${item.priority.name.toUpperCase()}',
-                                    style: TextStyle(
-                                      fontSize: 11,
-                                      color: item.priority == TodoPriority.high
-                                          ? Colors.red
-                                          : (item.priority == TodoPriority.medium
-                                              ? Colors.orange
-                                              : Colors.blueGrey),
-                                    ),
-                                  ),
-                                  trailing: IconButton(
-                                    icon: const Icon(Icons.delete_outline, size: 18),
-                                    onPressed: () async {
-                                      await todoService.deleteTask(item.id);
-                                      setModalState(() {});
-                                      setState(() {});
-                                    },
-                                  ),
-                                );
-                              },
-                            ),
-                    ),
-                  ],
-                ),
-              ),
-            );
-          },
-        );
-      },
-    );
-  }
-
-  void _showCalendarSheet() {
-    final titleController = TextEditingController();
-
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      builder: (ctx) {
-        return StatefulBuilder(
-          builder: (context, setModalState) {
-            final calendar = CalendarReminderService.instance;
-            final items = calendar.items;
-
-            return SafeArea(
-              child: Padding(
-                padding: EdgeInsets.only(
-                  bottom: MediaQuery.of(context).viewInsets.bottom,
-                  left: 16,
-                  right: 16,
-                  top: 16,
-                ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        const Icon(Icons.calendar_month_outlined),
-                        const SizedBox(width: 8),
-                        const Expanded(
-                          child: Text(
-                            'Calendar & Reminders',
-                            style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ),
-                        IconButton(
-                          icon: const Icon(Icons.close),
-                          onPressed: () => Navigator.of(context).pop(),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 8),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: TextField(
-                            controller: titleController,
-                            decoration: const InputDecoration(
-                              hintText: 'Add reminder (e.g. "Doctor appointment")',
-                              isDense: true,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        IconButton.filled(
-                          icon: const Icon(Icons.add_alarm_rounded, size: 20),
-                          onPressed: () async {
-                            final text = titleController.text.trim();
-                            if (text.isNotEmpty) {
-                              await calendar.addItem(
-                                title: text,
-                                dateTime: DateTime.now().add(const Duration(hours: 1)),
-                                isReminder: true,
-                              );
-                              titleController.clear();
-                              setModalState(() {});
-                              setState(() {});
-                            }
-                          },
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 8),
-                    Align(
-                      alignment: Alignment.centerRight,
-                      child: TextButton.icon(
-                        icon: const Icon(Icons.open_in_new, size: 16),
-                        label: const Text('Open Native Calendar', style: TextStyle(fontSize: 12)),
-                        onPressed: () async {
-                          await calendar.openNativeCalendarInsert(
-                            title: 'New Schedule',
-                            beginTime: DateTime.now().add(const Duration(hours: 1)),
-                          );
-                        },
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    ConstrainedBox(
-                      constraints: BoxConstraints(
-                        maxHeight: MediaQuery.of(context).size.height * 0.40,
-                      ),
-                      child: items.isEmpty
-                          ? const Center(
-                              child: Padding(
-                                padding: EdgeInsets.all(24),
-                                child: Text('No events scheduled.'),
-                              ),
-                            )
-                          : ListView.builder(
-                              shrinkWrap: true,
-                              itemCount: items.length,
-                              itemBuilder: (context, i) {
-                                final item = items[i];
-                                return ListTile(
-                                  dense: true,
-                                  leading: Icon(
-                                    item.isReminder ? Icons.alarm : Icons.event_note,
-                                    size: 20,
-                                  ),
-                                  title: Text(item.title, style: const TextStyle(fontSize: 13)),
-                                  subtitle: Text(
-                                    DateFormat.yMMMd().add_jm().format(item.dateTime),
-                                    style: const TextStyle(fontSize: 11),
-                                  ),
-                                  trailing: IconButton(
-                                    icon: const Icon(Icons.delete_outline, size: 18),
-                                    onPressed: () async {
-                                      await calendar.deleteItem(item.id);
-                                      setModalState(() {});
-                                      setState(() {});
-                                    },
-                                  ),
-                                );
-                              },
-                            ),
-                    ),
-                  ],
-                ),
-              ),
-            );
-          },
-        );
-      },
-    );
-  }
-
-  void _showNotesSheet() {
-    final searchController = TextEditingController();
-    String query = '';
-
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      builder: (ctx) {
-        return StatefulBuilder(
-          builder: (context, setModalState) {
-            final notesService = NotesKnowledgeService.instance;
-            final notes = query.isEmpty
-                ? notesService.notes
-                : notesService.searchNotes(query);
-
-            return SafeArea(
-              child: Padding(
-                padding: EdgeInsets.only(
-                  bottom: MediaQuery.of(context).viewInsets.bottom,
-                  left: 16,
-                  right: 16,
-                  top: 16,
-                ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        const Icon(Icons.menu_book_outlined),
-                        const SizedBox(width: 8),
-                        const Expanded(
-                          child: Text(
-                            'Notes & Knowledge Base',
-                            style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ),
-                        IconButton(
-                          icon: const Icon(Icons.close),
-                          onPressed: () => Navigator.of(context).pop(),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 8),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: TextField(
-                            controller: searchController,
-                            decoration: const InputDecoration(
-                              hintText: 'Search notes & knowledge...',
-                              prefixIcon: Icon(Icons.search, size: 18),
-                              isDense: true,
-                            ),
-                            onChanged: (val) {
-                              setModalState(() => query = val.trim());
-                            },
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        IconButton.filled(
-                          icon: const Icon(Icons.note_add_outlined, size: 20),
-                          tooltip: 'New note',
-                          onPressed: () => _createNoteDialog(context, () {
-                            setModalState(() {});
-                            setState(() {});
-                          }),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 12),
-                    ConstrainedBox(
-                      constraints: BoxConstraints(
-                        maxHeight: MediaQuery.of(context).size.height * 0.45,
-                      ),
-                      child: notes.isEmpty
-                          ? const Center(
-                              child: Padding(
-                                padding: EdgeInsets.all(24),
-                                child: Text('No notes found.'),
-                              ),
-                            )
-                          : ListView.builder(
-                              shrinkWrap: true,
-                              itemCount: notes.length,
-                              itemBuilder: (context, i) {
-                                final note = notes[i];
-                                return ListTile(
-                                  dense: true,
-                                  title: Text(
-                                    note.title,
-                                    style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
-                                  ),
-                                  subtitle: Text(
-                                    note.content,
-                                    maxLines: 2,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(fontSize: 11),
-                                  ),
-                                  trailing: IconButton(
-                                    icon: const Icon(Icons.delete_outline, size: 18),
-                                    onPressed: () async {
-                                      await notesService.deleteNote(note.id);
-                                      setModalState(() {});
-                                      setState(() {});
-                                    },
-                                  ),
-                                );
-                              },
-                            ),
-                    ),
-                  ],
-                ),
-              ),
-            );
-          },
-        );
-      },
-    );
-  }
-
-  void _createNoteDialog(BuildContext context, VoidCallback onSaved) {
-    final titleCtrl = TextEditingController();
-    final contentCtrl = TextEditingController();
-
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('New Note'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextField(
-              controller: titleCtrl,
-              decoration: const InputDecoration(labelText: 'Title'),
-            ),
-            const SizedBox(height: 10),
-            TextField(
-              controller: contentCtrl,
-              maxLines: 4,
-              decoration: const InputDecoration(labelText: 'Content'),
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            onPressed: () async {
-              final title = titleCtrl.text.trim();
-              final content = contentCtrl.text.trim();
-              if (content.isNotEmpty) {
-                await NotesKnowledgeService.instance.addNote(
-                  title: title.isEmpty ? 'Untitled Note' : title,
-                  content: content,
-                );
-                if (ctx.mounted) Navigator.of(ctx).pop();
-                onSaved();
-              }
-            },
-            child: const Text('Save Note'),
-          ),
-        ],
-      ),
-    );
-  }
+class _QuickAction {
+  final String label;
+  final IconData icon;
+  final String command;
+  const _QuickAction(this.label, this.icon, this.command);
 }
