@@ -1417,6 +1417,12 @@ class MainActivity : FlutterActivity() {
                     }
 
 
+                    else -> result.notImplemented()
+                }
+            }
+    }
+
+
     // -------------------------------------------------------------------------
     // Voice Enrollment / Verification (DOOM Voice Lock)
     // -------------------------------------------------------------------------
@@ -1906,8 +1912,5 @@ class MainActivity : FlutterActivity() {
         // Map cosine (-1..1) to (0..1)
         return ((cosine + 1.0) / 2.0).coerceIn(0.0, 1.0)
     }
-                    else -> result.notImplemented()
-                }
-            }
-    }
+
 }
