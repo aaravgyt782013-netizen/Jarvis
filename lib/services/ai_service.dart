@@ -78,11 +78,11 @@ class JarvisIntent {
         lower.contains('what is this') ||
         lower.contains('scan this') ||
         lower.contains('inspect this') ||
-        lower.contains('jarvis eye') ||
+        lower.contains('doom vision') || lower.contains('jarvis eye') ||
         lower.contains('what do you see')) {
       return JarvisIntent(
         type: JarvisIntentType.vision,
-        spoken: 'Jarvis Eye optical sensors active, sir.',
+        spoken: 'DOOM Vision sensors active, sir.',
         toolArg: command,
       );
     }
