@@ -32,14 +32,14 @@ class DoomKeepAliveService : Service() {
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
         }
-        val notification = Notification.Builder(this, CHANNEL_ID)
+        val notificationBuilder = Notification.Builder(this, CHANNEL_ID)
             .setSmallIcon(android.R.drawable.ic_lock_silent_mode_off)
             .setContentTitle("D.O.O.M is active")
             .setContentText("Hands-free assistant is standing by")
             .setCategory(Notification.CATEGORY_SERVICE)
             .setOngoing(true)
-            .setContentIntent(pendingIntent)
-            .build()
+        pendingIntent?.let { notificationBuilder.setContentIntent(it) }
+        val notification = notificationBuilder.build()
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             startForeground(
