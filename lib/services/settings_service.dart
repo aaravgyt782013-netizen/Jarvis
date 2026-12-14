@@ -240,7 +240,7 @@ class SettingsService extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Voice profile: 'paul' (British Jarvis), 'friday' (Irish), 'stark' (US), 'kip' (Deep), 'cortana' (Smooth).
+  /// Voice profile: 'kip' (deep DOOM tone), 'paul' (British), 'friday' (Irish), 'stark' (US), 'cortana' (smooth).
   String get jarvisVoice => _prefs?.getString('jarvis_voice') ?? 'kip';
   Future<void> setJarvisVoice(String value) async {
     await _prefs?.setString('jarvis_voice', value);
@@ -248,7 +248,7 @@ class SettingsService extends ChangeNotifier {
   }
 
   /// Studio Neural Voice (Edge-TTS) for ultra-realistic human speech.
-  /// Defaults to en-GB-RyanNeural (Paul Bettany British JARVIS style).
+  /// Defaults to en-US-ChristopherNeural (deep, composed DOOM tone).
   String get jarvisNeuralVoice =>
       _prefs?.getString('jarvis_neural_voice') ?? 'en-US-ChristopherNeural';
   Future<void> setJarvisNeuralVoice(String value) async {
