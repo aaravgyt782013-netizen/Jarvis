@@ -17,7 +17,7 @@ class SentryService extends ChangeNotifier {
   SentryService._();
   static final SentryService instance = SentryService._();
 
-  static const MethodChannel _channel = MethodChannel('com.privateagent/accessibility');
+  static const MethodChannel _channel = MethodChannel('com.doom.agent/accessibility');
 
   bool _isArmed = false;
   bool get isArmed => _isArmed;
@@ -101,7 +101,7 @@ class SentryService extends ChangeNotifier {
     final ownerChat = settings.telegramOwnerChatId;
     if (ownerChat.isNotEmpty) {
       final timeFormatted = DateFormat('yyyy-MM-dd HH:mm:ss').format(DateTime.now());
-      final caption = '🚨 *J.A.R.V.I.S. SENTRY ALERT*\n'
+      final caption = '🚨 *D.O.O.M. SENTRY ALERT*\n'
           '⚠️ *Unauthorized Movement Detected!*\n'
           '⏱ *Timestamp*: $timeFormatted\n'
           '🛡 *Status*: Intruder snapshot acquired & logged.';

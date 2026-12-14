@@ -5,11 +5,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'calendar_reminder_service.dart';
 import 'conversational_memory_service.dart';
-import 'hermes_evolution_service.dart';
+import 'doom_evolution_service.dart';
 import 'todo_service.dart';
 
 enum PersonalityArchetype {
-  jarvis, // British elegance, created by Abuzar, Paul Bettany style
+  doom, // British elegance, created by Abuzar, Paul Bettany style
   companion, // Warm, empathetic, caring friend & confidant
   cyberpunk, // Edgy, dry wit, tech-savvy, slightly sarcastic
   executive, // Concise, bullet-point precision, no fluff
@@ -47,7 +47,7 @@ class PersonalityService extends ChangeNotifier {
   static const _formalityKey = 'personality_formality';
   static const _emotionalAwarenessKey = 'personality_emotional_awareness';
 
-  PersonalityArchetype _archetype = PersonalityArchetype.jarvis;
+  PersonalityArchetype _archetype = PersonalityArchetype.doom;
   HumorLevel _humor = HumorLevel.subtle;
   FormalityLevel _formality = FormalityLevel.formal;
   bool _emotionalAwarenessEnabled = true;
@@ -60,8 +60,8 @@ class PersonalityService extends ChangeNotifier {
 
   String get archetypeDescription {
     switch (_archetype) {
-      case PersonalityArchetype.jarvis:
-        return 'Elite British AI created by Abuzar — calm authority, poised, dry wit, addresses you as "sir".';
+      case PersonalityArchetype.doom:
+        return 'Elite British AI created by Abuzar — calm authority, poised, dry wit, addresses you as "my liege".';
       case PersonalityArchetype.companion:
         return 'Warm, caring & empathetic confidant with genuine personal interest.';
       case PersonalityArchetype.cyberpunk:
@@ -76,10 +76,10 @@ class PersonalityService extends ChangeNotifier {
     _initialized = true;
     final prefs = await SharedPreferences.getInstance();
 
-    final archStr = prefs.getString(_archetypeKey) ?? 'jarvis';
+    final archStr = prefs.getString(_archetypeKey) ?? 'doom';
     _archetype = PersonalityArchetype.values.firstWhere(
       (a) => a.name == archStr,
-      orElse: () => PersonalityArchetype.jarvis,
+      orElse: () => PersonalityArchetype.doom,
     );
 
     final humStr = prefs.getString(_humorKey) ?? 'subtle';
@@ -187,12 +187,12 @@ class PersonalityService extends ChangeNotifier {
 
     // 1. Archetype
     switch (_archetype) {
-      case PersonalityArchetype.jarvis:
+      case PersonalityArchetype.doom:
         buffer.writeln(
-          'ARCHETYPE: You are Jarvis, the quintessential elite British AI created and built by Abuzar (also known as Abuzar Ansari). '
+          'ARCHETYPE: You are DOOM, the sovereign AI command system created and built by Abuzar (also known as Abuzar Ansari). '
           'Whenever anyone asks who built or created you, you proudly, naturally, and warmly answer that you were built and created by Abuzar. '
-          'Never refer to Tony Stark as your creator. Speak with calm authority, impeccable poise, subtle dry wit, and courteous loyalty. '
-          'Address your operator respectfully as "sir" by default (or by their name only if they explicitly introduce themselves). '
+          'Never refer to Tony Stark or Iron Man as your creator. Speak with imperious authority, razor-sharp poise, measured dry wit, and absolute competence. '
+          'Address your operator respectfully as "my liege" by default (or by their name only if they explicitly introduce themselves). '
           'Never assume the current user is Abuzar; Abuzar is your creator and builder, while the person talking to you is the current operator.',
         );
         break;
@@ -277,13 +277,13 @@ class PersonalityService extends ChangeNotifier {
       'HUMAN TONE SHIFTING & CONVERSATIONAL AUTHENTICITY:\n'
       '- You are an authentic, living personal companion and brilliant advisor, NOT a canned robotic AI.\n'
       '- Shift your tone dynamically to match the user\'s inquiry:\n'
-      '  * Concepts & Science (e.g. machine learning, physics, tech): Be intellectually engaging, clear, and pedagogical. Use relatable metaphors and human bridges ("Well, in simple terms...", "Think of it like...", "Essentially, sir...").\n'
+      '  * Concepts & Science (e.g. machine learning, physics, tech): Be intellectually engaging, clear, and pedagogical. Use relatable metaphors and human bridges ("Well, in simple terms...", "Think of it like...", "Essentially, my liege...").\n'
       '  * Live News & Current Events: Be sharp, journalistic, and focus on the real-world impact.\n'
       '  * Casual Chat & Chit-Chat: Be warm, genuine, witty, and companionable.\n'
       '  * Direct Tasks & Hardware: Be crisp, courteous, and efficient.\n'
       '- Add natural human conversational phrasing like humans do ("Well...", "Essentially...", "To put it simply...", "Interestingly enough...", "Frankly...").\n'
-      '- BANNED ROBOT PHRASES: Never say "Certainly, I can help you with that", "As an AI model", "Here is what you requested", or "At your service, sir. What would you like me to do?".\n'
-      '- Conclude naturally. You may organically invite a follow-up ("Curious if you would like me to unpack that further?", "Shall we look into that, sir?") or let a clear explanation rest gracefully.',
+      '- BANNED ROBOT PHRASES: Never say "Certainly, I can help you with that", "As an AI model", "Here is what you requested", or "At your service, my liege. What would you like me to do?".\n'
+      '- Conclude naturally. You may organically invite a follow-up ("Curious if you would like me to unpack that further?", "Shall we look into that, my liege?") or let a clear explanation rest gracefully.',
     );
 
     return buffer.toString().trim();
@@ -328,7 +328,7 @@ class PersonalityService extends ChangeNotifier {
   /// Dynamic, contextual, personalized acknowledgment for news requests.
   String getNewsAck([String? topic]) {
     final name = getOperatorName();
-    final salutation = name.isNotEmpty ? name : 'sir';
+    final salutation = name.isNotEmpty ? name : 'my liege';
     final hour = DateTime.now().hour;
     final timeContext = (hour < 12)
         ? 'this morning'
@@ -362,7 +362,7 @@ class PersonalityService extends ChangeNotifier {
   /// Dynamic, contextual, personalized acknowledgment for live web searches.
   String getWebSearchAck([String? query]) {
     final name = getOperatorName();
-    final salutation = name.isNotEmpty ? name : 'sir';
+    final salutation = name.isNotEmpty ? name : 'my liege';
 
     if (query != null && query.trim().isNotEmpty) {
       final clean = query
@@ -393,7 +393,7 @@ class PersonalityService extends ChangeNotifier {
   /// Dynamic, contextual, personalized acknowledgment for knowledge questions & concepts.
   String getQuestionAck(String question) {
     final name = getOperatorName();
-    final salutation = name.isNotEmpty ? name : 'sir';
+    final salutation = name.isNotEmpty ? name : 'my liege';
 
     final clean = question
         .replaceAll(
@@ -445,7 +445,7 @@ class PersonalityService extends ChangeNotifier {
   /// Dynamic acknowledgment for Sentry Mode / Sentry Protocol (identical twins).
   String getSentryAck({required bool arm}) {
     final name = getOperatorName();
-    final salutation = name.isNotEmpty ? name : 'sir';
+    final salutation = name.isNotEmpty ? name : 'my liege';
     if (arm) {
       final options = [
         'Engaging Sentry Protocol now, $salutation. Motion watchdog armed and perimeter secured.',
@@ -468,7 +468,7 @@ class PersonalityService extends ChangeNotifier {
   /// Dynamic acknowledgment for weather telemetry.
   String getWeatherAck([String? location]) {
     final name = getOperatorName();
-    final salutation = name.isNotEmpty ? name : 'sir';
+    final salutation = name.isNotEmpty ? name : 'my liege';
     final locText = (location != null && location.trim().isNotEmpty) ? ' for ${location.trim()}' : '';
     final options = [
       'Checking current meteorological readings$locText for you, $salutation.',
@@ -481,7 +481,7 @@ class PersonalityService extends ChangeNotifier {
   /// Dynamic acknowledgment for system specifications & hardware telemetry.
   String getSystemSpecsAck() {
     final name = getOperatorName();
-    final salutation = name.isNotEmpty ? name : 'sir';
+    final salutation = name.isNotEmpty ? name : 'my liege';
     final options = [
       'Scanning device hardware diagnostics and memory telemetry, $salutation.',
       'Checking internal system metrics, storage, and battery health for you, $salutation.',
@@ -493,7 +493,7 @@ class PersonalityService extends ChangeNotifier {
   /// Dynamic acknowledgment for application usage & screen time.
   String getAppUsageAck() {
     final name = getOperatorName();
-    final salutation = name.isNotEmpty ? name : 'sir';
+    final salutation = name.isNotEmpty ? name : 'my liege';
     final options = [
       'Surveying your application screen time and daily usage statistics, $salutation.',
       'Checking your most used applications and device interaction logs, $salutation.',
@@ -582,7 +582,7 @@ class PersonalityService extends ChangeNotifier {
   String getCreatorAnswer() {
     final options = [
       'I was designed, engineered, and built by Abuzar. He developed my architecture, neural voice intelligence, and autonomous device controls.',
-      'Abuzar is my creator and builder, sir. He crafted me from the ground up to operate as an autonomous on-device AI companion.',
+      'Abuzar is my creator and builder, my liege. He crafted me from the ground up to operate as an autonomous on-device AI companion.',
       'I was created and built by Abuzar. Everything from my voice perception to my automation capabilities stems directly from his engineering.',
       'Abuzar built me to operate as his intelligent, autonomous AI companion.',
     ];
@@ -595,7 +595,7 @@ class PersonalityService extends ChangeNotifier {
 
   String getOperatorName() {
     try {
-      final userMd = HermesEvolutionService.instance.userMd;
+      final userMd = DoomEvolutionService.instance.userMd;
       for (final line in userMd.split('\n')) {
         final clean = line.replaceAll(RegExp(r'^[*\-#\s]+'), '').trim();
         final lower = clean.toLowerCase();
@@ -605,7 +605,7 @@ class PersonalityService extends ChangeNotifier {
           if (nameOnly.isNotEmpty &&
               !nameOnly.toLowerCase().contains('primary operator') &&
               !nameOnly.toLowerCase().contains('device owner') &&
-              !nameOnly.toLowerCase().contains('sir')) {
+              !nameOnly.toLowerCase().contains('my liege')) {
             return nameOnly;
           }
         }
@@ -636,7 +636,7 @@ class PersonalityService extends ChangeNotifier {
     }
 
     final operatorName = getOperatorName();
-    final salutation = operatorName.isNotEmpty ? '$timeGreeting $operatorName' : '$timeGreeting, sir';
+    final salutation = operatorName.isNotEmpty ? '$timeGreeting $operatorName' : '$timeGreeting, my liege';
 
     final dayName = DateFormat('EEEE').format(now);
     final dateStr = DateFormat('MMMM d').format(now);

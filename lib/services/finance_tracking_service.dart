@@ -70,7 +70,7 @@ class FinanceTrackingService {
         final changeSign = q.change24h >= 0 ? '+' : '';
         final changeStr = '$changeSign${q.change24h.toStringAsFixed(2)}%';
         final priceStr = '\$${q.priceUsd >= 1 ? q.priceUsd.toStringAsFixed(2) : q.priceUsd.toStringAsFixed(4)}';
-        return '${q.name} (${q.symbol}) is currently trading at $priceStr USD, up $changeStr in the last 24 hours, sir.';
+        return '${q.name} (${q.symbol}) is currently trading at $priceStr USD, up $changeStr in the last 24 hours, my liege.';
       }
     }
 
@@ -80,10 +80,10 @@ class FinanceTrackingService {
         orElse: () => quotes.first,
       );
       final priceStr = '\$${btc.priceUsd.toStringAsFixed(0)}';
-      return 'Market overview: Bitcoin is currently at $priceStr USD (${btc.change24h >= 0 ? '+' : ''}${btc.change24h.toStringAsFixed(1)}% 24h). How else may I assist your portfolio, sir?';
+      return 'Market overview: Bitcoin is currently at $priceStr USD (${btc.change24h >= 0 ? '+' : ''}${btc.change24h.toStringAsFixed(1)}% 24h). How else may I assist your portfolio, my liege?';
     }
 
-    return 'Financial markets telemetry is temporarily unreachable, sir.';
+    return 'Financial markets telemetry is temporarily unreachable, my liege.';
   }
 }
 

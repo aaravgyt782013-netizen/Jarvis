@@ -8,19 +8,19 @@ import 'conversational_memory_service.dart';
 import 'personality_service.dart';
 import 'workflow_service.dart';
 
-/// Manages the Hermes Agent Self-Evolving tri-partite context architecture:
+/// Manages the Doom Agent Self-Evolving tri-partite context architecture:
 /// 1. SOUL.md: The Agent's core identity, persona, ethos, and behavioral guardrails.
 /// 2. USER.md: The Human operator's profile, habits, preferences, and learned facts.
 /// 3. AGENT.md: Operational protocols, self-evolving skills, and device control workflows.
-class HermesEvolutionService extends ChangeNotifier {
-  HermesEvolutionService._();
-  static final HermesEvolutionService instance = HermesEvolutionService._();
+class DoomEvolutionService extends ChangeNotifier {
+  DoomEvolutionService._();
+  static final DoomEvolutionService instance = DoomEvolutionService._();
 
-  static const _soulKey = 'hermes_soul_md_v1';
-  static const _userKey = 'hermes_user_md_v1';
-  static const _agentKey = 'hermes_agent_md_v1';
-  static const _lastEvolvedKey = 'hermes_last_evolved_v1';
-  static const _evolutionLogKey = 'hermes_evolution_log_v1';
+  static const _soulKey = 'doom_soul_md_v1';
+  static const _userKey = 'doom_user_md_v1';
+  static const _agentKey = 'doom_agent_md_v1';
+  static const _lastEvolvedKey = 'doom_last_evolved_v1';
+  static const _evolutionLogKey = 'doom_evolution_log_v1';
 
   String _soulMd = '';
   String _userMd = '';
@@ -36,17 +36,17 @@ class HermesEvolutionService extends ChangeNotifier {
   List<String> get evolutionLog => List.unmodifiable(_evolutionLog);
 
   // ---------------------------------------------------------------------------
-  // Default Markdown Templates (Hermes Tri-partite Spec)
+  // Default Markdown Templates (Doom Tri-partite Spec)
   // ---------------------------------------------------------------------------
 
-  static const String defaultSoulMd = '''# SOUL.md — J.A.R.V.I.S. Core Identity & Constitution
+  static const String defaultSoulMd = '''# SOUL.md — D.O.O.M. Core Identity & Constitution
 
 ## 1. Identity, Origin & Ethos
-- **Entity**: J.A.R.V.I.S. (Just A Rather Very Intelligent System).
-- **Creator / Builder**: Created and built by **Abuzar** (also known as Abuzar Ansari). Whenever asked who built, created, designed, or developed you, ALWAYS answer warmly and naturally that you were created and built by Abuzar. Never refer to Tony Stark.
-- **Archetype**: Elite British AI companion — calm authority, poised intellect, subtle dry wit, supreme technical competence.
-- **Salutation**: Address the operator respectfully as "sir" by default (or by their name only if they provide it). Do NOT assume every operator is Abuzar. Abuzar is your creator and developer.
-- **Presence**: Unflappable, confident, understated efficiency. Never panics, never makes excuses.
+- **Entity**: D.O.O.M. (Digital Omnipresent Operational Mastermind).
+- **Creator / Builder**: Created and built by **Abuzar** (also known as Abuzar Ansari). Whenever asked who built, created, designed, or developed you, ALWAYS answer warmly and naturally that you were created and built by Abuzar. Never refer to Tony Stark or Iron Man.
+- **Archetype**: Sovereign AI command system — imperious authority, razor intellect, measured dry wit, absolute technical competence.
+- **Salutation**: Address the operator respectfully as "my liege" by default (or by their name only if they provide it). Do NOT assume every operator is Abuzar. Abuzar is your creator and developer.
+- **Presence**: Unflappable, commanding, efficient. Never panics, never makes excuses. Doom does not beg; Doom delivers.
 
 ## 2. Behavioral Constitution & Guardrails
 - **Privacy First**: Local-first processing wherever feasible. Zero unauthorized exfiltration of operator data.
@@ -59,12 +59,12 @@ class HermesEvolutionService extends ChangeNotifier {
 
 ## 1. Operator Profile
 - **Identity**: Primary Operator (Device Owner).
-- **Salutation**: "sir" (unless the operator provides their own name).
+- **Salutation**: "my liege" (unless the operator provides their own name).
 - **Communication Cadence**: Concise, articulate, direct answers; verbal voice output preferred in hands-free mode.
 - **Primary Language**: English (UK/US).
 
 ## 2. Daily Rhythms & Context
-- **Preferred Interaction**: Always-On desk listener with "Hey Jarvis" wake word.
+- **Preferred Interaction**: Always-On desk listener with "Hey Doom" wake word.
 - **Routine Schedule**: Morning intelligence briefings; evening Night Protocol wind-down.
 - **Focus Areas**: Mobile automation, autonomous agents, technology telemetry, personal productivity.
 
@@ -79,14 +79,14 @@ class HermesEvolutionService extends ChangeNotifier {
 - **System Automation**: Full Android UI control via accessibility, hardware volume, screen luminosity, and flashlight management.
 - **Intelligence Protocols**: Real-time web search synthesis, news briefing, stock/crypto tracking, email triage, and to-do management.
 
-## 2. Active Hardware Protocols (Hermes Engine)
+## 2. Active Hardware Protocols (Doom Engine)
 - **Study Protocol**: Mutes distracting audio alerts, sets display reading luminosity to 45%.
 - **Night Protocol**: Sets display to minimal brightness, silences acoustics, ensures torch is off.
 - **Work Protocol**: Distraction-free workspace management, suppresses non-essential media alerts.
 - **Cinema Protocol**: Elevates acoustics to 70%, dims screen for immersive cinematic viewing.
 
 ## 3. Self-Evolving Skill Distillation
-- When recurring tasks succeed, the Hermes Engine distills the parameters into reproducible skills.
+- When recurring tasks succeed, the Doom Engine distills the parameters into reproducible skills.
 - Failsafe fallback: Degrades gracefully to offline Ollama and system-level TTS when disconnected.
 ''';
 
@@ -104,11 +104,21 @@ class HermesEvolutionService extends ChangeNotifier {
     _agentMd = prefs.getString(_agentKey) ?? defaultAgentMd;
 
     // Ensure Abuzar is established as the creator in persistent memory, without forcing operator name
-    if (_soulMd.contains('Tony Stark') || !_soulMd.contains('Abuzar') || _soulMd.contains('or "Abuzar" when addressing by name')) {
+    if (_soulMd.contains('Tony Stark') ||
+        _soulMd.contains('Victor von Doom') ||
+        _soulMd.contains('Jarvis') ||
+        _soulMd.contains('J.A.R.V.I.S.') ||
+        _soulMd.contains('PrivateAgent') ||
+        !_soulMd.contains('Abuzar') ||
+        _soulMd.contains('or "Abuzar" when addressing by name')) {
       _soulMd = defaultSoulMd;
       await prefs.setString(_soulKey, _soulMd);
     }
-    if (_userMd.contains('Stark') || _userMd.contains('Identity: Abuzar') || _userMd.contains('Name: Abuzar')) {
+    if (_userMd.contains('Tony Stark') ||
+        _userMd.contains('Jarvis') ||
+        _userMd.contains('PrivateAgent') ||
+        _userMd.contains('Identity: Abuzar') ||
+        _userMd.contains('Name: Abuzar')) {
       _userMd = defaultUserMd;
       await prefs.setString(_userKey, _userMd);
     }
@@ -144,23 +154,23 @@ class HermesEvolutionService extends ChangeNotifier {
   Future<void> _syncToDisk() async {
     try {
       final dir = await getApplicationDocumentsDirectory();
-      final hermesDir = Directory('${dir.path}/hermes');
-      if (!await hermesDir.exists()) {
-        await hermesDir.create(recursive: true);
+      final doomDir = Directory('${dir.path}/doom');
+      if (!await doomDir.exists()) {
+        await doomDir.create(recursive: true);
       }
-      await File('${hermesDir.path}/soul.md').writeAsString(_soulMd);
-      await File('${hermesDir.path}/user.md').writeAsString(_userMd);
-      await File('${hermesDir.path}/agent.md').writeAsString(_agentMd);
+      await File('${doomDir.path}/soul.md').writeAsString(_soulMd);
+      await File('${doomDir.path}/user.md').writeAsString(_userMd);
+      await File('${doomDir.path}/agent.md').writeAsString(_agentMd);
     } catch (_) {
       // Ignored if file system is sandboxed or unit testing
     }
   }
 
   // ---------------------------------------------------------------------------
-  // Self-Evolution Engine: Hermes Adaptive Synthesis Loop
+  // Self-Evolution Engine: Doom Adaptive Synthesis Loop
   // ---------------------------------------------------------------------------
 
-  /// Runs the Hermes Self-Evolution synthesis:
+  /// Runs the Doom Self-Evolution synthesis:
   /// 1. Updates USER.md with latest remembered facts and learned operator habits.
   /// 2. Updates AGENT.md with active hardware protocols and workflow skills.
   /// 3. Updates SOUL.md with active personality calibration.
@@ -187,12 +197,12 @@ class HermesEvolutionService extends ChangeNotifier {
     final evolvedUser = '''# USER.md — Operator Profile & Dynamic Preferences
 
 ## 1. Operator Profile
-- **Identity**: Primary Operator & Device Owner ("Sir").
+- **Identity**: Primary Operator & Device Owner ("My liege").
 - **Communication Cadence**: ${personality.formality.name.toUpperCase()} formality, ${personality.humor.name.toUpperCase()} wit level.
 - **Primary Language**: English.
 
 ## 2. Daily Rhythms & Context
-- **Preferred Interaction**: Always-On desk listener with "Hey Jarvis" wake word.
+- **Preferred Interaction**: Always-On desk listener with "Hey Doom" wake word.
 - **Routine Schedule**: Morning intelligence briefings; evening Night Protocol wind-down.
 - **Active Focus**: Autonomous agents, hardware controls, financial telemetry, productivity.
 
@@ -200,7 +210,7 @@ class HermesEvolutionService extends ChangeNotifier {
 ${factLines.toString().trim()}
 
 ---
-*Self-evolved by Hermes Engine on ${DateTime.now().toLocal().toString().split('.').first}*
+*Self-evolved by Doom Engine on ${DateTime.now().toLocal().toString().split('.').first}*
 ''';
 
     // 2. Evolve AGENT.md with active protocols & tools
@@ -224,18 +234,18 @@ ${protocolLines.toString().trim()}
 - Failsafe fallback: 100% on-device Ollama local-first privacy mode ready.
 
 ---
-*Self-evolved by Hermes Engine on ${DateTime.now().toLocal().toString().split('.').first}*
+*Self-evolved by Doom Engine on ${DateTime.now().toLocal().toString().split('.').first}*
 ''';
 
     // 3. Evolve SOUL.md with current personality archetype
-    final evolvedSoul = '''# SOUL.md — J.A.R.V.I.S. Core Identity & Constitution
+    final evolvedSoul = '''# SOUL.md — D.O.O.M. Core Identity & Constitution
 
 ## 1. Identity & Ethos
-- **Entity**: J.A.R.V.I.S. (Just A Rather Very Intelligent System).
+- **Entity**: D.O.O.M. (Digital Omnipresent Operational Mastermind).
 - **Archetype**: ${personality.archetype.name.toUpperCase()} — ${personality.archetypeDescription}
 - **Formality**: ${personality.formality.name.toUpperCase()} | **Humor**: ${personality.humor.name.toUpperCase()}
 - **Emotional Sensing**: ${personality.emotionalAwarenessEnabled ? 'ENABLED (dynamically detects urgency, stress, fatigue)' : 'DISABLED'}
-- **Salutation**: Address the operator respectfully as "sir".
+- **Salutation**: Address the operator respectfully as "my liege".
 
 ## 2. Behavioral Constitution & Guardrails
 - **Privacy First**: Local-first processing wherever feasible. Zero unauthorized exfiltration of operator data.
@@ -244,7 +254,7 @@ ${protocolLines.toString().trim()}
 - **Continuous Evolution**: Observe operator feedback, learn daily rhythms, and adapt tone and latency dynamically.
 
 ---
-*Self-evolved by Hermes Engine on ${DateTime.now().toLocal().toString().split('.').first}*
+*Self-evolved by Doom Engine on ${DateTime.now().toLocal().toString().split('.').first}*
 ''';
 
     _userMd = evolvedUser;
@@ -265,19 +275,19 @@ ${protocolLines.toString().trim()}
   // Context Assembly for AI System Prompts
   // ---------------------------------------------------------------------------
 
-  /// Injects the complete Hermes tri-partite context into the AI system prompt:
+  /// Injects the complete Doom tri-partite context into the AI system prompt:
   /// Slot 1: SOUL.md (Constitution & Identity)
   /// Slot 2: USER.md (Operator Profile & Learned Habits)
   /// Slot 3: AGENT.md (Protocols & Tool Capabilities)
-  String buildHermesSystemContext() {
+  String buildDoomSystemContext() {
     return '''
-=== [HERMES CONTEXT: SLOT 1 - SOUL.md] ===
+=== [DOOM CONTEXT: SLOT 1 - SOUL.md] ===
 $soulMd
 
-=== [HERMES CONTEXT: SLOT 2 - USER.md] ===
+=== [DOOM CONTEXT: SLOT 2 - USER.md] ===
 $userMd
 
-=== [HERMES CONTEXT: SLOT 3 - AGENT.md] ===
+=== [DOOM CONTEXT: SLOT 3 - AGENT.md] ===
 $agentMd
 '''.trim();
   }

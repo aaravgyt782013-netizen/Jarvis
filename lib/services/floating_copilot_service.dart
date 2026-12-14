@@ -26,7 +26,7 @@ class ScreenContextAnalysis {
 
 /// 👁️ Holographic Floating Co-Pilot (Universal Screen Assistant)
 ///
-/// An omnipresent floating Arc Reactor co-pilot that hovers above other apps
+/// An omnipresent floating Doom Reactor co-pilot that hovers above other apps
 /// (WhatsApp, Chrome, Amazon) to provide live screen triage, contextual auto-drafting,
 /// and instant scam/price auditing.
 class FloatingCopilotService extends ChangeNotifier {
@@ -52,7 +52,7 @@ class FloatingCopilotService extends ChangeNotifier {
 
       await FlutterOverlayWindow.showOverlay(
         enableDrag: true,
-        overlayTitle: "J.A.R.V.I.S. Floating Co-Pilot",
+        overlayTitle: "D.O.O.M. Floating Co-Pilot",
         overlayContent: "Universal Screen Assistant Active",
         alignment: OverlayAlignment.centerRight,
         visibility: NotificationVisibility.visibilityPublic,
@@ -64,7 +64,7 @@ class FloatingCopilotService extends ChangeNotifier {
       _isActive = true;
       notifyListeners();
       unawaited(EdgeTtsService.instance.speak(
-        'Holographic floating co-pilot active, sir. Standing by over active displays.',
+        'Holographic floating co-pilot active, my liege. Standing by over active displays.',
       ));
       return true;
     } catch (_) {
@@ -81,7 +81,7 @@ class FloatingCopilotService extends ChangeNotifier {
     } catch (_) {}
     _isActive = false;
     notifyListeners();
-    unawaited(EdgeTtsService.instance.speak('Floating co-pilot dismissed, sir.'));
+    unawaited(EdgeTtsService.instance.speak('Floating co-pilot dismissed, my liege.'));
   }
 
   /// Performs deep contextual triage of whatever is currently on the screen.
@@ -95,7 +95,7 @@ class FloatingCopilotService extends ChangeNotifier {
       final screenText = textNodes.take(40).join(' | ');
 
       final prompt = '''
-You are the Holographic Floating Co-Pilot module of J.A.R.V.I.S.
+You are the Holographic Floating Co-Pilot module of D.O.O.M.
 Analyze the following on-screen content captured from the active Android foreground app.
 
 On-Screen Text Dump:

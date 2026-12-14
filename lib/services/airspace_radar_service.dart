@@ -50,7 +50,7 @@ class SatellitePass {
   });
 }
 
-/// 📡 Overhead Airspace & Satellite Radar Service ("Jarvis, what's flying above me?")
+/// 📡 Overhead Airspace & Satellite Radar Service ("Doom, what's flying above me?")
 ///
 /// Integrates live ADS-B flight feeds from OpenSky Network and ISS orbital vectors.
 /// Resolves flights passing directly above the user's location with altitude, speed, and trajectory.
@@ -206,12 +206,12 @@ class AirspaceRadarService extends ChangeNotifier {
     ];
   }
 
-  /// Spoken natural telemetry summary for J.A.R.V.I.S.
+  /// Spoken natural telemetry summary for D.O.O.M.
   Future<String> getSpokenAirspaceReport() async {
     await scanAirspace();
     final count = _nearbyFlights.length;
     if (count == 0) {
-      return 'Airspace radar sweep complete, sir. Overhead corridor is clear of civilian traffic within 40 miles.';
+      return 'Airspace radar sweep complete, my liege. Overhead corridor is clear of civilian traffic within 40 miles.';
     }
 
     final closest = _nearbyFlights.reduce((a, b) => a.distanceMiles < b.distanceMiles ? a : b);
@@ -220,7 +220,7 @@ class AirspaceRadarService extends ChangeNotifier {
     final distStr = closest.distanceMiles.toStringAsFixed(1);
 
     final sb = StringBuffer();
-    sb.write('Airspace radar sweep complete, sir. $count aircraft identified within our regional sector. ');
+    sb.write('Airspace radar sweep complete, my liege. $count aircraft identified within our regional sector. ');
     sb.write('Closest traffic is Flight ${closest.callsign} from ${closest.originCountry}, ');
     sb.write('$distStr miles away at $altStr feet, heading ${closest.compassDirection} at $speedStr knots. ');
 

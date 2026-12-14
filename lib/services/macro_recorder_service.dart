@@ -5,20 +5,20 @@ import 'package:flutter/services.dart';
 
 import '../models/skill.dart';
 import '../models/task_step.dart';
-import 'hermes_evolution_service.dart';
+import 'doom_evolution_service.dart';
 import 'skill_memory_service.dart';
 import 'task_executor.dart';
 
-/// 🪄 Autonomous "Macro Recorder" (Self-Creating Hermes Skills)
+/// 🪄 Autonomous "Macro Recorder" (Self-Creating Doom Skills)
 ///
 /// Records user interaction sequences across any application via Android
 /// Accessibility events and distills them into replayable [Skill]s codified
-/// in Hermes `AGENT.md`.
+/// in Doom `AGENT.md`.
 class MacroRecorderService extends ChangeNotifier {
   MacroRecorderService._();
   static final MacroRecorderService instance = MacroRecorderService._();
 
-  static const _channel = MethodChannel('com.privateagent/accessibility');
+  static const _channel = MethodChannel('com.doom.agent/accessibility');
 
   bool _isRecording = false;
   bool get isRecording => _isRecording;
@@ -97,7 +97,7 @@ class MacroRecorderService extends ChangeNotifier {
     // 1. Save into SkillMemoryService
     final skill = await SkillMemoryService.instance.saveOrUpdate(goal, steps);
 
-    // 2. Self-Evolve: Codify into Hermes AGENT.md
+    // 2. Self-Evolve: Codify into Doom AGENT.md
     await _codifyIntoAgentMd(skill);
 
     await refreshMacros();
@@ -165,11 +165,11 @@ class MacroRecorderService extends ChangeNotifier {
     return steps;
   }
 
-  /// Codifies the newly created macro skill into Hermes `AGENT.md`.
+  /// Codifies the newly created macro skill into Doom `AGENT.md`.
   Future<void> _codifyIntoAgentMd(Skill skill) async {
     try {
-      final hermes = HermesEvolutionService.instance;
-      final currentAgentMd = hermes.agentMd;
+      final doom = DoomEvolutionService.instance;
+      final currentAgentMd = doom.agentMd;
 
       final skillEntry = '''
 
@@ -190,7 +190,7 @@ ${skill.steps.asMap().entries.map((entry) => '  ${entry.key + 1}. ${entry.value.
         updated = '$currentAgentMd\n\n## Learned Skills & Autonomous Macros$skillEntry';
       }
 
-      await hermes.updateAgent(updated);
+      await doom.updateAgent(updated);
     } catch (e) {
       debugPrint('[MacroRecorderService] Error updating AGENT.md: $e');
     }

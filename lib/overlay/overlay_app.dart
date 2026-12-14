@@ -10,7 +10,7 @@ import '../theme/app_theme.dart';
 
 /// Root widget of the system-wide floating overlay engine (runs in its own isolate).
 ///
-/// Collapsed: A Stark Arc Reactor holographic bubble with 3-state real-time colors:
+/// Collapsed: A Doom Reactor holographic bubble with 3-state real-time colors:
 ///   - Electric Cyan: Idle / Standby
 ///   - Emerald Green: Listening / Speech active
 ///   - Solar Gold: Computing / Thinking / Summarizing / Speaking
@@ -38,19 +38,19 @@ class _OverlayAppState extends State<OverlayApp>
 
   bool _expanded = false;
 
-  // JARVIS Real-Time Phase State
-  String _jarvisPhase = 'idle'; // 'idle', 'listening', 'thinking', 'speaking', 'executing'
-  String _jarvisStatus = 'STANDBY // SAY "HEY JARVIS"';
+  // DOOM Real-Time Phase State
+  String _doomPhase = 'idle'; // 'idle', 'listening', 'thinking', 'speaking', 'executing'
+  String _doomStatus = 'STANDBY // SAY "HEY DOOM"';
   String? _screenSummary;
   String _summaryTitle = 'Screen Article Summary';
 
   bool get _busy =>
-      _jarvisPhase == 'thinking' ||
-      _jarvisPhase == 'speaking' ||
-      _jarvisPhase == 'executing';
+      _doomPhase == 'thinking' ||
+      _doomPhase == 'speaking' ||
+      _doomPhase == 'executing';
 
   Color get _currentColor {
-    if (_jarvisPhase == 'listening') {
+    if (_doomPhase == 'listening') {
       return const Color(0xFF00E676); // Emerald Green (Listening)
     }
     if (_busy) {
@@ -85,10 +85,10 @@ class _OverlayAppState extends State<OverlayApp>
       if (decoded is! Map) return;
 
       final type = decoded['type'];
-      if (type == 'jarvis_state') {
+      if (type == 'doom_state') {
         setState(() {
-          _jarvisPhase = decoded['phase']?.toString() ?? _jarvisPhase;
-          _jarvisStatus = decoded['status']?.toString() ?? _jarvisStatus;
+          _doomPhase = decoded['phase']?.toString() ?? _doomPhase;
+          _doomStatus = decoded['status']?.toString() ?? _doomStatus;
         });
       } else if (type == 'screen_summary') {
         setState(() {
@@ -135,12 +135,12 @@ class _OverlayAppState extends State<OverlayApp>
   }
 
   // ------------------------------------------------------------------
-  // Floating Arc Reactor Holographic Bubble
+  // Floating Doom Reactor Holographic Bubble
   // ------------------------------------------------------------------
 
   Widget _buildBubble() {
     final color = _currentColor;
-    final isListening = _jarvisPhase == 'listening';
+    final isListening = _doomPhase == 'listening';
     final isComputing = _busy;
 
     return Center(
@@ -164,7 +164,7 @@ class _OverlayAppState extends State<OverlayApp>
                 ],
               ),
               child: CustomPaint(
-                painter: ArcReactorPainter(
+                painter: DoomReactorPainter(
                   coreColor: color,
                   rotationAngle: angle,
                   isPulsing: isListening || isComputing,
@@ -268,7 +268,7 @@ class _OverlayAppState extends State<OverlayApp>
           child: Row(
             children: [
               const Text(
-                'J.A.R.V.I.S.',
+                'D.O.O.M.',
                 style: TextStyle(
                   color: Colors.white,
                   fontSize: 13,
@@ -285,7 +285,7 @@ class _OverlayAppState extends State<OverlayApp>
                   border: Border.all(color: color.withValues(alpha: 0.5), width: 0.8),
                 ),
                 child: Text(
-                  _jarvisPhase.toUpperCase(),
+                  _doomPhase.toUpperCase(),
                   style: TextStyle(color: color, fontSize: 8.5, fontWeight: FontWeight.bold),
                 ),
               ),
@@ -374,7 +374,7 @@ class _OverlayAppState extends State<OverlayApp>
                   label: const Text('Read Aloud', style: TextStyle(fontSize: 11)),
                   onPressed: () {
                     if (_screenSummary != null) {
-                      _sendCommand({'command': 'jarvis_command', 'goal': 'speak ${_screenSummary!}'});
+                      _sendCommand({'command': 'doom_command', 'goal': 'speak ${_screenSummary!}'});
                     }
                   },
                 ),
@@ -435,15 +435,15 @@ class _OverlayAppState extends State<OverlayApp>
 }
 
 // ------------------------------------------------------------------
-// Arc Reactor Holographic Custom Painter
+// Doom Reactor Holographic Custom Painter
 // ------------------------------------------------------------------
 
-class ArcReactorPainter extends CustomPainter {
+class DoomReactorPainter extends CustomPainter {
   final Color coreColor;
   final double rotationAngle;
   final bool isPulsing;
 
-  ArcReactorPainter({
+  DoomReactorPainter({
     required this.coreColor,
     required this.rotationAngle,
     required this.isPulsing,
@@ -508,7 +508,7 @@ class ArcReactorPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant ArcReactorPainter oldDelegate) {
+  bool shouldRepaint(covariant DoomReactorPainter oldDelegate) {
     return oldDelegate.coreColor != coreColor ||
         oldDelegate.rotationAngle != rotationAngle ||
         oldDelegate.isPulsing != isPulsing;

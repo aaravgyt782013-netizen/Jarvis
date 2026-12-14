@@ -1,4 +1,4 @@
-package com.privateagent.private_agent
+package com.doom.agent
 
 import android.app.Notification
 import android.service.notification.NotificationListenerService
@@ -7,7 +7,7 @@ import java.util.concurrent.CopyOnWriteArrayList
 
 /**
  * Captures email and SMS notifications from Gmail, Outlook, Yahoo, and native messengers
- * so J.A.R.V.I.S. can triage and read inboxes in real-time.
+ * so D.O.O.M. can triage and read inboxes in real-time.
  */
 class InboxNotificationListenerService : NotificationListenerService() {
 

@@ -5,7 +5,7 @@ import 'package:flutter/services.dart';
 
 import 'ai_service.dart';
 
-/// Structured inspection result from Jarvis Eye optical perception.
+/// Structured inspection result from Doom Eye optical perception.
 class VisionAnalysisResult {
   final String description;
   final String spokenSummary;
@@ -31,16 +31,16 @@ class VisionAnalysisResult {
       );
 }
 
-/// 👁️ "Jarvis Eye" — Multimodal Camera & Optical Perception
+/// 👁️ "Doom Eye" — Multimodal Camera & Optical Perception
 ///
 /// Captures high-resolution optical snapshots via native camera or intent,
 /// synthesizes visual telemetry through multimodal LLM inference, and
-/// delivers articulate, conversational insights in Tony Stark's assistant style.
+/// delivers articulate, conversational insights in DOOM's commanding style.
 class VisionPerceptionService extends ChangeNotifier {
   VisionPerceptionService._();
   static final VisionPerceptionService instance = VisionPerceptionService._();
 
-  static const _channel = MethodChannel('com.privateagent/accessibility');
+  static const _channel = MethodChannel('com.doom.agent/accessibility');
 
   VisionAnalysisResult? _lastResult;
   VisionAnalysisResult? get lastResult => _lastResult;
@@ -101,7 +101,7 @@ class VisionPerceptionService extends ChangeNotifier {
       return result;
     } catch (e) {
       debugPrint('[VisionPerceptionService] Capture error: $e');
-      final errorMsg = 'Optical sensor scan was interrupted: ${e.toString().replaceAll('Exception:', '').trim()}, sir.';
+      final errorMsg = 'Optical sensor scan was interrupted: ${e.toString().replaceAll('Exception:', '').trim()}, my liege.';
       final result = VisionAnalysisResult.failure(errorMsg);
       _lastResult = result;
       _isInspecting = false;

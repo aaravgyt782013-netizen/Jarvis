@@ -3,18 +3,18 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import '../services/charging_telemetry_service.dart';
 
-/// ⚡ Cinematic Arc Reactor Charging Telemetry HUD
+/// ⚡ Cinematic Doom Reactor Charging Telemetry HUD
 ///
 /// Features spinning magnetic stator rings, glowing tritium energy core,
-/// and live Stark telemetry gauges for voltage, current, and wattage.
-class ArcReactorChargingDialog extends StatefulWidget {
-  const ArcReactorChargingDialog({super.key});
+/// and live Doom telemetry gauges for voltage, current, and wattage.
+class DoomReactorChargingDialog extends StatefulWidget {
+  const DoomReactorChargingDialog({super.key});
 
   @override
-  State<ArcReactorChargingDialog> createState() => _ArcReactorChargingDialogState();
+  State<DoomReactorChargingDialog> createState() => _DoomReactorChargingDialogState();
 }
 
-class _ArcReactorChargingDialogState extends State<ArcReactorChargingDialog>
+class _DoomReactorChargingDialogState extends State<DoomReactorChargingDialog>
     with SingleTickerProviderStateMixin {
   final ChargingTelemetryService _service = ChargingTelemetryService.instance;
   late AnimationController _spinController;
@@ -79,7 +79,7 @@ class _ArcReactorChargingDialogState extends State<ArcReactorChargingDialog>
                           const Icon(Icons.bolt, color: gold, size: 24),
                           const SizedBox(width: 8),
                           const Text(
-                            'ARC REACTOR TELEMETRY',
+                            'DOOM REACTOR TELEMETRY',
                             style: TextStyle(
                               color: cyan,
                               fontFamily: 'monospace',
@@ -99,7 +99,7 @@ class _ArcReactorChargingDialogState extends State<ArcReactorChargingDialog>
 
                   const SizedBox(height: 20),
 
-                  // Spinning Arc Reactor Centerpiece
+                  // Spinning Doom Reactor Centerpiece
                   AnimatedBuilder(
                     animation: _spinController,
                     builder: (context, child) {

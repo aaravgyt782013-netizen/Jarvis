@@ -28,9 +28,9 @@ import 'email_triage_service.dart';
 import 'finance_tracking_service.dart';
 import 'floating_copilot_service.dart';
 import 'form_filling_service.dart';
-import 'hermes_evolution_service.dart';
+import 'doom_evolution_service.dart';
 import 'inbox_service.dart';
-import 'jarvis_tools_service.dart';
+import 'doom_tools_service.dart';
 import 'macro_recorder_service.dart';
 import 'message_drafting_service.dart';
 import 'multi_task_service.dart';
@@ -55,11 +55,12 @@ import 'system_diagnostics_service.dart';
 import 'task_executor.dart';
 import 'todo_service.dart';
 import 'vision_perception_service.dart';
+import 'voice_auth_service.dart';
 import 'voice_service.dart';
 import 'workflow_service.dart';
 
-/// Active operational phase of JARVIS.
-enum JarvisPhase {
+/// Active operational phase of DOOM.
+enum DoomPhase {
   idle, // Standby, listening for wake word or prompt
   listening, // Actively recording user speech
   thinking, // Processing intent / AI reasoning
@@ -67,19 +68,19 @@ enum JarvisPhase {
   speaking, // Vocalizing audio reply via TTS
 }
 
-/// Central controller for JARVIS Mode:
-/// - Always-On hands-free voice assistant with Wake Words ("Hey Jarvis", "Hello Jarvis", "Jarvis")
+/// Central controller for DOOM Mode:
+/// - Always-On hands-free voice assistant with Wake Words ("Hey Doom", "Hello Doom", "Doom")
 /// - Ignores ambient room chatter in standby until wake word is recognized
 /// - Active conversational continuation window for hands-free follow-up queries
-/// - Hermes Self-Evolving Workflow Engine integration (Study, Night, Work, Cinema)
-/// - Connects to [AiService.interpretJarvisCommand] for action vs chat vs system vs news
+/// - Doom Self-Evolving Workflow Engine integration (Study, Night, Work, Cinema)
+/// - Connects to [AiService.interpretDoomCommand] for action vs chat vs system vs news
 /// - Dispatches automation directly to [TaskExecutor]
 /// - Emits high-frequency telemetry for the HUD animation painter
-class JarvisService extends ChangeNotifier {
-  JarvisService._() {
+class DoomService extends ChangeNotifier {
+  DoomService._() {
     _initListeners();
   }
-  static final JarvisService instance = JarvisService._();
+  static final DoomService instance = DoomService._();
 
   final VoiceService _voice = VoiceService.instance;
   final AiService _ai = AiService.instance;
@@ -87,16 +88,16 @@ class JarvisService extends ChangeNotifier {
   final SystemControlService _system = SystemControlService.instance;
   final ScreenAutomationService _automation = ScreenAutomationService.instance;
 
-  JarvisPhase _phase = JarvisPhase.idle;
-  JarvisPhase get phase => _phase;
+  DoomPhase _phase = DoomPhase.idle;
+  DoomPhase get phase => _phase;
 
   String _lastUserSpeech = '';
   String get lastUserSpeech => _lastUserSpeech;
 
-  String _lastJarvisSpeech = 'At your service, sir. Say "Hey Jarvis" anytime.';
-  String get lastJarvisSpeech => _lastJarvisSpeech;
+  String _lastDoomSpeech = 'At your service, my liege. Say "Hey Doom" anytime.';
+  String get lastDoomSpeech => _lastDoomSpeech;
 
-  String _statusMessage = 'STANDBY // SAY "HEY JARVIS"';
+  String _statusMessage = 'STANDBY // SAY "HEY DOOM"';
   String get statusMessage => _statusMessage;
 
   String? _currentTaskGoal;
@@ -109,8 +110,8 @@ class JarvisService extends ChangeNotifier {
   double get soundLevel => _soundLevel;
 
   bool _initialized = false;
-  bool _isInJarvisMode = false;
-  bool get isInJarvisMode => _isInJarvisMode;
+  bool _isInDoomMode = false;
+  bool get isInDoomMode => _isInDoomMode;
   bool _isAwake = false;
   bool get isAwake => _isAwake;
 
@@ -125,8 +126,8 @@ class JarvisService extends ChangeNotifier {
   ProactiveSuggestion? _pendingProactiveSuggestion;
   final List<Map<String, String>> _dialogHistory = [];
 
-  bool get isAlwaysOn => SettingsService.instance.jarvisAlwaysOn;
-  bool get _shouldListenContinuously => isAlwaysOn || _isInJarvisMode;
+  bool get isAlwaysOn => SettingsService.instance.doomAlwaysOn;
+  bool get _shouldListenContinuously => isAlwaysOn || _isInDoomMode;
   ProactiveSuggestion? get pendingProactiveSuggestion => _pendingProactiveSuggestion;
   bool get isAwaitingProactiveConfirmation => _pendingProactiveSuggestion != null;
 
@@ -139,10 +140,10 @@ class JarvisService extends ChangeNotifier {
   void _broadcastOverlayState() {
     try {
       FlutterOverlayWindow.shareData(jsonEncode({
-        'type': 'jarvis_state',
+        'type': 'doom_state',
         'phase': _phase.name,
         'status': _statusMessage,
-        'lastSpeech': _lastJarvisSpeech,
+        'lastSpeech': _lastDoomSpeech,
       }));
     } catch (_) {}
   }
@@ -184,13 +185,13 @@ class JarvisService extends ChangeNotifier {
     _voice.isSpeaking.addListener(() {
       if (_voice.isSpeaking.value) {
         _speechSilenceTimer?.cancel();
-        if (_phase != JarvisPhase.executing) {
-          _phase = JarvisPhase.speaking;
+        if (_phase != DoomPhase.executing) {
+          _phase = DoomPhase.speaking;
           notifyListeners();
         }
       } else {
-        if (_phase == JarvisPhase.speaking) {
-          _phase = _executor.isBusy ? JarvisPhase.executing : JarvisPhase.idle;
+        if (_phase == DoomPhase.speaking) {
+          _phase = _executor.isBusy ? DoomPhase.executing : DoomPhase.idle;
           notifyListeners();
         }
         // Continuous listening trigger: when speech output finishes, resume passive wake-word listening
@@ -205,21 +206,21 @@ class JarvisService extends ChangeNotifier {
 
     _voice.listeningNotifier.addListener(() {
       if (!_voice.listeningNotifier.value) {
-        if (_phase == JarvisPhase.listening) {
-          _phase = _executor.isBusy ? JarvisPhase.executing : JarvisPhase.idle;
+        if (_phase == DoomPhase.listening) {
+          _phase = _executor.isBusy ? DoomPhase.executing : DoomPhase.idle;
           notifyListeners();
         }
       }
     });
 
     _executor.addListener(() {
-      if (_phase == JarvisPhase.executing) {
+      if (_phase == DoomPhase.executing) {
         _currentStep = _executor.step;
         if (!_executor.isBusy) {
           _currentStep = 0;
           _currentTaskGoal = null;
           _phase =
-              _voice.isSpeaking.value ? JarvisPhase.speaking : JarvisPhase.idle;
+              _voice.isSpeaking.value ? DoomPhase.speaking : DoomPhase.idle;
           notifyListeners();
           if (_shouldListenContinuously) {
             startListening();
@@ -243,10 +244,10 @@ class JarvisService extends ChangeNotifier {
   void _keepAwake() {
     _awakeTimer?.cancel();
     _awakeTimer = Timer(const Duration(seconds: 15), () {
-      if (_phase != JarvisPhase.executing) {
+      if (_phase != DoomPhase.executing) {
         _isAwake = false;
         _statusMessage = _shouldListenContinuously
-            ? 'STANDBY // SAY "HEY JARVIS"'
+            ? 'STANDBY // SAY "HEY DOOM"'
             : 'READY // TAP TO TALK';
         notifyListeners();
       }
@@ -263,9 +264,9 @@ class JarvisService extends ChangeNotifier {
     _awakeTimer?.cancel();
     _lastUserSpeech = '';
     _statusMessage = _shouldListenContinuously
-        ? 'STANDBY // SAY "HEY JARVIS"'
+        ? 'STANDBY // SAY "HEY DOOM"'
         : 'READY // TAP TO TALK';
-    _phase = JarvisPhase.idle;
+    _phase = DoomPhase.idle;
     notifyListeners();
   }
 
@@ -278,7 +279,7 @@ class JarvisService extends ChangeNotifier {
 
     _wakeUp();
     _isInFollowUp = true;
-    _phase = JarvisPhase.listening;
+    _phase = DoomPhase.listening;
     _statusMessage = 'LISTENING // ASK A FOLLOW-UP OR COMMAND';
     notifyListeners();
 
@@ -301,7 +302,7 @@ class JarvisService extends ChangeNotifier {
 
   /// Ensures the Google Assistant style continuous listener is running.
   void ensureAlwaysOnRunning() {
-    if (!SettingsService.instance.jarvisAlwaysOn) return;
+    if (!SettingsService.instance.doomAlwaysOn) return;
     startListening();
   }
 
@@ -312,8 +313,8 @@ class JarvisService extends ChangeNotifier {
   }
 
   /// Extracts the wake word command from speech with robust normalization.
-  /// Supports J.A.R.V.I.S., phonetic variants, and Google Assistant wake phrases.
-  /// Handles punctuation (commas like "Hey, Jarvis"), accents, and alternate STT hypotheses.
+  /// Supports D.O.O.M., phonetic variants, and Google Assistant wake phrases.
+  /// Handles punctuation (commas like "Hey, Doom"), accents, and alternate STT hypotheses.
   /// Returns:
   /// - '' (empty string) if only wake word / greeting was spoken (to wake up and start listening)
   /// - the extracted user command if wake word + command was spoken
@@ -325,9 +326,11 @@ class JarvisService extends ChangeNotifier {
     // 1. Normalize acronyms, punctuation, and multiple spaces
     var normalized = raw
         .replaceAll(
-          RegExp(r'j\s*\.?\s*a\s*\.?\s*r\s*\.?\s*v\s*\.?\s*i\s*\.?\s*s\.?', caseSensitive: false),
-          'jarvis',
+          RegExp(r'd\s*\.?\s*o\s*\.?\s*o\s*\.?\s*m\.?', caseSensitive: false),
+          'doom',
         )
+        .replaceAll(RegExp(r'\bdoctor\s+doom\b', caseSensitive: false), 'doom')
+        .replaceAll(RegExp(r'\bdr\.?\s+doom\b', caseSensitive: false), 'doom')
         .replaceAll(RegExp(r'[,;:!?]+'), ' ')
         .replaceAll(RegExp(r'\s+'), ' ')
         .trim();
@@ -336,24 +339,24 @@ class JarvisService extends ChangeNotifier {
 
     // 2. Comprehensive Wake Phrase Pattern
     // Matches:
-    // - (hey | hello | hi | ok | okay | yo | listen | wake up | dear) + [optional space] + (jarvis | javis | jervis | jarves | jarvice | travis | service | davis | davies | harvest | jarvi | google)
-    // - standalone (jarvis | javis | jervis | jarves | jarvice | charvis | garvis | jarvi)
-    // - (wake up jarvis | jarvis wake up | jarvis please)
+    // - (hey | hello | hi | ok | okay | yo | listen | wake up | dear) + [optional space] + (doom | doon | dume | dum | duhm | dewm | dooom)
+    // - standalone (doom | doon | dume | dum | duhm | dewm)
+    // - (wake up doom | doom wake up | doom please | doom online)
     final wakePattern = RegExp(
-      r'\b(?:(?:hey|hello|hi|okay|ok|yo|listen|wake\s+up|dear)\s+(?:jarvis|javis|jervis|jarves|jarvice|charvis|garvis|gervis|travis|service|davis|davies|harvest|jarvi|google)|(?:jarvis|javis|jervis|jarves|jarvice|charvis|garvis|jarvi)\s+(?:wake\s+up|please|online)|(?:jarvis|javis|jervis|jarves|jarvice|charvis|garvis|jarvi)|(?:hey|okay|ok|hello|hi)\s+google)\b',
+      r'\b(?:(?:hey|hello|hi|okay|ok|yo|listen|wake\s+up|dear)\s+(?:doom|doon|dume|dum|duhm|dewm|dooom)|(?:doom|doon|dume|dum|duhm|dewm)\s+(?:wake\s+up|please|online)|(?:doom|doon|dume|dum|duhm|dewm))\b',
       caseSensitive: false,
     );
 
     final match = wakePattern.firstMatch(normalized);
     if (match == null) return null;
 
-    // Command after wake word: e.g. "Hey Jarvis, what time is it" -> "what time is it"
+    // Command after wake word: e.g. "Hey Doom, what time is it" -> "what time is it"
     final after = normalized
         .substring(match.end)
         .replaceAll(RegExp(r'^[,\s!?\-:;]+'), '')
         .trim();
 
-    // Command before wake word: e.g. "What time is it, Jarvis" -> "What time is it"
+    // Command before wake word: e.g. "What time is it, Doom" -> "What time is it"
     final before = normalized
         .substring(0, match.start)
         .replaceAll(RegExp(r'[,\s!?\-:;]+$'), '')
@@ -369,7 +372,7 @@ class JarvisService extends ChangeNotifier {
 
     if (before.isNotEmpty) {
       final lowerBefore = before.toLowerCase();
-      // If "before" was just a greeting prefix (e.g. "Hey" from "Hey, Jarvis"), return empty string so it wakes up
+      // If "before" was just a greeting prefix (e.g. "Hey" from "Hey, Doom"), return empty string so it wakes up
       if (lowerBefore == 'hey' ||
           lowerBefore == 'hello' ||
           lowerBefore == 'hi' ||
@@ -382,7 +385,7 @@ class JarvisService extends ChangeNotifier {
       return before;
     }
 
-    // Only wake word was spoken: e.g. "Hey Jarvis" or "Jarvis"
+    // Only wake word was spoken: e.g. "Hey Doom" or "Doom"
     return '';
   }
 
@@ -391,7 +394,7 @@ class JarvisService extends ChangeNotifier {
   /// Displays a modal dialog safely using the global navigation key.
   void _showModalSafely(Widget dialog) {
     try {
-      final nav = PrivateAgentApp.navigatorKey.currentState;
+      final nav = DoomAgentApp.navigatorKey.currentState;
       if (nav != null && nav.context.mounted) {
         showDialog(
           context: nav.context,
@@ -400,29 +403,29 @@ class JarvisService extends ChangeNotifier {
         );
       }
     } catch (e) {
-      debugPrint('[JarvisService] Modal launch error: $e');
+      debugPrint('[DoomService] Modal launch error: $e');
     }
   }
 
-  /// Called when user navigates into JARVIS mode.
-  void onEnterJarvisMode() {
-    _isInJarvisMode = true;
+  /// Called when user navigates into DOOM mode.
+  void onEnterDoomMode() {
+    _isInDoomMode = true;
     _standDown();
     startListening();
-    // Arm mid-air proximity sensor for zero-touch gestures while in JARVIS mode
+    // Arm mid-air proximity sensor for zero-touch gestures while in DOOM mode
     unawaited(AirGestureService.instance.start());
-    _statusMessage = 'STANDBY // SAY "HEY JARVIS"';
+    _statusMessage = 'STANDBY // SAY "HEY DOOM"';
     notifyListeners();
   }
 
-  /// Called when user leaves JARVIS mode to prevent background audio captures.
-  void onExitJarvisMode() {
-    _isInJarvisMode = false;
+  /// Called when user leaves DOOM mode to prevent background audio captures.
+  void onExitDoomMode() {
+    _isInDoomMode = false;
     unawaited(AirGestureService.instance.stop());
     // Always-On mode listens continuously across the app like Google Assistant
     if (!isAlwaysOn) {
       _standDown();
-      if (_phase == JarvisPhase.listening) {
+      if (_phase == DoomPhase.listening) {
         stopListening();
       }
     }
@@ -430,24 +433,24 @@ class JarvisService extends ChangeNotifier {
 
   /// Toggles Always-On Hands-Free continuous listening mode.
   Future<void> toggleAlwaysOn() async {
-    final current = SettingsService.instance.jarvisAlwaysOn;
+    final current = SettingsService.instance.doomAlwaysOn;
     final next = !current;
-    await SettingsService.instance.setJarvisAlwaysOn(next);
+    await SettingsService.instance.setDoomAlwaysOn(next);
     notifyListeners();
 
     if (next) {
       _wakeUp();
       ensureAlwaysOnRunning();
       const msg =
-          'Always-On continuous listening active, sir. Say "Hey Jarvis" anytime.';
-      _lastJarvisSpeech = msg;
-      _statusMessage = 'STANDBY // SAY "HEY JARVIS"';
+          'Always-On continuous listening active, my liege. Say "Hey Doom" anytime.';
+      _lastDoomSpeech = msg;
+      _statusMessage = 'STANDBY // SAY "HEY DOOM"';
       notifyListeners();
       await _voice.speak(msg);
     } else {
       stopAlwaysOn();
-      const msg = 'Always-On listening standby, sir.';
-      _lastJarvisSpeech = msg;
+      const msg = 'Always-On listening standby, my liege.';
+      _lastDoomSpeech = msg;
       _statusMessage = 'READY // TAP TO TALK';
       notifyListeners();
       await _voice.speak(msg);
@@ -457,21 +460,21 @@ class JarvisService extends ChangeNotifier {
   /// Session guard to ensure rich executive greeting is spoken once per session upon launch
   bool _hasGreetedThisSession = false;
 
-  /// Initial vocal greeting when user enters JARVIS mode.
+  /// Initial vocal greeting when user enters DOOM mode.
   /// Dynamically synthesizes date, time, calendar meetings (e.g. Jack), and pending to-dos.
   Future<void> speakGreeting({bool force = false}) async {
     if (!force && _hasGreetedThisSession) return;
     _hasGreetedThisSession = true;
 
-    onEnterJarvisMode();
+    onEnterDoomMode();
     _wakeUp();
-    _phase = JarvisPhase.thinking;
+    _phase = DoomPhase.thinking;
     _statusMessage = 'SYNTHESIZING EXECUTIVE BRIEFING';
     notifyListeners();
 
     final greeting = await PersonalityService.instance.generateExecutiveGreeting();
-    _lastJarvisSpeech = greeting;
-    _phase = JarvisPhase.speaking;
+    _lastDoomSpeech = greeting;
+    _phase = DoomPhase.speaking;
     _statusMessage = 'EXECUTIVE BRIEFING // READY';
     notifyListeners();
     await _voice.speak(greeting);
@@ -480,21 +483,21 @@ class JarvisService extends ChangeNotifier {
 
   /// Autonomously speaks a proactive question and opens a hands-free confirmation listening window.
   Future<void> proactivelySpeakAndAwaitConfirmation(ProactiveSuggestion suggestion) async {
-    // If Jarvis is currently busy in execution, do not interrupt
-    if (_phase == JarvisPhase.executing) return;
+    // If Doom is currently busy in execution, do not interrupt
+    if (_phase == DoomPhase.executing) return;
 
     _proactiveConfirmationTimer?.cancel();
     _pendingProactiveSuggestion = suggestion;
-    _lastJarvisSpeech = suggestion.spokenPrompt;
+    _lastDoomSpeech = suggestion.spokenPrompt;
     _statusMessage = 'PROACTIVE ALERT // ${suggestion.title.toUpperCase()}';
-    _phase = JarvisPhase.speaking;
+    _phase = DoomPhase.speaking;
     notifyListeners();
 
     await _voice.speak(suggestion.spokenPrompt);
 
     if (SettingsService.instance.proactiveVoiceConfirmationEnabled) {
       _wakeUp();
-      _phase = JarvisPhase.listening;
+      _phase = DoomPhase.listening;
       _statusMessage = 'AWAITING RESPONSE // SAY "YES" OR "NO"';
       notifyListeners();
 
@@ -504,7 +507,7 @@ class JarvisService extends ChangeNotifier {
       _proactiveConfirmationTimer?.cancel();
       _proactiveConfirmationTimer = Timer(const Duration(seconds: 8), () {
         if (_pendingProactiveSuggestion != null) {
-          debugPrint('[JarvisService] Proactive confirmation timed out with no response');
+          debugPrint('[DoomService] Proactive confirmation timed out with no response');
           _pendingProactiveSuggestion = null;
           _standDown();
         }
@@ -514,7 +517,7 @@ class JarvisService extends ChangeNotifier {
       if (_shouldListenContinuously) {
         _standDown();
       } else {
-        _phase = JarvisPhase.idle;
+        _phase = DoomPhase.idle;
         _statusMessage = 'READY // TAP TO TALK';
         notifyListeners();
       }
@@ -525,7 +528,7 @@ class JarvisService extends ChangeNotifier {
   void dismissProactiveConfirmation() {
     _proactiveConfirmationTimer?.cancel();
     _pendingProactiveSuggestion = null;
-    if (_phase == JarvisPhase.listening) {
+    if (_phase == DoomPhase.listening) {
       _standDown();
     }
   }
@@ -556,7 +559,7 @@ class JarvisService extends ChangeNotifier {
 
   /// Toggles speech recognition manually via the UI.
   Future<void> toggleListening() async {
-    if (_phase == JarvisPhase.listening) {
+    if (_phase == DoomPhase.listening) {
       await stopListening();
       if (_shouldListenContinuously) {
         _standDown();
@@ -580,11 +583,11 @@ class JarvisService extends ChangeNotifier {
     // Only set phase to listening if awake or manual tap.
     // In passive standby background waiting for wake-word, stay in idle so UI is calm and does NOT flicker!
     if (_isAwake || !_shouldListenContinuously) {
-      _phase = JarvisPhase.listening;
+      _phase = DoomPhase.listening;
       _statusMessage = 'LISTENING // AUDIO RECEPTORS ACTIVE';
     } else {
-      _phase = JarvisPhase.idle;
-      _statusMessage = 'STANDBY // SAY "HEY JARVIS"';
+      _phase = DoomPhase.idle;
+      _statusMessage = 'STANDBY // SAY "HEY DOOM"';
     }
     notifyListeners();
 
@@ -593,7 +596,7 @@ class JarvisService extends ChangeNotifier {
       manual: manual,
       onResult: (words, isFinal, candidates) {
         _lastUserSpeech = words;
-        debugPrint('[JarvisService] Heard: "$words" (candidates: $candidates, isFinal: $isFinal, isAwake: $_isAwake)');
+        debugPrint('[DoomService] Heard: "$words" (candidates: $candidates, isFinal: $isFinal, isAwake: $_isAwake)');
 
         // Immediate wake detection on partial speech stream
         if (_shouldListenContinuously && !_isAwake) {
@@ -614,7 +617,7 @@ class JarvisService extends ChangeNotifier {
 
             // Set visual listening state immediately, but NEVER cut off the user!
             // Let the user finish speaking their full command until silence / isFinal.
-            _phase = JarvisPhase.listening;
+            _phase = DoomPhase.listening;
             _statusMessage = 'LISTENING // AUDIO RECEPTORS ACTIVE';
             notifyListeners();
           }
@@ -632,7 +635,7 @@ class JarvisService extends ChangeNotifier {
           _speechSilenceTimer = Timer(const Duration(milliseconds: 950), () {
             final trimmed = _lastUserSpeech.trim();
             if (trimmed.isNotEmpty) {
-              debugPrint('[JarvisService] Silence debounce timer fired for: "$trimmed"');
+              debugPrint('[DoomService] Silence debounce timer fired for: "$trimmed"');
               unawaited(_handleSpeechResult(trimmed, candidates));
             }
           });
@@ -644,11 +647,11 @@ class JarvisService extends ChangeNotifier {
           if (trimmed.isNotEmpty) {
             unawaited(_handleSpeechResult(trimmed, candidates));
           } else {
-            _phase = _executor.isBusy ? JarvisPhase.executing : JarvisPhase.idle;
+            _phase = _executor.isBusy ? DoomPhase.executing : DoomPhase.idle;
             _statusMessage = _shouldListenContinuously
                 ? (_isAwake
                     ? 'LISTENING // AUDIO RECEPTORS ACTIVE'
-                    : 'STANDBY // SAY "HEY JARVIS"')
+                    : 'STANDBY // SAY "HEY DOOM"')
                 : 'READY // TAP TO TALK';
             notifyListeners();
           }
@@ -657,7 +660,7 @@ class JarvisService extends ChangeNotifier {
     );
 
     if (!started) {
-      _phase = _executor.isBusy ? JarvisPhase.executing : JarvisPhase.idle;
+      _phase = _executor.isBusy ? DoomPhase.executing : DoomPhase.idle;
       _statusMessage = 'MICROPHONE UNAVAILABLE';
       notifyListeners();
     }
@@ -669,9 +672,9 @@ class JarvisService extends ChangeNotifier {
     _speechSilenceTimer?.cancel();
 
     // Guard against duplicate execution while already busy
-    if (_phase == JarvisPhase.thinking ||
-        _phase == JarvisPhase.executing ||
-        _phase == JarvisPhase.speaking) {
+    if (_phase == DoomPhase.thinking ||
+        _phase == DoomPhase.executing ||
+        _phase == DoomPhase.speaking) {
       return;
     }
 
@@ -682,10 +685,10 @@ class JarvisService extends ChangeNotifier {
     _isInFollowUp = false;
 
     _lastUserSpeech = '';
-    debugPrint('[JarvisService] _handleSpeechResult: "$trimmed" (candidates: $candidates, isAwake: $_isAwake)');
+    debugPrint('[DoomService] _handleSpeechResult: "$trimmed" (candidates: $candidates, isAwake: $_isAwake)');
 
     // Proactive conversational confirmation check:
-    // If Jarvis just asked a proactive question (e.g. "It's night time, sir. Should I turn on the night mode?"),
+    // If Doom just asked a proactive question (e.g. "It's night time, my liege. Should I turn on the night mode?"),
     // interpret the user's natural answer ("yes", "sure", "no", "later") immediately without requiring a wake word.
     if (_pendingProactiveSuggestion != null) {
       final suggestion = _pendingProactiveSuggestion!;
@@ -696,27 +699,27 @@ class JarvisService extends ChangeNotifier {
       final isAffirmative = isAffirmativeResponse(answer);
       final isNegative = isNegativeResponse(answer);
 
-      debugPrint('[JarvisService] Proactive response: "$answer" (yes: $isAffirmative, no: $isNegative)');
+      debugPrint('[DoomService] Proactive response: "$answer" (yes: $isAffirmative, no: $isNegative)');
 
       if (isAffirmative) {
         _wakeUp();
-        _phase = JarvisPhase.thinking;
+        _phase = DoomPhase.thinking;
         _statusMessage = 'CONFIRMED // ENGAGING ${suggestion.title.toUpperCase()}';
         notifyListeners();
 
-        const ack = 'Right away, sir. Executing now.';
-        _lastJarvisSpeech = ack;
-        _phase = JarvisPhase.speaking;
+        const ack = 'Right away, my liege. Executing now.';
+        _lastDoomSpeech = ack;
+        _phase = DoomPhase.speaking;
         notifyListeners();
         await _voice.speak(ack);
 
         await processCommand(suggestion.actionGoal);
         return;
       } else if (isNegative) {
-        _phase = JarvisPhase.speaking;
+        _phase = DoomPhase.speaking;
         _statusMessage = 'DISMISSED // STANDING DOWN';
-        const ack = 'Understood, sir. Standing by.';
-        _lastJarvisSpeech = ack;
+        const ack = 'Understood, my liege. Standing by.';
+        _lastDoomSpeech = ack;
         notifyListeners();
         await _voice.speak(ack);
         _standDown();
@@ -731,7 +734,7 @@ class JarvisService extends ChangeNotifier {
       return;
     }
 
-    // 2. Continuous listening is active (Jarvis HUD or Always-On): Check for wake word across speech and candidates
+    // 2. Continuous listening is active (Doom HUD or Always-On): Check for wake word across speech and candidates
     var wakeCommand = _extractWakeCommand(trimmed);
     if (wakeCommand == null && candidates != null) {
       for (final cand in candidates) {
@@ -748,21 +751,27 @@ class JarvisService extends ChangeNotifier {
       onWakeWordTriggered?.call();
       HapticFeedback.mediumImpact();
 
+      // Voice lock: verify speaker before accepting wake/command.
+      final wakeAuthorized = await _ensureAuthorizedVoice();
+      if (!wakeAuthorized) return;
+
       if (wakeCommand.isEmpty) {
-        // User said ONLY "Hey Jarvis" or "Jarvis" -> Stay in LISTENING state waiting for command
+        // User said ONLY "Hey Doom" or "Doom" -> Stay in LISTENING state waiting for command
         _wakeUp();
-        _phase = JarvisPhase.listening;
+        _phase = DoomPhase.listening;
         _statusMessage = 'LISTENING // AUDIO RECEPTORS ACTIVE';
         notifyListeners();
+        // Resume listening for the actual command after verification.
+        await startListening();
         return;
       } else {
-        // User said "Hey Jarvis [command]" e.g. "Hey Jarvis, what are today to new headlines"
+        // User said "Hey Doom [command]" e.g. "Hey Doom, what are today to new headlines"
         await processCommand(wakeCommand);
         return;
       }
     }
 
-    // 3. User is already awake (from previous "Hey Jarvis" greeting or manual screen tap):
+    // 3. User is already awake (from previous "Hey Doom" greeting or manual screen tap):
     // Execute direct follow-up commands!
     if (_isAwake) {
       await processCommand(trimmed);
@@ -772,7 +781,7 @@ class JarvisService extends ChangeNotifier {
     // 4. In background standby mode, user spoke WITHOUT wake word:
     // (e.g. talking to a friend on the desk):
     // COMPLETELY IGNORE ambient chatter to never interrupt room conversation!
-    debugPrint('[JarvisService] Ambient conversation ignored: "$trimmed"');
+    debugPrint('[DoomService] Ambient conversation ignored: "$trimmed"');
     _standDown();
   }
 
@@ -782,10 +791,10 @@ class JarvisService extends ChangeNotifier {
     _isInFollowUp = false;
     _speechSilenceTimer?.cancel();
     await _voice.stopListening();
-    if (_phase == JarvisPhase.listening) {
-      _phase = _executor.isBusy ? JarvisPhase.executing : JarvisPhase.idle;
+    if (_phase == DoomPhase.listening) {
+      _phase = _executor.isBusy ? DoomPhase.executing : DoomPhase.idle;
       _statusMessage = _shouldListenContinuously
-          ? 'STANDBY // SAY "HEY JARVIS"'
+          ? 'STANDBY // SAY "HEY DOOM"'
           : 'READY // TAP TO TALK';
       notifyListeners();
     }
@@ -796,35 +805,71 @@ class JarvisService extends ChangeNotifier {
     _standDown();
     if (_executor.isBusy) {
       _executor.cancel();
-      _phase = JarvisPhase.speaking;
+      _phase = DoomPhase.speaking;
       _statusMessage = 'PROTOCOL ABORTED // STANDING DOWN';
-      const speech = 'Aborting task immediately, sir.';
-      _lastJarvisSpeech = speech;
+      const speech = 'Aborting task immediately, my liege.';
+      _lastDoomSpeech = speech;
       notifyListeners();
       await _voice.speak(speech);
     } else {
       await _voice.stopSpeaking();
-      _phase = JarvisPhase.idle;
+      _phase = DoomPhase.idle;
       _statusMessage = _shouldListenContinuously
-          ? 'STANDBY // SAY "HEY JARVIS"'
+          ? 'STANDBY // SAY "HEY DOOM"'
           : 'READY // TAP TO TALK';
       notifyListeners();
     }
   }
 
-  /// Processes a voice command through JARVIS intelligence.
+  Future<bool> _ensureAuthorizedVoice() async {
+    final auth = VoiceAuthService.instance;
+    if (!auth.isVoiceLockActive) return true;
+    if (auth.hasRecentVerification) return true;
+
+    // Pause listening so the mic is available for verification recording.
+    await _voice.stopListening();
+    _phase = DoomPhase.thinking;
+    _statusMessage = 'VERIFYING VOICE // SECURITY CHECK';
+    notifyListeners();
+
+    final result = await auth.verifyCurrentSpeaker();
+    if (result.matched) {
+      _statusMessage = 'VOICE VERIFIED // AUTHORIZED';
+      notifyListeners();
+      return true;
+    }
+
+    debugPrint('[DoomService] Voice verification failed: ${result.message} '
+        '(similarity=${result.similarity.toStringAsFixed(3)}, threshold=${result.threshold.toStringAsFixed(3)})');
+    _phase = DoomPhase.speaking;
+    _statusMessage = 'ACCESS DENIED // VOICE MISMATCH';
+    _lastDoomSpeech = 'Voice not recognized. Access denied.';
+    notifyListeners();
+    await _voice.speak('Voice not recognized. Access denied.');
+    _standDown();
+    if (_shouldListenContinuously) {
+      unawaited(startListening());
+    }
+    return false;
+  }
+
+  /// Processes a voice command through DOOM intelligence.
   Future<void> processCommand(String command) async {
     _wakeUp();
 
     final trimmed = command.trim();
     if (trimmed.isEmpty) return;
 
+    final lower = trimmed.toLowerCase();
+
+    // Voice lock: only enrolled/verified voice may command DOOM.
+    final authorized = await _ensureAuthorizedVoice();
+    if (!authorized) return;
+
     _lastUserSpeech = trimmed;
-    _phase = JarvisPhase.thinking;
+    _phase = DoomPhase.thinking;
     _statusMessage = 'COMPUTING // ANALYZING COMMAND';
     notifyListeners();
-
-    final lower = trimmed.toLowerCase();
 
     // 1. Fast cancel / abort check
     if (lower == 'stop' ||
@@ -853,10 +898,10 @@ class JarvisService extends ChangeNotifier {
       _standDown();
       await _voice.stopListening();
       final reply = PersonalityService.instance.getStandDown();
-      _lastJarvisSpeech = reply;
-      _phase = JarvisPhase.speaking;
+      _lastDoomSpeech = reply;
+      _phase = DoomPhase.speaking;
       _statusMessage = _shouldListenContinuously
-          ? 'STANDBY // SAY "HEY JARVIS"'
+          ? 'STANDBY // SAY "HEY DOOM"'
           : 'READY // TAP TO TALK';
       notifyListeners();
       await _voice.speak(reply);
@@ -873,13 +918,13 @@ class JarvisService extends ChangeNotifier {
         lower.contains('fill my details') ||
         lower.contains('fill my info') ||
         lower.contains('fill my information')) {
-      _phase = JarvisPhase.thinking;
+      _phase = DoomPhase.thinking;
       _statusMessage = 'FORM AUTOFILL // SURVEYING FIELDS';
       notifyListeners();
 
       final result = await FormFillingService.instance.fillActiveForm();
-      _lastJarvisSpeech = result;
-      _phase = JarvisPhase.speaking;
+      _lastDoomSpeech = result;
+      _phase = DoomPhase.speaking;
       _statusMessage = 'FORM AUTOFILL COMPLETE';
       notifyListeners();
       await _voice.speak(result);
@@ -894,11 +939,11 @@ class JarvisService extends ChangeNotifier {
         lower == 'continuous listening' ||
         lower == 'turn on always on' ||
         lower == 'enable always on') {
-      await SettingsService.instance.setJarvisAlwaysOn(true);
+      await SettingsService.instance.setDoomAlwaysOn(true);
       ensureAlwaysOnRunning();
-      const reply = 'Always-on continuous listening engaged, sir.';
-      _lastJarvisSpeech = reply;
-      _phase = JarvisPhase.speaking;
+      const reply = 'Always-on continuous listening engaged, my liege.';
+      _lastDoomSpeech = reply;
+      _phase = DoomPhase.speaking;
       _statusMessage = 'ALWAYS-ON RECEPTORS ACTIVE';
       notifyListeners();
       await _voice.speak(reply);
@@ -909,35 +954,35 @@ class JarvisService extends ChangeNotifier {
         lower == 'disable always on' ||
         lower == 'deactivate always on' ||
         lower == 'stop always on') {
-      await SettingsService.instance.setJarvisAlwaysOn(false);
+      await SettingsService.instance.setDoomAlwaysOn(false);
       stopAlwaysOn();
-      const reply = 'Always-on continuous listening deactivated, sir.';
-      _lastJarvisSpeech = reply;
-      _phase = JarvisPhase.speaking;
+      const reply = 'Always-on continuous listening deactivated, my liege.';
+      _lastDoomSpeech = reply;
+      _phase = DoomPhase.speaking;
       _statusMessage = 'READY // TAP TO TALK';
       notifyListeners();
       await _voice.speak(reply);
       return;
     }
 
-    // 3b. Hermes Self-Evolution triggers
+    // 3b. Doom Self-Evolution triggers
     if (lower == 'self evolve' ||
         lower == 'evolve context' ||
         lower == 'run self evolution' ||
-        lower == 'hermes evolution' ||
+        lower == 'doom evolution' ||
         lower == 'evolve yourself' ||
         lower == 'update your protocols' ||
         lower == 'evolve memory') {
-      _phase = JarvisPhase.thinking;
-      _statusMessage = 'SYNTHESIZING HERMES CONTEXT';
+      _phase = DoomPhase.thinking;
+      _statusMessage = 'SYNTHESIZING DOOM CONTEXT';
       notifyListeners();
-      await HermesEvolutionService.instance.evolveContext();
+      await DoomEvolutionService.instance.evolveContext();
       final factsCount = ConversationalMemoryService.instance.facts.length;
       final workflowCount = WorkflowService.instance.workflows.length;
       final reply =
-          'Hermes self-evolution cycle completed, sir. Synthesized $factsCount user memory facts and $workflowCount active protocols across SOUL.md, USER.md, and AGENT.md.';
-      _lastJarvisSpeech = reply;
-      _phase = JarvisPhase.speaking;
+          'Doom self-evolution cycle completed, my liege. Synthesized $factsCount user memory facts and $workflowCount active protocols across SOUL.md, USER.md, and AGENT.md.';
+      _lastDoomSpeech = reply;
+      _phase = DoomPhase.speaking;
       _statusMessage = 'SELF-EVOLUTION COMPLETE';
       notifyListeners();
       await _voice.speak(reply);
@@ -953,9 +998,9 @@ class JarvisService extends ChangeNotifier {
         lower == 'multitask dialog' ||
         lower == 'decoupler dialog') {
       _showModalSafely(const BrainDumpDialog());
-      const reply = 'Multi-Task Decoupler interface opened, sir. Ready for your compound instructions.';
-      _lastJarvisSpeech = reply;
-      _phase = JarvisPhase.speaking;
+      const reply = 'Multi-Task Decoupler interface opened, my liege. Ready for your compound instructions.';
+      _lastDoomSpeech = reply;
+      _phase = DoomPhase.speaking;
       _statusMessage = 'MULTI-TASK DECOUPLER ACTIVE';
       notifyListeners();
       await _voice.speak(reply);
@@ -967,15 +1012,15 @@ class JarvisService extends ChangeNotifier {
         lower.startsWith('save macro') ||
         lower.startsWith('finish recording')) {
       if (MacroRecorderService.instance.isRecording) {
-        _phase = JarvisPhase.thinking;
+        _phase = DoomPhase.thinking;
         _statusMessage = 'CODIFYING AUTONOMOUS MACRO // AGENT.MD';
         notifyListeners();
         final skill = await MacroRecorderService.instance.stopRecording();
         final reply = skill != null
-            ? 'Macro "${skill.goal}" successfully recorded and codified into AGENT.md, sir.'
-            : 'Macro recording concluded, sir.';
-        _lastJarvisSpeech = reply;
-        _phase = JarvisPhase.speaking;
+            ? 'Macro "${skill.goal}" successfully recorded and codified into AGENT.md, my liege.'
+            : 'Macro recording concluded, my liege.';
+        _lastDoomSpeech = reply;
+        _phase = DoomPhase.speaking;
         _statusMessage = 'MACRO CODIFIED';
         notifyListeners();
         await _voice.speak(reply);
@@ -986,14 +1031,14 @@ class JarvisService extends ChangeNotifier {
 
     if (lower.startsWith('record macro ') ||
         lower.startsWith('start recording ') ||
-        lower.startsWith('teach jarvis ')) {
+        lower.startsWith('teach doom ')) {
       final macroGoal = trimmed
-          .replaceFirst(RegExp(r'^(record\s+macro|start\s+recording|teach\s+jarvis)\s+', caseSensitive: false), '')
+          .replaceFirst(RegExp(r'^(record\s+macro|start\s+recording|teach\s+doom)\s+', caseSensitive: false), '')
           .trim();
       await MacroRecorderService.instance.startRecording(macroGoal.isNotEmpty ? macroGoal : 'Custom Task');
-      final reply = 'Macro recording engaged for "${macroGoal.isNotEmpty ? macroGoal : 'Custom Task'}", sir. Demonstrate the actions on your screen and say "save macro" when finished.';
-      _lastJarvisSpeech = reply;
-      _phase = JarvisPhase.speaking;
+      final reply = 'Macro recording engaged for "${macroGoal.isNotEmpty ? macroGoal : 'Custom Task'}", my liege. Demonstrate the actions on your screen and say "save macro" when finished.';
+      _lastDoomSpeech = reply;
+      _phase = DoomPhase.speaking;
       _statusMessage = 'RECORDING MACRO: ${macroGoal.toUpperCase()}';
       notifyListeners();
       await _voice.speak(reply);
@@ -1007,17 +1052,17 @@ class JarvisService extends ChangeNotifier {
           .trim();
       final match = await SkillMemoryService.instance.findMatch(macroName);
       if (match != null) {
-        final reply = 'Executing macro "${match.goal}", sir.';
-        _lastJarvisSpeech = reply;
-        _phase = JarvisPhase.speaking;
+        final reply = 'Executing macro "${match.goal}", my liege.';
+        _lastDoomSpeech = reply;
+        _phase = DoomPhase.speaking;
         _statusMessage = 'REPLAYING MACRO: ${match.goal.toUpperCase()}';
         notifyListeners();
         await _voice.speak(reply);
         await MacroRecorderService.instance.replaySkill(match);
       } else {
-        final reply = 'I could not find a recorded macro matching "$macroName", sir.';
-        _lastJarvisSpeech = reply;
-        _phase = JarvisPhase.speaking;
+        final reply = 'I could not find a recorded macro matching "$macroName", my liege.';
+        _lastDoomSpeech = reply;
+        _phase = DoomPhase.speaking;
         notifyListeners();
         await _voice.speak(reply);
       }
@@ -1025,26 +1070,26 @@ class JarvisService extends ChangeNotifier {
       return;
     }
 
-    // 3c. Jarvis Eye Optical Perception fast trigger
+    // 3c. Doom Eye Optical Perception fast trigger
     if (lower.contains('look at this') ||
         lower.contains('what is this') ||
         lower.contains('scan this') ||
         lower.contains('inspect this') ||
-        lower.contains('jarvis eye') ||
+        lower.contains('doom eye') ||
         lower.contains('what do you see')) {
-      _phase = JarvisPhase.thinking;
+      _phase = DoomPhase.thinking;
       _statusMessage = 'OPTICAL SENSORS ACTIVE // SCANNING';
       notifyListeners();
 
-      const ack = 'Optical sensors engaged, sir. Inspecting the subject now.';
-      _lastJarvisSpeech = ack;
-      _phase = JarvisPhase.speaking;
+      const ack = 'Optical sensors engaged, my liege. Inspecting the subject now.';
+      _lastDoomSpeech = ack;
+      _phase = DoomPhase.speaking;
       notifyListeners();
       await _voice.speak(ack);
 
       final result = await VisionPerceptionService.instance.inspectOpticalSnapshot(customPrompt: trimmed);
-      _lastJarvisSpeech = result.spokenSummary;
-      _phase = JarvisPhase.speaking;
+      _lastDoomSpeech = result.spokenSummary;
+      _phase = DoomPhase.speaking;
       _statusMessage = 'OPTICAL SCAN COMPLETE';
       notifyListeners();
       await _voice.speak(result.spokenSummary);
@@ -1062,13 +1107,13 @@ class JarvisService extends ChangeNotifier {
         lower.contains('turn on light') ||
         lower.contains('turn off light') ||
         lower.contains('desk lamp')) {
-      _phase = JarvisPhase.thinking;
+      _phase = DoomPhase.thinking;
       _statusMessage = 'SMART HOME IOT // DISPATCHING';
       notifyListeners();
 
       final reply = await SmartHomeService.instance.handleVoiceCommand(trimmed);
-      _lastJarvisSpeech = reply;
-      _phase = JarvisPhase.speaking;
+      _lastDoomSpeech = reply;
+      _phase = DoomPhase.speaking;
       _statusMessage = 'SMART HOME ACTIVE';
       notifyListeners();
       await _voice.speak(reply);
@@ -1083,7 +1128,7 @@ class JarvisService extends ChangeNotifier {
         lower.contains('when should i leave') ||
         lower == 'traffic' ||
         lower == 'commute') {
-      _phase = JarvisPhase.thinking;
+      _phase = DoomPhase.thinking;
       _statusMessage = 'COMPUTING // COMMUTE & TRAFFIC TELEMETRY';
       notifyListeners();
 
@@ -1093,8 +1138,8 @@ class JarvisService extends ChangeNotifier {
       }
 
       final commute = await CommuteTrafficService.instance.checkCommute(destination: dest);
-      _lastJarvisSpeech = commute.spokenSummary;
-      _phase = JarvisPhase.speaking;
+      _lastDoomSpeech = commute.spokenSummary;
+      _phase = DoomPhase.speaking;
       _statusMessage = 'COMMUTE REPORT';
       notifyListeners();
       await _voice.speak(commute.spokenSummary);
@@ -1112,23 +1157,23 @@ class JarvisService extends ChangeNotifier {
         lower.contains('summarize the page') ||
         lower.contains('read this article') ||
         lower.contains('article summary')) {
-      _phase = JarvisPhase.thinking;
+      _phase = DoomPhase.thinking;
       _statusMessage = 'COMPUTING // SUMMARIZING ARTICLE';
       notifyListeners();
 
-      final ack = 'Analyzing foreground screen article, sir. One moment.';
-      _lastJarvisSpeech = ack;
-      _phase = JarvisPhase.speaking;
+      final ack = 'Analyzing foreground screen article, my liege. One moment.';
+      _lastDoomSpeech = ack;
+      _phase = DoomPhase.speaking;
       notifyListeners();
       await _voice.speak(ack);
 
-      _phase = JarvisPhase.thinking;
+      _phase = DoomPhase.thinking;
       _statusMessage = 'SYNTHESIZING EXECUTIVE BRIEFING';
       notifyListeners();
 
-      final summary = await JarvisToolsService.instance.summarizeForegroundScreen();
-      _lastJarvisSpeech = summary;
-      _phase = JarvisPhase.speaking;
+      final summary = await DoomToolsService.instance.summarizeForegroundScreen();
+      _lastDoomSpeech = summary;
+      _phase = DoomPhase.speaking;
       _statusMessage = 'ARTICLE SUMMARY READY';
       notifyListeners();
       await _voice.speak(summary);
@@ -1156,7 +1201,7 @@ class JarvisService extends ChangeNotifier {
              lower.contains('protocal')));
 
     if (isSentryCommand) {
-      _phase = JarvisPhase.thinking;
+      _phase = DoomPhase.thinking;
       notifyListeners();
 
       final isDisarm = lower.contains('deactivat') ||
@@ -1193,7 +1238,7 @@ class JarvisService extends ChangeNotifier {
         notifyListeners();
         await SentryService.instance.armSentry();
       }
-      _phase = JarvisPhase.idle;
+      _phase = DoomPhase.idle;
       notifyListeners();
       if (_shouldListenContinuously) _standDown();
       return;
@@ -1213,12 +1258,12 @@ class JarvisService extends ChangeNotifier {
         lower.contains('who design you') ||
         lower.contains('who coded you') ||
         lower.contains('who write you')) {
-      _phase = JarvisPhase.thinking;
+      _phase = DoomPhase.thinking;
       notifyListeners();
 
       final reply = PersonalityService.instance.getCreatorAnswer();
-      _lastJarvisSpeech = reply;
-      _phase = JarvisPhase.speaking;
+      _lastDoomSpeech = reply;
+      _phase = DoomPhase.speaking;
       _statusMessage = 'CREATOR // ABUZAR';
       notifyListeners();
       await _voice.speak(reply);
@@ -1227,14 +1272,14 @@ class JarvisService extends ChangeNotifier {
     }
 
     // -----------------------------------------------------------------
-    // Superpower 1: 🖐️ Iron Man Zero-Touch Air Gestures
+    // Superpower 1: 🖐️ Doctor Doom Zero-Touch Air Gestures
     // -----------------------------------------------------------------
     if (lower.contains('air gesture') ||
         lower.contains('air gestures') ||
         lower.contains('zero touch') ||
         lower.contains('touchless') ||
         lower.contains('hand wave gesture')) {
-      _phase = JarvisPhase.thinking;
+      _phase = DoomPhase.thinking;
       _statusMessage = 'AIR GESTURES SENSORY MATRIX';
       notifyListeners();
       final isOff = lower.contains('off') ||
@@ -1244,14 +1289,14 @@ class JarvisService extends ChangeNotifier {
       String reply;
       if (isOff) {
         await AirGestureService.instance.stop();
-        reply = 'Iron Man zero-touch air gesture sensors disengaged, sir.';
+        reply = 'Doctor Doom zero-touch air gesture sensors disengaged, my liege.';
       } else {
         await AirGestureService.instance.start();
         reply =
-            'Zero-touch air gestures engaged, sir. Wave hand to skip music, hover palm to pause, or double wave for instant screenshot.';
+            'Zero-touch air gestures engaged, my liege. Wave hand to skip music, hover palm to pause, or double wave for instant screenshot.';
       }
-      _lastJarvisSpeech = reply;
-      _phase = JarvisPhase.speaking;
+      _lastDoomSpeech = reply;
+      _phase = DoomPhase.speaking;
       notifyListeners();
       await _voice.speak(reply);
       await _startFollowUpListening();
@@ -1259,21 +1304,21 @@ class JarvisService extends ChangeNotifier {
     }
 
     // -----------------------------------------------------------------
-    // Superpower 2: ⚡ Arc Reactor Charging Telemetry
+    // Superpower 2: ⚡ Doom Reactor Charging Telemetry
     // -----------------------------------------------------------------
     if (lower.contains('charging telemetry') ||
-        lower.contains('arc reactor status') ||
-        lower.contains('arc reactor telemetry') ||
+        lower.contains('Doom reactor status') ||
+        lower.contains('Doom reactor telemetry') ||
         lower.contains('charge speed') ||
         lower.contains('charging speed') ||
         lower.contains('charging wattage')) {
-      _phase = JarvisPhase.thinking;
-      _statusMessage = 'ARC REACTOR CHARGING TELEMETRY';
+      _phase = DoomPhase.thinking;
+      _statusMessage = 'DOOM REACTOR CHARGING TELEMETRY';
       notifyListeners();
       ChargingTelemetryService.instance.showCinematicHud.value = true;
       final reply = await ChargingTelemetryService.instance.getSpokenTelemetry();
-      _lastJarvisSpeech = reply;
-      _phase = JarvisPhase.speaking;
+      _lastDoomSpeech = reply;
+      _phase = DoomPhase.speaking;
       notifyListeners();
       await _voice.speak(reply);
       await _startFollowUpListening();
@@ -1284,7 +1329,7 @@ class JarvisService extends ChangeNotifier {
     // Superpower 3: 🌐 Polyglot Diplomat (Live Two-Way Voice Translator)
     // -----------------------------------------------------------------
     if (lower.startsWith('translate ') && lower.contains(' to ')) {
-      _phase = JarvisPhase.thinking;
+      _phase = DoomPhase.thinking;
       _statusMessage = 'POLYGLOT DIPLOMAT // TRANSLATING';
       notifyListeners();
       final phrase = trimmed
@@ -1298,9 +1343,9 @@ class JarvisService extends ChangeNotifier {
           .trim();
       final res = await PolyglotDiplomatService.instance
           .translate(text: phrase, toLang: target);
-      final reply = 'Translated to $target, sir: $res';
-      _lastJarvisSpeech = reply;
-      _phase = JarvisPhase.speaking;
+      final reply = 'Translated to $target, my liege: $res';
+      _lastDoomSpeech = reply;
+      _phase = DoomPhase.speaking;
       notifyListeners();
       await _voice.speak(reply);
       await _startFollowUpListening();
@@ -1312,14 +1357,14 @@ class JarvisService extends ChangeNotifier {
         lower.contains('voice translator') ||
         lower.startsWith('translate between') ||
         lower.contains('diplomat translator')) {
-      _phase = JarvisPhase.thinking;
+      _phase = DoomPhase.thinking;
       _statusMessage = 'POLYGLOT DIPLOMAT // TRANSLATOR';
       notifyListeners();
       _showModalSafely(const PolyglotDiplomatDialog());
       const reply =
-          'Polyglot Diplomat active, sir. Ready for real-time diplomatic two-way voice translation.';
-      _lastJarvisSpeech = reply;
-      _phase = JarvisPhase.speaking;
+          'Polyglot Diplomat active, my liege. Ready for real-time diplomatic two-way voice translation.';
+      _lastDoomSpeech = reply;
+      _phase = DoomPhase.speaking;
       notifyListeners();
       await _voice.speak(reply);
       await _startFollowUpListening();
@@ -1333,11 +1378,11 @@ class JarvisService extends ChangeNotifier {
         lower.contains('deceptive lockout') ||
         lower.contains('kernel panic screen') ||
         lower.contains('emergency lockdown')) {
-      _phase = JarvisPhase.thinking;
+      _phase = DoomPhase.thinking;
       _statusMessage = 'CODE BLACK // HARDWARE LOCKOUT';
       notifyListeners();
       await CodeBlackService.instance.arm();
-      _phase = JarvisPhase.idle;
+      _phase = DoomPhase.idle;
       notifyListeners();
       return;
     }
@@ -1349,7 +1394,7 @@ class JarvisService extends ChangeNotifier {
         lower.contains('floating assistant') ||
         lower.contains('screen copilot') ||
         lower.contains('screen assistant')) {
-      _phase = JarvisPhase.thinking;
+      _phase = DoomPhase.thinking;
       _statusMessage = 'HOLOGRAPHIC FLOATING CO-PILOT';
       notifyListeners();
       final isOff = lower.contains('hide') ||
@@ -1359,14 +1404,14 @@ class JarvisService extends ChangeNotifier {
       String reply;
       if (isOff) {
         await FloatingCopilotService.instance.hideOverlay();
-        reply = 'Floating co-pilot dismissed, sir.';
+        reply = 'Floating co-pilot dismissed, my liege.';
       } else {
         await FloatingCopilotService.instance.activateOverlay();
         reply =
-            'Holographic floating co-pilot active, sir. Standing by above active applications with contextual screen triage.';
+            'Holographic floating co-pilot active, my liege. Standing by above active applications with contextual screen triage.';
       }
-      _lastJarvisSpeech = reply;
-      _phase = JarvisPhase.speaking;
+      _lastDoomSpeech = reply;
+      _phase = DoomPhase.speaking;
       notifyListeners();
       await _voice.speak(reply);
       await _startFollowUpListening();
@@ -1383,13 +1428,13 @@ class JarvisService extends ChangeNotifier {
         lower.contains('airspace radar') ||
         lower.contains('where is the iss') ||
         lower.contains('satellite pass')) {
-      _phase = JarvisPhase.thinking;
+      _phase = DoomPhase.thinking;
       _statusMessage = 'AIRSPACE & SATELLITE RADAR SWEEP';
       notifyListeners();
       _showModalSafely(const AirspaceRadarDialog());
       final reply = await AirspaceRadarService.instance.getSpokenAirspaceReport();
-      _lastJarvisSpeech = reply;
-      _phase = JarvisPhase.speaking;
+      _lastDoomSpeech = reply;
+      _phase = DoomPhase.speaking;
       notifyListeners();
       await _voice.speak(reply);
       await _startFollowUpListening();
@@ -1400,20 +1445,20 @@ class JarvisService extends ChangeNotifier {
     // Superpower 7: 🧠 "Chaotic Brain Dump" Multi-Task Decoupler
     // -----------------------------------------------------------------
     if (MultiTaskDecouplerService.instance.isMultiTaskDump(trimmed)) {
-      _phase = JarvisPhase.thinking;
+      _phase = DoomPhase.thinking;
       _statusMessage = 'DECOUPLING MULTI-TASK DUMP';
       notifyListeners();
       const ack =
-          'Deconstructing your multi-task dump into parallel directives, sir. Executing now.';
-      _lastJarvisSpeech = ack;
-      _phase = JarvisPhase.speaking;
+          'Deconstructing your multi-task dump into parallel directives, my liege. Executing now.';
+      _lastDoomSpeech = ack;
+      _phase = DoomPhase.speaking;
       notifyListeners();
       final ackFuture = _voice.speak(ack);
       final dumpFuture = MultiTaskDecouplerService.instance.processBrainDump(trimmed);
       await ackFuture;
       final summary = await dumpFuture;
-      _lastJarvisSpeech = summary;
-      _phase = JarvisPhase.speaking;
+      _lastDoomSpeech = summary;
+      _phase = DoomPhase.speaking;
       _statusMessage = 'MULTI-TASK EXECUTION COMPLETE';
       notifyListeners();
       await _voice.speak(summary);
@@ -1432,20 +1477,20 @@ class JarvisService extends ChangeNotifier {
         lower.contains('split this bill') ||
         lower.contains('solve math') ||
         lower.contains('analyze circuit')) {
-      _phase = JarvisPhase.thinking;
+      _phase = DoomPhase.thinking;
       _statusMessage = 'REAL-TIME OPTICAL HUD SOLVER';
       notifyListeners();
       _showModalSafely(const OpticalSolverDialog());
-      const ack = 'Target acquired in optical viewfinder, sir. Solving now.';
-      _lastJarvisSpeech = ack;
-      _phase = JarvisPhase.speaking;
+      const ack = 'Target acquired in optical viewfinder, my liege. Solving now.';
+      _lastDoomSpeech = ack;
+      _phase = DoomPhase.speaking;
       notifyListeners();
       final ackFuture = _voice.speak(ack);
       final solveFuture = OpticalSolverService.instance.pointAndSolve(customQuery: trimmed);
       await ackFuture;
       final res = await solveFuture;
-      _lastJarvisSpeech = res.spokenSummary;
-      _phase = JarvisPhase.speaking;
+      _lastDoomSpeech = res.spokenSummary;
+      _phase = DoomPhase.speaking;
       _statusMessage = 'TARGET RESOLVED';
       notifyListeners();
       await _voice.speak(res.spokenSummary);
@@ -1463,21 +1508,21 @@ class JarvisService extends ChangeNotifier {
         lower.contains('network devices') ||
         lower.contains('network security') ||
         lower.contains('port scan')) {
-      _phase = JarvisPhase.thinking;
+      _phase = DoomPhase.thinking;
       _statusMessage = 'TACTICAL NETWORK CYBER AUDIT';
       notifyListeners();
       _showModalSafely(const NetworkAuditDialog());
       const ack =
-          'Initiating tactical network cyber security audit on your local subnet, sir.';
-      _lastJarvisSpeech = ack;
-      _phase = JarvisPhase.speaking;
+          'Initiating tactical network cyber security audit on your local subnet, my liege.';
+      _lastDoomSpeech = ack;
+      _phase = DoomPhase.speaking;
       notifyListeners();
       final ackFuture = _voice.speak(ack);
       final auditFuture = NetworkAuditService.instance.getSpokenAuditReport();
       await ackFuture;
       final report = await auditFuture;
-      _lastJarvisSpeech = report;
-      _phase = JarvisPhase.speaking;
+      _lastDoomSpeech = report;
+      _phase = DoomPhase.speaking;
       _statusMessage = 'NETWORK AUDIT COMPLETE';
       notifyListeners();
       await _voice.speak(report);
@@ -1498,13 +1543,13 @@ class JarvisService extends ChangeNotifier {
         lower.contains('how much space is free') ||
         lower.contains('phone specifications') ||
         lower.contains('android version')) {
-      _phase = JarvisPhase.thinking;
+      _phase = DoomPhase.thinking;
       _statusMessage = 'HARDWARE TELEMETRY // DIRECT';
       notifyListeners();
 
       final specs = await SystemDiagnosticsService.instance.getDiagnosticsSpoken();
-      _lastJarvisSpeech = specs;
-      _phase = JarvisPhase.speaking;
+      _lastDoomSpeech = specs;
+      _phase = DoomPhase.speaking;
       _statusMessage = 'TELEMETRY NOMINAL';
       notifyListeners();
       await _voice.speak(specs);
@@ -1519,13 +1564,13 @@ class JarvisService extends ChangeNotifier {
         lower.contains('list my apps') ||
         lower.contains('top installed apps') ||
         lower.contains('top 10 apps')) {
-      _phase = JarvisPhase.thinking;
+      _phase = DoomPhase.thinking;
       _statusMessage = 'INDEXING // INSTALLED APPS';
       notifyListeners();
 
       final appsSpoken = await AppUsageService.instance.getInstalledAppsSpoken();
-      _lastJarvisSpeech = appsSpoken;
-      _phase = JarvisPhase.speaking;
+      _lastDoomSpeech = appsSpoken;
+      _phase = DoomPhase.speaking;
       _statusMessage = 'APPS INDEXED';
       notifyListeners();
       await _voice.speak(appsSpoken);
@@ -1541,13 +1586,13 @@ class JarvisService extends ChangeNotifier {
         lower.contains('screen time') ||
         lower.contains('app usage') ||
         lower.contains('top used apps')) {
-      _phase = JarvisPhase.thinking;
+      _phase = DoomPhase.thinking;
       _statusMessage = 'USAGE TELEMETRY // STATS';
       notifyListeners();
 
       final usageSpoken = await AppUsageService.instance.getTopUsedAppsSpoken();
-      _lastJarvisSpeech = usageSpoken;
-      _phase = JarvisPhase.speaking;
+      _lastDoomSpeech = usageSpoken;
+      _phase = DoomPhase.speaking;
       _statusMessage = 'USAGE STATS COMPLETE';
       notifyListeners();
       await _voice.speak(usageSpoken);
@@ -1564,7 +1609,7 @@ class JarvisService extends ChangeNotifier {
         lower.contains('sound radar') ||
         lower.contains('listen to the room') ||
         lower.contains('what do you hear')) {
-      _phase = JarvisPhase.thinking;
+      _phase = DoomPhase.thinking;
       _statusMessage = 'ACOUSTIC SENSORS ACTIVE';
       notifyListeners();
 
@@ -1573,8 +1618,8 @@ class JarvisService extends ChangeNotifier {
           ? await SoundRadarService.instance.identifyMusic()
           : await SoundRadarService.instance.scanAmbientEnvironment();
 
-      _lastJarvisSpeech = result;
-      _phase = JarvisPhase.speaking;
+      _lastDoomSpeech = result;
+      _phase = DoomPhase.speaking;
       _statusMessage = 'ACOUSTIC SCAN COMPLETE';
       notifyListeners();
       await _voice.speak(result);
@@ -1588,17 +1633,17 @@ class JarvisService extends ChangeNotifier {
         (lower.contains('file') || lower.contains('song') || lower.contains('download') || lower.contains('notes.txt'));
 
     if (isStorageList) {
-      _phase = JarvisPhase.thinking;
+      _phase = DoomPhase.thinking;
       _statusMessage = 'STORAGE // QUERYING DIRECTORY';
       notifyListeners();
 
       final res = await PhoneStorageService.instance.listFiles(folder: 'Download');
       final files = (res['files'] as List?)?.map((e) => e.toString()).take(5).join(', ') ?? '';
       final reply = files.isNotEmpty
-          ? 'Files located in your Download directory include: $files, sir.'
-          : 'Your Download directory is currently empty, sir.';
-      _lastJarvisSpeech = reply;
-      _phase = JarvisPhase.speaking;
+          ? 'Files located in your Download directory include: $files, my liege.'
+          : 'Your Download directory is currently empty, my liege.';
+      _lastDoomSpeech = reply;
+      _phase = DoomPhase.speaking;
       _statusMessage = 'STORAGE INDEXED';
       notifyListeners();
       await _voice.speak(reply);
@@ -1607,7 +1652,7 @@ class JarvisService extends ChangeNotifier {
     }
 
     if (isStorageCreate) {
-      _phase = JarvisPhase.thinking;
+      _phase = DoomPhase.thinking;
       _statusMessage = 'STORAGE CRUD // EXECUTING DIRECTLY';
       notifyListeners();
 
@@ -1621,21 +1666,21 @@ class JarvisService extends ChangeNotifier {
 
       String content;
       if (lower.contains('song')) {
-        content = '''Title: Electric Horizons (Stark Edition)
+        content = '''Title: Electric Horizons (Doom Edition)
 Verse 1:
 Neon pulses through the titanium frame,
 Silent watchers in the midnight game.
 Through circuits of silver and rivers of light,
-J.A.R.V.I.S. awakens and commands the night.
+D.O.O.M. awakens and commands the night.
 
 Chorus:
-Arc reactor burning bright,
+Doom reactor burning bright,
 Guiding signals through the flight.
 Beyond the limits of the mortal code,
 Mastering the boundless road.
 ''';
       } else {
-        content = 'Created by J.A.R.V.I.S. on ${DateTime.now().toIso8601String()}\nRequest: $trimmed\nStatus: Complete.';
+        content = 'Created by D.O.O.M. on ${DateTime.now().toIso8601String()}\nRequest: $trimmed\nStatus: Complete.';
       }
 
       final res = await PhoneStorageService.instance.createFile(
@@ -1645,11 +1690,11 @@ Mastering the boundless road.
       );
 
       final reply = res['success'] == true
-          ? 'I have created the file "$fileName" directly in your Downloads directory and written the contents into it, sir. Executed directly without accessing system settings or file managers.'
-          : 'Storage operation encountered an exception: ${res['message'] ?? 'Permission or I/O failure'}, sir.';
+          ? 'I have created the file "$fileName" directly in your Downloads directory and written the contents into it, my liege. Executed directly without accessing system settings or file managers.'
+          : 'Storage operation encountered an exception: ${res['message'] ?? 'Permission or I/O failure'}, my liege.';
 
-      _lastJarvisSpeech = reply;
-      _phase = JarvisPhase.speaking;
+      _lastDoomSpeech = reply;
+      _phase = DoomPhase.speaking;
       _statusMessage = 'STORAGE FILE CREATED';
       notifyListeners();
       await _voice.speak(reply);
@@ -1668,8 +1713,8 @@ Mastering the boundless road.
           .trim();
       final targetApp = appName.isNotEmpty ? appName : 'app';
       final ack = PersonalityService.instance.getInstallAck(targetApp);
-      _lastJarvisSpeech = ack;
-      _phase = JarvisPhase.speaking;
+      _lastDoomSpeech = ack;
+      _phase = DoomPhase.speaking;
       _statusMessage = 'INSTALLING: ${targetApp.toUpperCase()}';
       notifyListeners();
       await _voice.speak(ack);
@@ -1685,24 +1730,24 @@ Mastering the boundless road.
           await AppLauncherService.instance.launch('com.android.vending');
         }
       } catch (e) {
-        debugPrint('[JarvisService] Play Store direct launch error: $e');
+        debugPrint('[DoomService] Play Store direct launch error: $e');
         await AppLauncherService.instance.launch('com.android.vending');
       }
 
       // Hand off to autonomous task executor to tap "Install" on the screen!
-      _phase = JarvisPhase.executing;
+      _phase = DoomPhase.executing;
       notifyListeners();
       final status = await _executor.executeTask('install $targetApp on Play Store');
-      _phase = JarvisPhase.speaking;
+      _phase = DoomPhase.speaking;
       if (status == TaskStatus.success) {
         final doneSpeech = 'I have engaged the installation of $targetApp for you. Let me know when you are ready to use it.';
-        _lastJarvisSpeech = doneSpeech;
+        _lastDoomSpeech = doneSpeech;
         _statusMessage = 'INSTALLATION INITIATED';
         notifyListeners();
         await _voice.speak(doneSpeech);
       } else {
         final standDownSpeech = 'Play Store is open for $targetApp. Tap Install or let me know if you need assistance.';
-        _lastJarvisSpeech = standDownSpeech;
+        _lastDoomSpeech = standDownSpeech;
         _statusMessage = 'PLAY STORE READY';
         notifyListeners();
         await _voice.speak(standDownSpeech);
@@ -1723,8 +1768,8 @@ Mastering the boundless road.
         final launched = await AppLauncherService.instance.launch(appName);
         if (launched != null) {
           final ack = PersonalityService.instance.getAppAck(appName);
-          _lastJarvisSpeech = ack;
-          _phase = JarvisPhase.speaking;
+          _lastDoomSpeech = ack;
+          _phase = DoomPhase.speaking;
           _statusMessage = 'LAUNCHING: ${appName.toUpperCase()}';
           notifyListeners();
           await _voice.speak(ack);
@@ -1767,8 +1812,8 @@ Mastering the boundless road.
       }
 
       final ack = PersonalityService.instance.getMusicAck(songQuery);
-      _lastJarvisSpeech = ack;
-      _phase = JarvisPhase.speaking;
+      _lastDoomSpeech = ack;
+      _phase = DoomPhase.speaking;
       _statusMessage = 'PLAYING: ${songQuery.toUpperCase()}';
       notifyListeners();
 
@@ -1794,7 +1839,7 @@ Mastering the boundless road.
         try {
           await launchUrl(uri, mode: LaunchMode.externalApplication);
         } catch (e) {
-          debugPrint('[JarvisService] Play song launch error: $e');
+          debugPrint('[DoomService] Play song launch error: $e');
           await AppLauncherService.instance.launch('com.google.android.youtube');
         }
         await Future.delayed(const Duration(milliseconds: 1400));
@@ -1828,7 +1873,7 @@ Mastering the boundless road.
     !lower.contains('battery');
 
     if (isKnowledgeQuestion) {
-      _phase = JarvisPhase.thinking;
+      _phase = DoomPhase.thinking;
       _statusMessage = 'PROCESSING INQUIRY // NEURAL CORE';
       notifyListeners();
 
@@ -1845,16 +1890,16 @@ Mastering the boundless road.
 
       // 1. Instantly speak a warm, personalized acknowledgment
       final ack = PersonalityService.instance.getQuestionAck(trimmed);
-      _lastJarvisSpeech = ack;
-      _phase = JarvisPhase.speaking;
+      _lastDoomSpeech = ack;
+      _phase = DoomPhase.speaking;
       notifyListeners();
 
       // Concurrently speak acknowledgment and fetch multi-source web/encyclopedic records
       final speakAckFuture = _voice.speak(ack);
-      final searchFuture = JarvisToolsService.instance.searchWeb(topic.isNotEmpty ? topic : trimmed);
+      final searchFuture = DoomToolsService.instance.searchWeb(topic.isNotEmpty ? topic : trimmed);
       final searchResult = await searchFuture;
 
-      _phase = JarvisPhase.thinking;
+      _phase = DoomPhase.thinking;
       _statusMessage = 'SYNTHESIZING EXPLANATION';
       notifyListeners();
 
@@ -1872,8 +1917,8 @@ Mastering the boundless road.
       await speakAckFuture;
       final answer = await answerFuture;
 
-      _lastJarvisSpeech = answer;
-      _phase = JarvisPhase.speaking;
+      _lastDoomSpeech = answer;
+      _phase = DoomPhase.speaking;
       _statusMessage = 'EXPLANATION COMPLETE';
       notifyListeners();
       await _voice.speak(answer);
@@ -1889,11 +1934,11 @@ Mastering the boundless road.
       return;
     }
 
-    // 5. Fast Self-Evolving Workflow Engine match (Hermes Agent Pattern)
-    if (SettingsService.instance.jarvisWorkflowsEnabled) {
+    // 5. Fast Self-Evolving Workflow Engine match (Doom Agent Pattern)
+    if (SettingsService.instance.doomWorkflowsEnabled) {
       final matchedWf = WorkflowService.instance.findMatch(trimmed);
       if (matchedWf != null) {
-        _phase = JarvisPhase.thinking;
+        _phase = DoomPhase.thinking;
         _statusMessage = 'COMPUTING // ENGAGING ${matchedWf.name.toUpperCase()}';
         notifyListeners();
 
@@ -1901,8 +1946,8 @@ Mastering the boundless road.
         await WorkflowService.instance.executeWorkflow(matchedWf);
 
         // 2. Deliver completion with caring follow-up
-        _phase = JarvisPhase.speaking;
-        _lastJarvisSpeech = matchedWf.spokenConfirmation;
+        _phase = DoomPhase.speaking;
+        _lastDoomSpeech = matchedWf.spokenConfirmation;
         _statusMessage = '${matchedWf.name.toUpperCase()} ACTIVE';
         notifyListeners();
         await _voice.speak(matchedWf.spokenConfirmation);
@@ -1916,14 +1961,14 @@ Mastering the boundless road.
         lower == 'system status' ||
         lower == 'diagnostics' ||
         lower == 'systems check') {
-      _phase = JarvisPhase.thinking;
+      _phase = DoomPhase.thinking;
       _statusMessage = 'COMPUTING // RUNNING DIAGNOSTICS';
       notifyListeners();
 
-      final summary = await JarvisToolsService.instance.getSystemDiagnostics();
-      final delivery = '$summary How else may I assist you today, sir?';
-      _lastJarvisSpeech = delivery;
-      _phase = JarvisPhase.speaking;
+      final summary = await DoomToolsService.instance.getSystemDiagnostics();
+      final delivery = '$summary How else may I assist you today, my liege?';
+      _lastDoomSpeech = delivery;
+      _phase = DoomPhase.speaking;
       _statusMessage = 'SYSTEMS NOMINAL';
       notifyListeners();
       await _voice.speak(delivery);
@@ -1937,18 +1982,18 @@ Mastering the boundless road.
         lower == 'battery percentage' ||
         lower.contains('how much battery') ||
         lower.contains('battery status')) {
-      _phase = JarvisPhase.thinking;
+      _phase = DoomPhase.thinking;
       _statusMessage = 'COMPUTING // BATTERY DIAGNOSTICS';
       notifyListeners();
 
-      final battery = await JarvisToolsService.instance.getBatteryStatus();
+      final battery = await DoomToolsService.instance.getBatteryStatus();
       final level = battery['level'] as int;
       final isCharging = battery['isCharging'] as bool;
       final reply = level >= 0
-          ? 'Your battery is currently at $level%, ${isCharging ? 'and charging' : 'discharging normally'}, sir. We have ample power for your tasks. Do you need anything else, sir?'
-          : 'Battery telemetry is currently unavailable, sir. Is there anything else I can check for you?';
-      _lastJarvisSpeech = reply;
-      _phase = JarvisPhase.speaking;
+          ? 'Your battery is currently at $level%, ${isCharging ? 'and charging' : 'discharging normally'}, my liege. We have ample power for your tasks. Do you need anything else, my liege?'
+          : 'Battery telemetry is currently unavailable, my liege. Is there anything else I can check for you?';
+      _lastDoomSpeech = reply;
+      _phase = DoomPhase.speaking;
       notifyListeners();
       await _voice.speak(reply);
       await _startFollowUpListening();
@@ -1960,14 +2005,14 @@ Mastering the boundless road.
         lower.contains('torch on') ||
         lower.contains('turn on flashlight') ||
         lower.contains('turn on the torch')) {
-      _phase = JarvisPhase.thinking;
+      _phase = DoomPhase.thinking;
       _statusMessage = 'COMPUTING // ACTIVATING TORCH';
       notifyListeners();
 
-      await JarvisToolsService.instance.setTorch(true);
-      const delivery = 'Flashlight is on, sir. Let me know when you would like it switched off.';
-      _lastJarvisSpeech = delivery;
-      _phase = JarvisPhase.speaking;
+      await DoomToolsService.instance.setTorch(true);
+      const delivery = 'Flashlight is on, my liege. Let me know when you would like it switched off.';
+      _lastDoomSpeech = delivery;
+      _phase = DoomPhase.speaking;
       _statusMessage = 'TORCH ACTIVE';
       notifyListeners();
       await _voice.speak(delivery);
@@ -1978,14 +2023,14 @@ Mastering the boundless road.
         lower.contains('torch off') ||
         lower.contains('turn off flashlight') ||
         lower.contains('turn off the torch')) {
-      _phase = JarvisPhase.thinking;
+      _phase = DoomPhase.thinking;
       _statusMessage = 'COMPUTING // DEACTIVATING TORCH';
       notifyListeners();
 
-      await JarvisToolsService.instance.setTorch(false);
-      const delivery = 'Flashlight is deactivated, sir. Anything else I can do for you?';
-      _lastJarvisSpeech = delivery;
-      _phase = JarvisPhase.speaking;
+      await DoomToolsService.instance.setTorch(false);
+      const delivery = 'Flashlight is deactivated, my liege. Anything else I can do for you?';
+      _lastDoomSpeech = delivery;
+      _phase = DoomPhase.speaking;
       _statusMessage = 'TORCH OFFLINE';
       notifyListeners();
       await _voice.speak(delivery);
@@ -2000,10 +2045,10 @@ Mastering the boundless road.
         lower.contains('what is the date') ||
         lower == 'date' ||
         lower.contains('what day is it')) {
-      final dt = JarvisToolsService.instance.getCurrentDateTime();
-      final reply = 'It is currently $dt, sir. How else may I assist you today?';
-      _lastJarvisSpeech = reply;
-      _phase = JarvisPhase.speaking;
+      final dt = DoomToolsService.instance.getCurrentDateTime();
+      final reply = 'It is currently $dt, my liege. How else may I assist you today?';
+      _lastDoomSpeech = reply;
+      _phase = DoomPhase.speaking;
       _statusMessage = 'TEMPORAL DIAGNOSTICS';
       notifyListeners();
       await _voice.speak(reply);
@@ -2051,15 +2096,15 @@ Mastering the boundless road.
     if (lower.startsWith('call ') && !lower.contains('screen')) {
       final name = trimmed.substring(5).trim();
       if (name.isNotEmpty) {
-        final ack = 'Locating coordinates to call $name for you, sir. One moment.';
-        _phase = JarvisPhase.speaking;
-        _lastJarvisSpeech = ack;
+        final ack = 'Locating coordinates to call $name for you, my liege. One moment.';
+        _phase = DoomPhase.speaking;
+        _lastDoomSpeech = ack;
         _statusMessage = 'CONTACT DIALER // $name'.toUpperCase();
         notifyListeners();
         await _voice.speak(ack);
 
-        final reply = await JarvisToolsService.instance.callContact(name);
-        _lastJarvisSpeech = reply;
+        final reply = await DoomToolsService.instance.callContact(name);
+        _lastDoomSpeech = reply;
         notifyListeners();
         await _voice.speak(reply);
         if (_shouldListenContinuously) _standDown();
@@ -2079,7 +2124,7 @@ Mastering the boundless road.
         lower.contains('latest news');
 
     if (isNews) {
-      _phase = JarvisPhase.thinking;
+      _phase = DoomPhase.thinking;
       _statusMessage = 'GATHERING NEWS HEADLINES';
       notifyListeners();
 
@@ -2107,17 +2152,17 @@ Mastering the boundless road.
 
       // 1. Instantly speak a warm, personalized, non-repetitive British acknowledgment!
       final ack = PersonalityService.instance.getNewsAck(topic);
-      _lastJarvisSpeech = ack;
-      _phase = JarvisPhase.speaking;
+      _lastDoomSpeech = ack;
+      _phase = DoomPhase.speaking;
       notifyListeners();
 
       // Concurrently speak acknowledgment and fetch live multi-feed news in background
       final speakAckFuture = _voice.speak(ack);
-      final newsDataFuture = JarvisToolsService.instance.getLiveNews(topic);
+      final newsDataFuture = DoomToolsService.instance.getLiveNews(topic);
 
       final newsData = await newsDataFuture;
 
-      _phase = JarvisPhase.thinking;
+      _phase = DoomPhase.thinking;
       _statusMessage = 'SYNTHESIZING INTELLIGENCE BRIEFING';
       notifyListeners();
 
@@ -2132,8 +2177,8 @@ Mastering the boundless road.
       final answer = await answerFuture;
 
       // 2. Spoken reply to question
-      _lastJarvisSpeech = answer;
-      _phase = JarvisPhase.speaking;
+      _lastDoomSpeech = answer;
+      _phase = DoomPhase.speaking;
       _statusMessage = 'NEWS TELEMETRY BROADCAST';
       notifyListeners();
       await _voice.speak(answer);
@@ -2158,7 +2203,7 @@ Mastering the boundless road.
         lower.contains('search online');
 
     if (isWebSearch) {
-      _phase = JarvisPhase.thinking;
+      _phase = DoomPhase.thinking;
       _statusMessage = 'INITIALIZING WEB INTELLIGENCE';
       notifyListeners();
 
@@ -2174,17 +2219,17 @@ Mastering the boundless road.
 
       // 1. Instantly speak dynamic, personalized acknowledgment
       final ack = PersonalityService.instance.getWebSearchAck(query);
-      _lastJarvisSpeech = ack;
-      _phase = JarvisPhase.speaking;
+      _lastDoomSpeech = ack;
+      _phase = DoomPhase.speaking;
       notifyListeners();
 
       // Concurrently speak acknowledgment and execute multi-source search in background
       final speakAckFuture = _voice.speak(ack);
-      final searchFuture = JarvisToolsService.instance.searchWeb(query.isNotEmpty ? query : trimmed);
+      final searchFuture = DoomToolsService.instance.searchWeb(query.isNotEmpty ? query : trimmed);
 
       final searchResult = await searchFuture;
 
-      _phase = JarvisPhase.thinking;
+      _phase = DoomPhase.thinking;
       _statusMessage = 'SYNTHESIZING WEB INTELLIGENCE';
       notifyListeners();
 
@@ -2197,8 +2242,8 @@ Mastering the boundless road.
       await speakAckFuture;
       final answer = await answerFuture;
 
-      _lastJarvisSpeech = answer;
-      _phase = JarvisPhase.speaking;
+      _lastDoomSpeech = answer;
+      _phase = DoomPhase.speaking;
       _statusMessage = 'WEB INTELLIGENCE RETRIEVED';
       notifyListeners();
       await _voice.speak(answer);
@@ -2208,14 +2253,14 @@ Mastering the boundless road.
     }
 
     // 12. Full AI Intent Interpretation via AiService
-    JarvisIntent intent;
+    DoomIntent intent;
     try {
-      intent = await _ai.interpretJarvisCommand(
+      intent = await _ai.interpretDoomCommand(
         speech: trimmed,
         history: _dialogHistory,
       );
     } catch (_) {
-      intent = JarvisIntent.fallback(trimmed);
+      intent = DoomIntent.fallback(trimmed);
     }
 
     // Save short-term dialog context
@@ -2226,21 +2271,21 @@ Mastering the boundless road.
     }
 
     switch (intent.type) {
-      case JarvisIntentType.news:
-        _phase = JarvisPhase.thinking;
+      case DoomIntentType.news:
+        _phase = DoomPhase.thinking;
         _statusMessage = 'GATHERING NEWS HEADLINES';
         notifyListeners();
 
         final ack = PersonalityService.instance.getNewsAck(intent.toolArg);
-        _lastJarvisSpeech = ack;
-        _phase = JarvisPhase.speaking;
+        _lastDoomSpeech = ack;
+        _phase = DoomPhase.speaking;
         notifyListeners();
 
         final speakAckFuture = _voice.speak(ack);
-        final newsFuture = JarvisToolsService.instance.getLiveNews(intent.toolArg);
+        final newsFuture = DoomToolsService.instance.getLiveNews(intent.toolArg);
         final newsData = await newsFuture;
 
-        _phase = JarvisPhase.thinking;
+        _phase = DoomPhase.thinking;
         _statusMessage = 'SYNTHESIZING INTELLIGENCE BRIEFING';
         notifyListeners();
 
@@ -2253,14 +2298,14 @@ Mastering the boundless road.
         await speakAckFuture;
         final answer = await answerFuture;
 
-        _lastJarvisSpeech = answer;
-        _phase = JarvisPhase.speaking;
+        _lastDoomSpeech = answer;
+        _phase = DoomPhase.speaking;
         _statusMessage = 'NEWS TELEMETRY BROADCAST';
         notifyListeners();
         await _voice.speak(answer);
         break;
 
-      case JarvisIntentType.workflow:
+      case DoomIntentType.workflow:
         final rawArg = (intent.toolArg ?? trimmed).toLowerCase();
         // Check for Sentry Protocol / Sentry Mode within workflow intent
         if (rawArg.contains('sentry') || rawArg.contains('watchdog')) {
@@ -2283,9 +2328,9 @@ Mastering the boundless road.
 
         final ack = intent.spoken.isNotEmpty
             ? intent.spoken
-            : 'Right away, sir. Calibrating your settings environment now.';
-        _lastJarvisSpeech = ack;
-        _phase = JarvisPhase.speaking;
+            : 'Right away, my liege. Calibrating your settings environment now.';
+        _lastDoomSpeech = ack;
+        _phase = DoomPhase.speaking;
         _statusMessage = 'CALIBRATING WORKFLOW PROTOCOL';
         notifyListeners();
 
@@ -2293,7 +2338,7 @@ Mastering the boundless road.
         await _voice.speak(ack);
 
         // 2. Execute workflow
-        _phase = JarvisPhase.executing;
+        _phase = DoomPhase.executing;
         notifyListeners();
 
         final match = WorkflowService.instance.findMatch(intent.toolArg ?? trimmed) ??
@@ -2301,34 +2346,34 @@ Mastering the boundless road.
 
         if (match != null) {
           await WorkflowService.instance.executeWorkflow(match);
-          _lastJarvisSpeech = match.spokenConfirmation;
-          _phase = JarvisPhase.speaking;
+          _lastDoomSpeech = match.spokenConfirmation;
+          _phase = DoomPhase.speaking;
           _statusMessage = '${match.name.toUpperCase()} ACTIVE';
           notifyListeners();
           await _voice.speak(match.spokenConfirmation);
         } else {
-          const fallback = 'All settings have been calibrated for you, sir. Let me know if you need anything else.';
-          _lastJarvisSpeech = fallback;
-          _phase = JarvisPhase.speaking;
+          const fallback = 'All settings have been calibrated for you, my liege. Let me know if you need anything else.';
+          _lastDoomSpeech = fallback;
+          _phase = DoomPhase.speaking;
           _statusMessage = 'PROTOCOL ACTIVE';
           notifyListeners();
           await _voice.speak(fallback);
         }
         break;
 
-      case JarvisIntentType.webSearch:
+      case DoomIntentType.webSearch:
         final query = intent.toolArg ?? trimmed;
         final ack = PersonalityService.instance.getWebSearchAck(query);
-        _lastJarvisSpeech = ack;
-        _phase = JarvisPhase.speaking;
+        _lastDoomSpeech = ack;
+        _phase = DoomPhase.speaking;
         _statusMessage = 'SEARCHING LIVE WEB RECORDS';
         notifyListeners();
 
         final speakAckFuture = _voice.speak(ack);
-        final searchFuture = JarvisToolsService.instance.searchWeb(query);
+        final searchFuture = DoomToolsService.instance.searchWeb(query);
         final searchResult = await searchFuture;
 
-        _phase = JarvisPhase.thinking;
+        _phase = DoomPhase.thinking;
         _statusMessage = 'SYNTHESIZING WEB INTELLIGENCE';
         notifyListeners();
 
@@ -2341,26 +2386,26 @@ Mastering the boundless road.
         await speakAckFuture;
         final answer = await answerFuture;
 
-        _lastJarvisSpeech = answer;
-        _phase = JarvisPhase.speaking;
+        _lastDoomSpeech = answer;
+        _phase = DoomPhase.speaking;
         _statusMessage = 'WEB INTELLIGENCE RETRIEVED';
         notifyListeners();
         await _voice.speak(answer);
         break;
 
-      case JarvisIntentType.weather:
+      case DoomIntentType.weather:
         final loc = intent.toolArg ?? '';
         final ack = PersonalityService.instance.getWeatherAck(loc);
-        _lastJarvisSpeech = ack;
-        _phase = JarvisPhase.speaking;
+        _lastDoomSpeech = ack;
+        _phase = DoomPhase.speaking;
         _statusMessage = 'METEOROLOGICAL TELEMETRY';
         notifyListeners();
 
         final speakAckFuture = _voice.speak(ack);
-        final weatherFuture = JarvisToolsService.instance.getWeather(loc);
+        final weatherFuture = DoomToolsService.instance.getWeather(loc);
         final weatherResult = await weatherFuture;
 
-        _phase = JarvisPhase.thinking;
+        _phase = DoomPhase.thinking;
         _statusMessage = 'SYNTHESIZING WEATHER REPORT';
         notifyListeners();
 
@@ -2373,65 +2418,65 @@ Mastering the boundless road.
         await speakAckFuture;
         final answer = await answerFuture;
 
-        _lastJarvisSpeech = answer;
-        _phase = JarvisPhase.speaking;
+        _lastDoomSpeech = answer;
+        _phase = DoomPhase.speaking;
         _statusMessage = 'METEOROLOGICAL REPORT COMPLETE';
         notifyListeners();
         await _voice.speak(answer);
         break;
 
-      case JarvisIntentType.battery:
-        _phase = JarvisPhase.thinking;
+      case DoomIntentType.battery:
+        _phase = DoomPhase.thinking;
         _statusMessage = 'COMPUTING // BATTERY DIAGNOSTICS';
         notifyListeners();
 
         final battery =
-            await JarvisToolsService.instance.getBatteryStatus();
+            await DoomToolsService.instance.getBatteryStatus();
         final level = battery['level'] as int;
         final isCharging = battery['isCharging'] as bool;
         final battReply = level >= 0
-            ? 'Your battery is currently at $level%, ${isCharging ? 'and charging' : 'discharging normally'}, sir. We have plenty of power. Do you need anything else, sir?'
-            : 'Battery level telemetry is currently unavailable, sir. Is there anything else I can check?';
+            ? 'Your battery is currently at $level%, ${isCharging ? 'and charging' : 'discharging normally'}, my liege. We have plenty of power. Do you need anything else, my liege?'
+            : 'Battery level telemetry is currently unavailable, my liege. Is there anything else I can check?';
 
-        _lastJarvisSpeech = battReply;
-        _phase = JarvisPhase.speaking;
+        _lastDoomSpeech = battReply;
+        _phase = DoomPhase.speaking;
         notifyListeners();
         await _voice.speak(battReply);
         break;
 
-      case JarvisIntentType.datetime:
-        _phase = JarvisPhase.speaking;
+      case DoomIntentType.datetime:
+        _phase = DoomPhase.speaking;
         _statusMessage = 'TEMPORAL DIAGNOSTICS';
         notifyListeners();
 
-        final dt = JarvisToolsService.instance.getCurrentDateTime();
-        final reply = 'It is currently $dt, sir. How else may I be of service today?';
-        _lastJarvisSpeech = reply;
+        final dt = DoomToolsService.instance.getCurrentDateTime();
+        final reply = 'It is currently $dt, my liege. How else may I be of service today?';
+        _lastDoomSpeech = reply;
         notifyListeners();
         await _voice.speak(reply);
         break;
 
-      case JarvisIntentType.torch:
+      case DoomIntentType.torch:
         final on = intent.toolArg == 'on';
-        _phase = JarvisPhase.thinking;
+        _phase = DoomPhase.thinking;
         _statusMessage = on ? 'COMPUTING // ACTIVATING TORCH' : 'COMPUTING // DEACTIVATING TORCH';
         notifyListeners();
 
-        await JarvisToolsService.instance.setTorch(on);
+        await DoomToolsService.instance.setTorch(on);
         final reply = on
-            ? 'Flashlight is on, sir. Let me know when you would like it switched off.'
-            : 'Flashlight is deactivated, sir. Anything else I can do for you?';
-        _lastJarvisSpeech = reply;
-        _phase = JarvisPhase.speaking;
+            ? 'Flashlight is on, my liege. Let me know when you would like it switched off.'
+            : 'Flashlight is deactivated, my liege. Anything else I can do for you?';
+        _lastDoomSpeech = reply;
+        _phase = DoomPhase.speaking;
         _statusMessage = on ? 'TORCH ACTIVE' : 'TORCH OFFLINE';
         notifyListeners();
         await _voice.speak(reply);
         break;
 
-      case JarvisIntentType.routine:
+      case DoomIntentType.routine:
         final isMorning = (intent.toolArg ?? '').toLowerCase() == 'morning' ||
             trimmed.toLowerCase().contains('morning');
-        _phase = JarvisPhase.thinking;
+        _phase = DoomPhase.thinking;
         _statusMessage = isMorning ? 'COMPUTING // MORNING BRIEFING' : 'COMPUTING // NIGHT PROTOCOL';
         notifyListeners();
 
@@ -2439,37 +2484,37 @@ Mastering the boundless road.
             ? await RoutineAutomationService.instance.executeMorningRoutine()
             : await RoutineAutomationService.instance.executeEveningRoutine();
 
-        _lastJarvisSpeech = briefing;
-        _phase = JarvisPhase.speaking;
+        _lastDoomSpeech = briefing;
+        _phase = DoomPhase.speaking;
         notifyListeners();
         await _voice.speak(briefing);
         break;
 
-      case JarvisIntentType.finance:
-        _phase = JarvisPhase.thinking;
+      case DoomIntentType.finance:
+        _phase = DoomPhase.thinking;
         _statusMessage = 'COMPUTING // FINANCIAL TELEMETRY';
         notifyListeners();
 
         final quote = await FinanceTrackingService.instance.getQuoteForQuery(trimmed);
-        _lastJarvisSpeech = quote;
-        _phase = JarvisPhase.speaking;
+        _lastDoomSpeech = quote;
+        _phase = DoomPhase.speaking;
         notifyListeners();
         await _voice.speak(quote);
         break;
 
-      case JarvisIntentType.sports:
-        _phase = JarvisPhase.thinking;
+      case DoomIntentType.sports:
+        _phase = DoomPhase.thinking;
         _statusMessage = 'COMPUTING // SPORTS FIXTURES';
         notifyListeners();
 
         final update = await SportsService.instance.getSportsUpdate(trimmed);
-        _lastJarvisSpeech = update;
-        _phase = JarvisPhase.speaking;
+        _lastDoomSpeech = update;
+        _phase = DoomPhase.speaking;
         notifyListeners();
         await _voice.speak(update);
         break;
 
-      case JarvisIntentType.todo:
+      case DoomIntentType.todo:
         final lower = trimmed.toLowerCase();
         if (lower.startsWith('add ') || lower.contains('add task') || lower.contains('add to')) {
           var taskText = trimmed
@@ -2477,23 +2522,23 @@ Mastering the boundless road.
               .trim();
           if (taskText.isEmpty) taskText = 'Review task';
           await TodoService.instance.addTask(taskText);
-          final reply = 'I have added "$taskText" to your to-do agenda, sir. Anything else?';
-          _lastJarvisSpeech = reply;
-          _phase = JarvisPhase.speaking;
+          final reply = 'I have added "$taskText" to your to-do agenda, my liege. Anything else?';
+          _lastDoomSpeech = reply;
+          _phase = DoomPhase.speaking;
           _statusMessage = 'TODO ITEM RECORDED';
           notifyListeners();
           await _voice.speak(reply);
         } else {
           final reply = TodoService.instance.getPendingTasksSpoken();
-          _lastJarvisSpeech = reply;
-          _phase = JarvisPhase.speaking;
+          _lastDoomSpeech = reply;
+          _phase = DoomPhase.speaking;
           _statusMessage = 'TASK AGENDA';
           notifyListeners();
           await _voice.speak(reply);
         }
         break;
 
-      case JarvisIntentType.notes:
+      case DoomIntentType.notes:
         final lower = trimmed.toLowerCase();
         if (lower.startsWith('take a note') || lower.startsWith('note down') || lower.startsWith('write a note')) {
           var noteContent = trimmed
@@ -2504,23 +2549,23 @@ Mastering the boundless road.
             title: 'Voice Note ${DateTime.now().month}/${DateTime.now().day}',
             content: noteContent,
           );
-          final reply = 'Note saved in your personal knowledge base, sir: "$noteContent".';
-          _lastJarvisSpeech = reply;
-          _phase = JarvisPhase.speaking;
+          final reply = 'Note saved in your personal knowledge base, my liege: "$noteContent".';
+          _lastDoomSpeech = reply;
+          _phase = DoomPhase.speaking;
           _statusMessage = 'KNOWLEDGE RECORD SAVED';
           notifyListeners();
           await _voice.speak(reply);
         } else {
           final reply = NotesKnowledgeService.instance.searchNotesSpoken(trimmed);
-          _lastJarvisSpeech = reply;
-          _phase = JarvisPhase.speaking;
+          _lastDoomSpeech = reply;
+          _phase = DoomPhase.speaking;
           _statusMessage = 'KNOWLEDGE RETRIEVAL';
           notifyListeners();
           await _voice.speak(reply);
         }
         break;
 
-      case JarvisIntentType.calendar:
+      case DoomIntentType.calendar:
         final lower = trimmed.toLowerCase();
         if (lower.startsWith('remind me to ') || lower.startsWith('set a reminder for ')) {
           final reminderText = trimmed
@@ -2531,23 +2576,23 @@ Mastering the boundless road.
             dateTime: DateTime.now().add(const Duration(hours: 1)),
             isReminder: true,
           );
-          final reply = 'I have set a reminder for "$reminderText", sir.';
-          _lastJarvisSpeech = reply;
-          _phase = JarvisPhase.speaking;
+          final reply = 'I have set a reminder for "$reminderText", my liege.';
+          _lastDoomSpeech = reply;
+          _phase = DoomPhase.speaking;
           _statusMessage = 'REMINDER SCHEDULED';
           notifyListeners();
           await _voice.speak(reply);
         } else {
           final reply = CalendarReminderService.instance.getTodayBriefingSpoken();
-          _lastJarvisSpeech = reply;
-          _phase = JarvisPhase.speaking;
+          _lastDoomSpeech = reply;
+          _phase = DoomPhase.speaking;
           _statusMessage = 'CALENDAR SCHEDULE';
           notifyListeners();
           await _voice.speak(reply);
         }
         break;
 
-      case JarvisIntentType.email:
+      case DoomIntentType.email:
         final lowerEmail = trimmed.toLowerCase();
         final isInboxCheck = lowerEmail.contains('read') ||
             lowerEmail.contains('check') ||
@@ -2561,17 +2606,17 @@ Mastering the boundless road.
           emailReply = await InboxService.instance.getEmailSummary();
         } else {
           final triage = await EmailTriageService.instance.triageEmail(trimmed);
-          emailReply = '${triage.summary} Priority is flagged as ${triage.priority.name}. Would you like me to open a draft reply for you, sir?';
+          emailReply = '${triage.summary} Priority is flagged as ${triage.priority.name}. Would you like me to open a draft reply for you, my liege?';
         }
 
-        _lastJarvisSpeech = emailReply;
-        _phase = JarvisPhase.speaking;
+        _lastDoomSpeech = emailReply;
+        _phase = DoomPhase.speaking;
         _statusMessage = 'EMAIL INBOX PROCESSED';
         notifyListeners();
         await _voice.speak(emailReply);
         break;
 
-      case JarvisIntentType.message:
+      case DoomIntentType.message:
         final lowerMsg = trimmed.toLowerCase();
         final isSmsCheck = lowerMsg.contains('read') ||
             lowerMsg.contains('check') ||
@@ -2583,16 +2628,16 @@ Mastering the boundless road.
 
         if (isSmsCheck) {
           final smsReply = await InboxService.instance.getSmsSummary();
-          _lastJarvisSpeech = smsReply;
-          _phase = JarvisPhase.speaking;
+          _lastDoomSpeech = smsReply;
+          _phase = DoomPhase.speaking;
           _statusMessage = 'SMS INBOX PROCESSED';
           notifyListeners();
           await _voice.speak(smsReply);
         } else {
           final draftText = await MessageDraftingService.instance.draftMessageContent(prompt: trimmed);
-          final reply = 'I have prepared this message draft for you, sir: "$draftText". Would you like me to dispatch it?';
-          _lastJarvisSpeech = reply;
-          _phase = JarvisPhase.speaking;
+          final reply = 'I have prepared this message draft for you, my liege: "$draftText". Would you like me to dispatch it?';
+          _lastDoomSpeech = reply;
+          _phase = DoomPhase.speaking;
           _statusMessage = 'MESSAGE DRAFT PREPARED';
           notifyListeners();
           await _voice.speak(reply);
@@ -2606,13 +2651,13 @@ Mastering the boundless road.
         }
         break;
 
-      case JarvisIntentType.vision:
+      case DoomIntentType.vision:
         final isScreen = trimmed.toLowerCase().contains('screen');
         final ack = isScreen
-            ? 'Scanning active screen elements, sir.'
-            : 'Jarvis Eye optical sensors engaged, sir. Inspecting the subject now.';
-        _lastJarvisSpeech = ack;
-        _phase = JarvisPhase.speaking;
+            ? 'Scanning active screen elements, my liege.'
+            : 'Doom Eye optical sensors engaged, my liege. Inspecting the subject now.';
+        _lastDoomSpeech = ack;
+        _phase = DoomPhase.speaking;
         _statusMessage = 'OPTICAL SENSORS ACTIVE';
         notifyListeners();
         await _voice.speak(ack);
@@ -2621,80 +2666,80 @@ Mastering the boundless road.
             ? await ProactiveAgentService.instance.analyzeCurrentScreen(userQuestion: trimmed)
             : (await VisionPerceptionService.instance.inspectOpticalSnapshot(customPrompt: trimmed)).spokenSummary;
 
-        _lastJarvisSpeech = analysis;
-        _phase = JarvisPhase.speaking;
+        _lastDoomSpeech = analysis;
+        _phase = DoomPhase.speaking;
         _statusMessage = 'OPTICAL SCAN COMPLETE';
         notifyListeners();
         await _voice.speak(analysis);
         break;
 
-      case JarvisIntentType.smartHome:
-        _phase = JarvisPhase.thinking;
+      case DoomIntentType.smartHome:
+        _phase = DoomPhase.thinking;
         _statusMessage = 'SMART HOME IOT // DISPATCHING';
         notifyListeners();
 
         final reply = await SmartHomeService.instance.handleVoiceCommand(trimmed);
-        _lastJarvisSpeech = reply;
-        _phase = JarvisPhase.speaking;
+        _lastDoomSpeech = reply;
+        _phase = DoomPhase.speaking;
         _statusMessage = 'SMART HOME ACTIVE';
         notifyListeners();
         await _voice.speak(reply);
         break;
 
-      case JarvisIntentType.commute:
-        _phase = JarvisPhase.thinking;
+      case DoomIntentType.commute:
+        _phase = DoomPhase.thinking;
         _statusMessage = 'COMPUTING // COMMUTE & TRAFFIC TELEMETRY';
         notifyListeners();
 
         final commute = await CommuteTrafficService.instance.checkCommute(destination: intent.toolArg);
-        _lastJarvisSpeech = commute.spokenSummary;
-        _phase = JarvisPhase.speaking;
+        _lastDoomSpeech = commute.spokenSummary;
+        _phase = DoomPhase.speaking;
         _statusMessage = 'COMMUTE REPORT';
         notifyListeners();
         await _voice.speak(commute.spokenSummary);
         break;
 
-      case JarvisIntentType.macro:
+      case DoomIntentType.macro:
         final lowerMacro = trimmed.toLowerCase();
         if (lowerMacro.startsWith('stop recording') || lowerMacro.startsWith('save macro')) {
           final skill = await MacroRecorderService.instance.stopRecording();
           final reply = skill != null
-              ? 'Macro "${skill.goal}" saved and codified into AGENT.md, sir.'
-              : 'Macro recording concluded, sir.';
-          _lastJarvisSpeech = reply;
-          _phase = JarvisPhase.speaking;
+              ? 'Macro "${skill.goal}" saved and codified into AGENT.md, my liege.'
+              : 'Macro recording concluded, my liege.';
+          _lastDoomSpeech = reply;
+          _phase = DoomPhase.speaking;
           notifyListeners();
           await _voice.speak(reply);
         } else if (lowerMacro.startsWith('run macro') || lowerMacro.startsWith('replay macro')) {
           final macroName = trimmed.replaceFirst(RegExp(r'^(run|replay)\s+macro\s+', caseSensitive: false), '').trim();
           final match = await SkillMemoryService.instance.findMatch(macroName);
           if (match != null) {
-            final reply = 'Replaying macro "${match.goal}", sir.';
-            _lastJarvisSpeech = reply;
-            _phase = JarvisPhase.speaking;
+            final reply = 'Replaying macro "${match.goal}", my liege.';
+            _lastDoomSpeech = reply;
+            _phase = DoomPhase.speaking;
             notifyListeners();
             await _voice.speak(reply);
             await MacroRecorderService.instance.replaySkill(match);
           } else {
-            final reply = 'No matching macro found for "$macroName", sir.';
-            _lastJarvisSpeech = reply;
-            _phase = JarvisPhase.speaking;
+            final reply = 'No matching macro found for "$macroName", my liege.';
+            _lastDoomSpeech = reply;
+            _phase = DoomPhase.speaking;
             notifyListeners();
             await _voice.speak(reply);
           }
         } else {
           final goal = intent.toolArg ?? 'Custom Task';
           await MacroRecorderService.instance.startRecording(goal);
-          final reply = 'Macro recording started for "$goal", sir. Perform your actions, then say "save macro".';
-          _lastJarvisSpeech = reply;
-          _phase = JarvisPhase.speaking;
+          final reply = 'Macro recording started for "$goal", my liege. Perform your actions, then say "save macro".';
+          _lastDoomSpeech = reply;
+          _phase = DoomPhase.speaking;
           notifyListeners();
           await _voice.speak(reply);
         }
         break;
 
-      case JarvisIntentType.airGestures:
-        _phase = JarvisPhase.thinking;
+      case DoomIntentType.airGestures:
+        _phase = DoomPhase.thinking;
         _statusMessage = 'AIR GESTURES SENSORY MATRIX';
         notifyListeners();
         final raw = (intent.toolArg ?? trimmed).toLowerCase();
@@ -2705,54 +2750,54 @@ Mastering the boundless road.
         String gestureReply;
         if (isOff) {
           await AirGestureService.instance.stop();
-          gestureReply = 'Iron Man zero-touch air gesture sensors disengaged, sir.';
+          gestureReply = 'Doctor Doom zero-touch air gesture sensors disengaged, my liege.';
         } else {
           await AirGestureService.instance.start();
           gestureReply =
-              'Zero-touch air gestures engaged, sir. Wave over the screen to skip tracks, hover palm to pause, or double wave for instant screenshot.';
+              'Zero-touch air gestures engaged, my liege. Wave over the screen to skip tracks, hover palm to pause, or double wave for instant screenshot.';
         }
-        _lastJarvisSpeech = gestureReply;
-        _phase = JarvisPhase.speaking;
+        _lastDoomSpeech = gestureReply;
+        _phase = DoomPhase.speaking;
         notifyListeners();
         await _voice.speak(gestureReply);
         break;
 
-      case JarvisIntentType.chargingTelemetry:
-        _phase = JarvisPhase.thinking;
-        _statusMessage = 'ARC REACTOR CHARGING TELEMETRY';
+      case DoomIntentType.chargingTelemetry:
+        _phase = DoomPhase.thinking;
+        _statusMessage = 'DOOM REACTOR CHARGING TELEMETRY';
         notifyListeners();
         ChargingTelemetryService.instance.showCinematicHud.value = true;
         final chargingReport = await ChargingTelemetryService.instance.getSpokenTelemetry();
-        _lastJarvisSpeech = chargingReport;
-        _phase = JarvisPhase.speaking;
+        _lastDoomSpeech = chargingReport;
+        _phase = DoomPhase.speaking;
         notifyListeners();
         await _voice.speak(chargingReport);
         break;
 
-      case JarvisIntentType.polyglotDiplomat:
-        _phase = JarvisPhase.thinking;
+      case DoomIntentType.polyglotDiplomat:
+        _phase = DoomPhase.thinking;
         _statusMessage = 'POLYGLOT DIPLOMAT // TRANSLATION';
         notifyListeners();
         _showModalSafely(const PolyglotDiplomatDialog());
         const transAck =
-            'Polyglot Diplomat initialized, sir. Ready for real-time diplomatic translation.';
-        _lastJarvisSpeech = transAck;
-        _phase = JarvisPhase.speaking;
+            'Polyglot Diplomat initialized, my liege. Ready for real-time diplomatic translation.';
+        _lastDoomSpeech = transAck;
+        _phase = DoomPhase.speaking;
         notifyListeners();
         await _voice.speak(transAck);
         break;
 
-      case JarvisIntentType.codeBlack:
-        _phase = JarvisPhase.thinking;
+      case DoomIntentType.codeBlack:
+        _phase = DoomPhase.thinking;
         _statusMessage = 'CODE BLACK // HARDWARE LOCKOUT';
         notifyListeners();
         await CodeBlackService.instance.arm();
-        _phase = JarvisPhase.idle;
+        _phase = DoomPhase.idle;
         notifyListeners();
         break;
 
-      case JarvisIntentType.floatingCopilot:
-        _phase = JarvisPhase.thinking;
+      case DoomIntentType.floatingCopilot:
+        _phase = DoomPhase.thinking;
         _statusMessage = 'HOLOGRAPHIC FLOATING CO-PILOT';
         notifyListeners();
         final rawCopilot = (intent.toolArg ?? trimmed).toLowerCase();
@@ -2763,95 +2808,95 @@ Mastering the boundless road.
         String copilotReply;
         if (isHide) {
           await FloatingCopilotService.instance.hideOverlay();
-          copilotReply = 'Floating co-pilot dismissed, sir.';
+          copilotReply = 'Floating co-pilot dismissed, my liege.';
         } else {
           await FloatingCopilotService.instance.activateOverlay();
           copilotReply =
-              'Holographic floating co-pilot active, sir. Hovering over active applications with live screen context triage.';
+              'Holographic floating co-pilot active, my liege. Hovering over active applications with live screen context triage.';
         }
-        _lastJarvisSpeech = copilotReply;
-        _phase = JarvisPhase.speaking;
+        _lastDoomSpeech = copilotReply;
+        _phase = DoomPhase.speaking;
         notifyListeners();
         await _voice.speak(copilotReply);
         break;
 
-      case JarvisIntentType.airspaceRadar:
-        _phase = JarvisPhase.thinking;
+      case DoomIntentType.airspaceRadar:
+        _phase = DoomPhase.thinking;
         _statusMessage = 'AIRSPACE & SATELLITE RADAR';
         notifyListeners();
         _showModalSafely(const AirspaceRadarDialog());
         final radarReport = await AirspaceRadarService.instance.getSpokenAirspaceReport();
-        _lastJarvisSpeech = radarReport;
-        _phase = JarvisPhase.speaking;
+        _lastDoomSpeech = radarReport;
+        _phase = DoomPhase.speaking;
         notifyListeners();
         await _voice.speak(radarReport);
         break;
 
-      case JarvisIntentType.multiTaskDump:
-        _phase = JarvisPhase.thinking;
+      case DoomIntentType.multiTaskDump:
+        _phase = DoomPhase.thinking;
         _statusMessage = 'MULTI-TASK DECOUPLER';
         notifyListeners();
         final decoupledReport = await MultiTaskDecouplerService.instance.processBrainDump(trimmed);
-        _lastJarvisSpeech = decoupledReport;
-        _phase = JarvisPhase.speaking;
+        _lastDoomSpeech = decoupledReport;
+        _phase = DoomPhase.speaking;
         notifyListeners();
         await _voice.speak(decoupledReport);
         break;
 
-      case JarvisIntentType.opticalSolver:
-        _phase = JarvisPhase.thinking;
+      case DoomIntentType.opticalSolver:
+        _phase = DoomPhase.thinking;
         _statusMessage = 'REAL-TIME OPTICAL HUD SOLVER';
         notifyListeners();
         _showModalSafely(const OpticalSolverDialog());
         final solveResult =
             await OpticalSolverService.instance.pointAndSolve(customQuery: trimmed);
-        _lastJarvisSpeech = solveResult.spokenSummary;
-        _phase = JarvisPhase.speaking;
+        _lastDoomSpeech = solveResult.spokenSummary;
+        _phase = DoomPhase.speaking;
         notifyListeners();
         await _voice.speak(solveResult.spokenSummary);
         break;
 
-      case JarvisIntentType.networkAudit:
-        _phase = JarvisPhase.thinking;
+      case DoomIntentType.networkAudit:
+        _phase = DoomPhase.thinking;
         _statusMessage = 'NETWORK SECURITY AUDIT';
         notifyListeners();
         _showModalSafely(const NetworkAuditDialog());
         final netReport = await NetworkAuditService.instance.getSpokenAuditReport();
-        _lastJarvisSpeech = netReport;
-        _phase = JarvisPhase.speaking;
+        _lastDoomSpeech = netReport;
+        _phase = DoomPhase.speaking;
         notifyListeners();
         await _voice.speak(netReport);
         break;
 
-      case JarvisIntentType.multistep:
-        final ack = 'Initiating multi-step execution protocol for you, sir.';
-        _lastJarvisSpeech = ack;
-        _phase = JarvisPhase.speaking;
+      case DoomIntentType.multistep:
+        final ack = 'Initiating multi-step execution protocol for you, my liege.';
+        _lastDoomSpeech = ack;
+        _phase = DoomPhase.speaking;
         _statusMessage = 'MULTI-STEP PROTOCOL';
         notifyListeners();
         await _voice.speak(ack);
 
         final steps = await ProactiveAgentService.instance.planMultiStepGoal(trimmed);
-        final planSpoken = 'I have broken down this goal into ${steps.length} sequential steps, sir: ${steps.join("; ")}. Commencing first step now.';
-        _lastJarvisSpeech = planSpoken;
+        final planSpoken = 'I have broken down this goal into ${steps.length} sequential steps, my liege: ${steps.join("; ")}. Commencing first step now.';
+        _lastDoomSpeech = planSpoken;
         notifyListeners();
         await _voice.speak(planSpoken);
         break;
 
-      case JarvisIntentType.system:
+      case DoomIntentType.system:
         await _handleSystemCommand(intent.systemCommand ?? '', intent.spoken);
         break;
 
-      case JarvisIntentType.action:
+      case DoomIntentType.action:
         final goal = intent.actionGoal ?? trimmed;
 
         // Foundation: Permission system check before risky actions
         if (SettingsService.instance.confirmRiskyActions) {
           final assessment = SecurityAlertService.instance.evaluateActionRisk(goal);
           if (assessment.requiresConfirmation) {
-            final confirmPrompt = 'Sir, this action involves high-risk operations: ${assessment.reason}. Do you confirm execution?';
-            _lastJarvisSpeech = confirmPrompt;
-            _phase = JarvisPhase.speaking;
+            final confirmPrompt = 'My liege, this action involves high-risk operations: ${assessment.reason}. Do you confirm execution?';
+            _lastDoomSpeech = confirmPrompt;
+            _phase = DoomPhase.speaking;
             _statusMessage = 'CONFIRMATION REQUIRED // HIGH RISK';
             notifyListeners();
             await _voice.speak(confirmPrompt);
@@ -2863,9 +2908,9 @@ Mastering the boundless road.
         _currentTaskGoal = goal;
         final ack = intent.spoken.isNotEmpty
             ? intent.spoken
-            : 'Right away, sir. I will take care of that on your device right now.';
-        _lastJarvisSpeech = ack;
-        _phase = JarvisPhase.speaking;
+            : 'Right away, my liege. I will take care of that on your device right now.';
+        _lastDoomSpeech = ack;
+        _phase = DoomPhase.speaking;
         _statusMessage = 'PROTOCOL ENGAGED // $goal'.toUpperCase();
         notifyListeners();
 
@@ -2873,47 +2918,47 @@ Mastering the boundless road.
         await _voice.speak(ack);
 
         // 2. Execute automation task on device
-        _phase = JarvisPhase.executing;
+        _phase = DoomPhase.executing;
         notifyListeners();
         final status = await _executor.executeTask(goal);
 
         // 3. Deliver completion with caring follow-up
-        _phase = JarvisPhase.speaking;
+        _phase = DoomPhase.speaking;
         if (status == TaskStatus.success) {
-          const successSpeech = 'I have completed that task for you, sir. Is there anything else you need?';
-          _lastJarvisSpeech = successSpeech;
+          const successSpeech = 'I have completed that task for you, my liege. Is there anything else you need?';
+          _lastDoomSpeech = successSpeech;
           _statusMessage = 'PROTOCOL FINISHED // SUCCESS';
           notifyListeners();
           await _voice.speak(successSpeech);
         } else if (status == TaskStatus.cancelled) {
-          const cancelledSpeech = 'The task was cancelled, sir. What would you like me to do instead?';
-          _lastJarvisSpeech = cancelledSpeech;
+          const cancelledSpeech = 'The task was cancelled, my liege. What would you like me to do instead?';
+          _lastDoomSpeech = cancelledSpeech;
           _statusMessage = 'PROTOCOL CANCELLED';
           notifyListeners();
           await _voice.speak(cancelledSpeech);
         } else {
           const failedSpeech =
-              'I encountered an obstruction with that task on the screen, sir. Would you like me to try again?';
-          _lastJarvisSpeech = failedSpeech;
+              'I encountered an obstruction with that task on the screen, my liege. Would you like me to try again?';
+          _lastDoomSpeech = failedSpeech;
           _statusMessage = 'PROTOCOL FAILED';
           notifyListeners();
           await _voice.speak(failedSpeech);
         }
         break;
 
-      case JarvisIntentType.chat:
+      case DoomIntentType.chat:
         String chatAnswer = intent.spoken;
         if (chatAnswer.trim().isEmpty ||
             chatAnswer.length < 25 ||
             chatAnswer.toLowerCase().contains('at your service') ||
             chatAnswer.toLowerCase().contains('what would you like me to do')) {
-          _phase = JarvisPhase.thinking;
+          _phase = DoomPhase.thinking;
           _statusMessage = 'PROCESSING // NEURAL CORE';
           notifyListeners();
           chatAnswer = await _ai.chat(message: trimmed, history: _dialogHistory);
         }
-        _lastJarvisSpeech = chatAnswer;
-        _phase = JarvisPhase.speaking;
+        _lastDoomSpeech = chatAnswer;
+        _phase = DoomPhase.speaking;
         _statusMessage = 'VOCAL RESPONSE COMPLETE';
         notifyListeners();
         await _voice.speak(chatAnswer);
@@ -2921,7 +2966,7 @@ Mastering the boundless road.
     }
 
     // Persist conversation turn and auto-extract user preferences/facts across sessions
-    unawaited(ConversationalMemoryService.instance.recordTurn(trimmed, _lastJarvisSpeech));
+    unawaited(ConversationalMemoryService.instance.recordTurn(trimmed, _lastDoomSpeech));
 
     // Follow-up hands-free continuous listening
     await _startFollowUpListening();
@@ -2929,8 +2974,8 @@ Mastering the boundless road.
 
   Future<void> _handleSystemCommand(String cmd, String spoken) async {
     final speech = spoken.isNotEmpty ? spoken : PersonalityService.instance.getGeneralAck();
-    _lastJarvisSpeech = speech;
-    _phase = JarvisPhase.speaking;
+    _lastDoomSpeech = speech;
+    _phase = DoomPhase.speaking;
     _statusMessage = 'SYSTEM OVERRIDE // $cmd'.toUpperCase();
     notifyListeners();
 
@@ -2991,7 +3036,7 @@ Mastering the boundless road.
         }
       }
     } catch (e) {
-      debugPrint('[JarvisService] YouTube top video lookup error: $e');
+      debugPrint('[DoomService] YouTube top video lookup error: $e');
     }
     return null;
   }

@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'hermes_evolution_service.dart';
+import 'doom_evolution_service.dart';
 
 /// A remembered fact or user preference that persists across sessions.
 class MemoryFact {
@@ -44,8 +44,8 @@ class ConversationalMemoryService extends ChangeNotifier {
   static final ConversationalMemoryService instance =
       ConversationalMemoryService._();
 
-  static const _factsKey = 'jarvis_memory_facts_v1';
-  static const _historyKey = 'jarvis_memory_history_v1';
+  static const _factsKey = 'doom_memory_facts_v1';
+  static const _historyKey = 'doom_memory_history_v1';
   static const _maxHistoryMessages = 20;
 
   final List<MemoryFact> _facts = [];
@@ -179,7 +179,7 @@ class ConversationalMemoryService extends ChangeNotifier {
     _facts.insert(0, newFact);
     await _persistFacts();
     try {
-      HermesEvolutionService.instance.evolveContext().catchError((_) {});
+      DoomEvolutionService.instance.evolveContext().catchError((_) {});
     } catch (_) {}
     return newFact;
   }
@@ -190,7 +190,7 @@ class ConversationalMemoryService extends ChangeNotifier {
     _facts.removeWhere((f) => f.id == id);
     await _persistFacts();
     try {
-      HermesEvolutionService.instance.evolveContext().catchError((_) {});
+      DoomEvolutionService.instance.evolveContext().catchError((_) {});
     } catch (_) {}
   }
 

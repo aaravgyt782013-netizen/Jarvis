@@ -144,12 +144,12 @@ class CommuteTrafficService extends ChangeNotifier {
         final meetStr = timeFmt.format(targetArrivalTime);
         final title = meetingTitle ?? 'your appointment';
 
-        spoken = 'Sir, your scheduled event "$title" is at $meetStr. Travel time to $end is estimated at $adjustedMinutes minutes with ${severity.name} traffic conditions. I advise departing by $depStr.';
+        spoken = 'My liege, your scheduled event "$title" is at $meetStr. Travel time to $end is estimated at $adjustedMinutes minutes with ${severity.name} traffic conditions. I advise departing by $depStr.';
         if (isUrgent) {
           spoken += ' That gives you approximately ${departureTime.difference(now).inMinutes.clamp(1, 15)} minutes before departure.';
         }
       } else {
-        spoken = 'The commute from $start to $end is approximately $distKm kilometers, taking about $adjustedMinutes minutes with ${severity.name} traffic, sir.';
+        spoken = 'The commute from $start to $end is approximately $distKm kilometers, taking about $adjustedMinutes minutes with ${severity.name} traffic, my liege.';
       }
 
       final status = CommuteStatus(
@@ -178,7 +178,7 @@ class CommuteTrafficService extends ChangeNotifier {
         durationMinutes: 24,
         distanceKm: 12.5,
         trafficSeverity: TrafficSeverity.clear,
-        spokenSummary: 'Commute to $end is estimated at 24 minutes under nominal traffic conditions, sir.',
+        spokenSummary: 'Commute to $end is estimated at 24 minutes under nominal traffic conditions, my liege.',
       );
       _lastStatus = status;
       notifyListeners();
@@ -218,7 +218,7 @@ class CommuteTrafficService extends ChangeNotifier {
       );
       final res = await _client.get(
         uri,
-        headers: {'User-Agent': 'PrivateAgent-Jarvis/1.0'},
+        headers: {'User-Agent': 'DoomAgent-Doom/1.0'},
       ).timeout(const Duration(seconds: 4));
 
       if (res.statusCode == 200) {

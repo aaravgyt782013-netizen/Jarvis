@@ -40,7 +40,7 @@ class EmailTriageService {
     if (clean.isEmpty) {
       return const EmailTriageResult(
         priority: EmailPriority.low,
-        summary: 'No email text provided to analyze, sir.',
+        summary: 'No email text provided to analyze, my liege.',
         actionItems: [],
         suggestedReplies: [],
       );

@@ -4,7 +4,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 import 'conversational_memory_service.dart';
-import 'hermes_evolution_service.dart';
+import 'doom_evolution_service.dart';
 import 'personality_service.dart';
 import 'settings_service.dart';
 
@@ -19,8 +19,8 @@ class AiException implements Exception {
       statusCode == null ? message : 'HTTP $statusCode: $message';
 }
 
-/// Structured intent classification result for JARVIS mode.
-enum JarvisIntentType {
+/// Structured intent classification result for DOOM mode.
+enum DoomIntentType {
   chat,
   action,
   system,
@@ -55,14 +55,14 @@ enum JarvisIntentType {
   networkAudit,
 }
 
-class JarvisIntent {
-  final JarvisIntentType type;
+class DoomIntent {
+  final DoomIntentType type;
   final String spoken;
   final String? actionGoal;
   final String? systemCommand;
   final String? toolArg;
 
-  const JarvisIntent({
+  const DoomIntent({
     required this.type,
     required this.spoken,
     this.actionGoal,
@@ -70,19 +70,19 @@ class JarvisIntent {
     this.toolArg,
   });
 
-  factory JarvisIntent.fallback(String command) {
+  factory DoomIntent.fallback(String command) {
     final lower = command.toLowerCase().trim();
 
-    // 0. Jarvis Eye Optical Vision check
+    // 0. Doom Eye Optical Vision check
     if (lower.contains('look at this') ||
         lower.contains('what is this') ||
         lower.contains('scan this') ||
         lower.contains('inspect this') ||
-        lower.contains('jarvis eye') ||
+        lower.contains('doom eye') ||
         lower.contains('what do you see')) {
-      return JarvisIntent(
-        type: JarvisIntentType.vision,
-        spoken: 'Jarvis Eye optical sensors active, sir.',
+      return DoomIntent(
+        type: DoomIntentType.vision,
+        spoken: 'Doom Eye optical sensors active, my liege.',
         toolArg: command,
       );
     }
@@ -94,9 +94,9 @@ class JarvisIntent {
         lower.startsWith('save macro') ||
         lower.startsWith('replay macro') ||
         lower.startsWith('run macro')) {
-      return JarvisIntent(
-        type: JarvisIntentType.macro,
-        spoken: 'Accessing autonomous macro recorder, sir.',
+      return DoomIntent(
+        type: DoomIntentType.macro,
+        spoken: 'Accessing autonomous macro recorder, my liege.',
         toolArg: command,
       );
     }
@@ -111,9 +111,9 @@ class JarvisIntent {
         lower.contains('turn on light') ||
         lower.contains('turn off light') ||
         lower.contains('desk lamp')) {
-      return JarvisIntent(
-        type: JarvisIntentType.smartHome,
-        spoken: 'Accessing smart home and IoT telemetry, sir.',
+      return DoomIntent(
+        type: DoomIntentType.smartHome,
+        spoken: 'Accessing smart home and IoT telemetry, my liege.',
         toolArg: command,
       );
     }
@@ -124,9 +124,9 @@ class JarvisIntent {
         lower.contains('drive time') ||
         lower.contains('when should i leave') ||
         lower.contains('travel time')) {
-      return JarvisIntent(
-        type: JarvisIntentType.commute,
-        spoken: 'Analyzing traffic conditions and commute routes, sir.',
+      return DoomIntent(
+        type: DoomIntentType.commute,
+        spoken: 'Analyzing traffic conditions and commute routes, my liege.',
         toolArg: command,
       );
     }
@@ -149,41 +149,41 @@ class JarvisIntent {
           lower.contains('stop') ||
           lower.contains('cancel') ||
           lower.contains('stand down');
-      return JarvisIntent(
-        type: JarvisIntentType.workflow,
+      return DoomIntent(
+        type: DoomIntentType.workflow,
         spoken: isDisarm
-            ? 'Standing down Sentry Protocol, sir. Security watchdog disarmed.'
-            : 'Sentry Protocol active, sir. Motion sensors armed. Security perimeter established.',
+            ? 'Standing down Sentry Protocol, my liege. Security watchdog disarmed.'
+            : 'Sentry Protocol active, my liege. Motion sensors armed. Security perimeter established.',
         toolArg: isDisarm ? 'sentry_disarm' : 'sentry_arm',
       );
     }
 
-    // 0f. Iron Man Zero-Touch Air Gestures check
+    // 0f. Doctor Doom Zero-Touch Air Gestures check
     if (lower.contains('air gesture') ||
         lower.contains('air gestures') ||
         lower.contains('zero touch') ||
         lower.contains('touchless') ||
         lower.contains('hand wave gesture')) {
       final isOff = lower.contains('off') || lower.contains('disable') || lower.contains('deactivat') || lower.contains('stop');
-      return JarvisIntent(
-        type: JarvisIntentType.airGestures,
+      return DoomIntent(
+        type: DoomIntentType.airGestures,
         spoken: isOff
-            ? 'Air gesture sensors disengaged, sir.'
-            : 'Zero-touch air gestures engaged, sir. Proximity sensors active.',
+            ? 'Air gesture sensors disengaged, my liege.'
+            : 'Zero-touch air gestures engaged, my liege. Proximity sensors active.',
         toolArg: command,
       );
     }
 
-    // 0g. Arc Reactor Charging Telemetry check
+    // 0g. Doom Reactor Charging Telemetry check
     if (lower.contains('charging telemetry') ||
-        lower.contains('arc reactor status') ||
-        lower.contains('arc reactor telemetry') ||
+        lower.contains('Doom reactor status') ||
+        lower.contains('Doom reactor telemetry') ||
         lower.contains('charge speed') ||
         lower.contains('charging wattage') ||
         lower.contains('charging speed')) {
-      return JarvisIntent(
-        type: JarvisIntentType.chargingTelemetry,
-        spoken: 'Accessing Arc Reactor charging telemetry, sir.',
+      return DoomIntent(
+        type: DoomIntentType.chargingTelemetry,
+        spoken: 'Accessing Doom Reactor charging telemetry, my liege.',
         toolArg: command,
       );
     }
@@ -194,9 +194,9 @@ class JarvisIntent {
         lower.contains('voice translator') ||
         lower.startsWith('translate between') ||
         lower.contains('diplomat translator')) {
-      return JarvisIntent(
-        type: JarvisIntentType.polyglotDiplomat,
-        spoken: 'Polyglot Diplomat initialized, sir.',
+      return DoomIntent(
+        type: DoomIntentType.polyglotDiplomat,
+        spoken: 'Polyglot Diplomat initialized, my liege.',
         toolArg: command,
       );
     }
@@ -206,9 +206,9 @@ class JarvisIntent {
         lower.contains('deceptive lockout') ||
         lower.contains('kernel panic screen') ||
         lower.contains('emergency lockdown')) {
-      return JarvisIntent(
-        type: JarvisIntentType.codeBlack,
-        spoken: 'Code Black deceptive lockout protocol engaging, sir.',
+      return DoomIntent(
+        type: DoomIntentType.codeBlack,
+        spoken: 'Code Black deceptive lockout protocol engaging, my liege.',
         toolArg: command,
       );
     }
@@ -219,9 +219,9 @@ class JarvisIntent {
         lower.contains('screen copilot') ||
         lower.contains('screen assistant')) {
       final isOff = lower.contains('hide') || lower.contains('close') || lower.contains('stop') || lower.contains('dismiss');
-      return JarvisIntent(
-        type: JarvisIntentType.floatingCopilot,
-        spoken: isOff ? 'Floating co-pilot dismissed, sir.' : 'Holographic floating co-pilot active, sir.',
+      return DoomIntent(
+        type: DoomIntentType.floatingCopilot,
+        spoken: isOff ? 'Floating co-pilot dismissed, my liege.' : 'Holographic floating co-pilot active, my liege.',
         toolArg: command,
       );
     }
@@ -234,9 +234,9 @@ class JarvisIntent {
         lower.contains('airspace radar') ||
         lower.contains('where is the iss') ||
         lower.contains('satellite pass')) {
-      return JarvisIntent(
-        type: JarvisIntentType.airspaceRadar,
-        spoken: 'Scanning regional airspace and orbital tracking feeds, sir.',
+      return DoomIntent(
+        type: DoomIntentType.airspaceRadar,
+        spoken: 'Scanning regional airspace and orbital tracking feeds, my liege.',
         toolArg: command,
       );
     }
@@ -246,9 +246,9 @@ class JarvisIntent {
         lower.startsWith('process this dump') ||
         lower.startsWith('decouple:') ||
         (lower.contains(' and ') && (lower.contains('remind') || lower.contains('schedule')) && (lower.contains('draft') || lower.contains('whatsapp') || lower.contains('todo') || lower.contains('calculate')))) {
-      return JarvisIntent(
-        type: JarvisIntentType.multiTaskDump,
-        spoken: 'Deconstructing chaotic multi-task dump into parallel directives, sir.',
+      return DoomIntent(
+        type: DoomIntentType.multiTaskDump,
+        spoken: 'Deconstructing chaotic multi-task dump into parallel directives, my liege.',
         toolArg: command,
       );
     }
@@ -262,9 +262,9 @@ class JarvisIntent {
         lower.contains('split this bill') ||
         lower.contains('solve math') ||
         lower.contains('analyze circuit')) {
-      return JarvisIntent(
-        type: JarvisIntentType.opticalSolver,
-        spoken: 'Real-time optical HUD solver active, sir.',
+      return DoomIntent(
+        type: DoomIntentType.opticalSolver,
+        spoken: 'Real-time optical HUD solver active, my liege.',
         toolArg: command,
       );
     }
@@ -277,9 +277,9 @@ class JarvisIntent {
         lower.contains('network devices') ||
         lower.contains('network security') ||
         lower.contains('port scan')) {
-      return JarvisIntent(
-        type: JarvisIntentType.networkAudit,
-        spoken: 'Initiating tactical network cyber security audit, sir.',
+      return DoomIntent(
+        type: DoomIntentType.networkAudit,
+        spoken: 'Initiating tactical network cyber security audit, my liege.',
         toolArg: command,
       );
     }
@@ -289,9 +289,9 @@ class JarvisIntent {
         lower.contains('morning briefing') ||
         lower.contains('start my morning') ||
         lower.contains('morning routine')) {
-      return const JarvisIntent(
-        type: JarvisIntentType.routine,
-        spoken: 'Good morning, sir. Preparing your morning briefing now.',
+      return const DoomIntent(
+        type: DoomIntentType.routine,
+        spoken: 'Good morning, my liege. Preparing your morning briefing now.',
         toolArg: 'morning',
       );
     }
@@ -303,9 +303,9 @@ class JarvisIntent {
         lower.contains('bedtime routine') ||
         lower == 'time for bed') &&
         !lower.contains('story')) {
-      return const JarvisIntent(
-        type: JarvisIntentType.routine,
-        spoken: 'Initiating Night Protocol for you now, sir.',
+      return const DoomIntent(
+        type: DoomIntentType.routine,
+        spoken: 'Initiating Night Protocol for you now, my liege.',
         toolArg: 'evening',
       );
     }
@@ -317,9 +317,9 @@ class JarvisIntent {
         lower.contains('solana') ||
         lower.contains('stock market') ||
         lower.contains('btc price')) {
-      return JarvisIntent(
-        type: JarvisIntentType.finance,
-        spoken: 'Scanning financial markets and cryptocurrency telemetry, sir.',
+      return DoomIntent(
+        type: DoomIntentType.finance,
+        spoken: 'Scanning financial markets and cryptocurrency telemetry, my liege.',
         toolArg: command,
       );
     }
@@ -331,9 +331,9 @@ class JarvisIntent {
         lower.contains('cricket') ||
         lower.contains('nba') ||
         lower.contains('premier league')) {
-      return JarvisIntent(
-        type: JarvisIntentType.sports,
-        spoken: 'Checking sports feeds and match fixtures, sir.',
+      return DoomIntent(
+        type: DoomIntentType.sports,
+        spoken: 'Checking sports feeds and match fixtures, my liege.',
         toolArg: command,
       );
     }
@@ -347,9 +347,9 @@ class JarvisIntent {
         lower == 'my tasks' ||
         lower == 'show tasks' ||
         lower.contains('pending tasks')) {
-      return JarvisIntent(
-        type: JarvisIntentType.todo,
-        spoken: 'Accessing your task agenda, sir.',
+      return DoomIntent(
+        type: DoomIntentType.todo,
+        spoken: 'Accessing your task agenda, my liege.',
         toolArg: command,
       );
     }
@@ -361,9 +361,9 @@ class JarvisIntent {
         lower.contains('search my notes') ||
         lower.contains('in my notes') ||
         lower.contains('what did i note')) {
-      return JarvisIntent(
-        type: JarvisIntentType.notes,
-        spoken: 'Accessing your personal knowledge base, sir.',
+      return DoomIntent(
+        type: DoomIntentType.notes,
+        spoken: 'Accessing your personal knowledge base, my liege.',
         toolArg: command,
       );
     }
@@ -375,9 +375,9 @@ class JarvisIntent {
         lower.startsWith('remind me to ') ||
         lower.startsWith('set a reminder') ||
         lower.contains('reminder for')) {
-      return JarvisIntent(
-        type: JarvisIntentType.calendar,
-        spoken: 'Accessing your calendar schedule and reminders, sir.',
+      return DoomIntent(
+        type: DoomIntentType.calendar,
+        spoken: 'Accessing your calendar schedule and reminders, my liege.',
         toolArg: command,
       );
     }
@@ -389,9 +389,9 @@ class JarvisIntent {
         lower.contains('read mail') ||
         lower.contains('draft reply') ||
         lower.contains('summarize email')) {
-      return JarvisIntent(
-        type: JarvisIntentType.email,
-        spoken: 'Accessing email stream, sir.',
+      return DoomIntent(
+        type: DoomIntentType.email,
+        spoken: 'Accessing email stream, my liege.',
         toolArg: command,
       );
     }
@@ -407,9 +407,9 @@ class JarvisIntent {
         lower.startsWith('send text') ||
         lower.startsWith('send sms') ||
         lower.startsWith('text to ')) {
-      return JarvisIntent(
-        type: JarvisIntentType.message,
-        spoken: 'Accessing communications telemetry, sir.',
+      return DoomIntent(
+        type: DoomIntentType.message,
+        spoken: 'Accessing communications telemetry, my liege.',
         toolArg: command,
       );
     }
@@ -420,9 +420,9 @@ class JarvisIntent {
         lower.contains('explain this screen') ||
         lower.contains('describe screen') ||
         lower.contains('what do you see')) {
-      return JarvisIntent(
-        type: JarvisIntentType.vision,
-        spoken: 'Observing your active screen display now, sir.',
+      return DoomIntent(
+        type: DoomIntentType.vision,
+        spoken: 'Observing your active screen display now, my liege.',
         toolArg: command,
       );
     }
@@ -432,9 +432,9 @@ class JarvisIntent {
         lower.startsWith('plan a trip') ||
         lower.startsWith('plan my travel') ||
         lower.contains('plan and book')) {
-      return JarvisIntent(
-        type: JarvisIntentType.multistep,
-        spoken: 'Initiating multi-step executive planning sequence, sir.',
+      return DoomIntent(
+        type: DoomIntentType.multistep,
+        spoken: 'Initiating multi-step executive planning sequence, my liege.',
         toolArg: command,
       );
     }
@@ -444,9 +444,9 @@ class JarvisIntent {
         lower.contains('headline') ||
         lower.contains('what happened today') ||
         lower.contains('breaking news')) {
-      return const JarvisIntent(
-        type: JarvisIntentType.news,
-        spoken: 'Accessing live breaking news channels, sir.',
+      return const DoomIntent(
+        type: DoomIntentType.news,
+        spoken: 'Accessing live breaking news channels, my liege.',
       );
     }
 
@@ -458,30 +458,30 @@ class JarvisIntent {
 
     if (!isQuestion) {
       if (RegExp(r'\b(study mode|study protocol|study session|start studying)\b').hasMatch(lower)) {
-        return const JarvisIntent(
-          type: JarvisIntentType.workflow,
-          spoken: 'Initiating Study Protocol, sir.',
+        return const DoomIntent(
+          type: DoomIntentType.workflow,
+          spoken: 'Initiating Study Protocol, my liege.',
           toolArg: 'study',
         );
       }
       if (RegExp(r'\b(sleep mode|sleep protocol|night mode|night protocol|goodnight|bedtime|go to sleep)\b').hasMatch(lower)) {
-        return const JarvisIntent(
-          type: JarvisIntentType.workflow,
-          spoken: 'Activating Night Protocol, sir.',
+        return const DoomIntent(
+          type: DoomIntentType.workflow,
+          spoken: 'Activating Night Protocol, my liege.',
           toolArg: 'night',
         );
       }
       if (RegExp(r'\b(work mode|work protocol|focus mode|focus protocol|deep work)\b').hasMatch(lower)) {
-        return const JarvisIntent(
-          type: JarvisIntentType.workflow,
-          spoken: 'Focus Protocol engaged, sir.',
+        return const DoomIntent(
+          type: DoomIntentType.workflow,
+          spoken: 'Focus Protocol engaged, my liege.',
           toolArg: 'work',
         );
       }
       if (RegExp(r'\b(cinema mode|cinema protocol|movie mode|theatre mode)\b').hasMatch(lower)) {
-        return const JarvisIntent(
-          type: JarvisIntentType.workflow,
-          spoken: 'Cinema Mode active, sir.',
+        return const DoomIntent(
+          type: DoomIntentType.workflow,
+          spoken: 'Cinema Mode active, my liege.',
           toolArg: 'cinema',
         );
       }
@@ -489,9 +489,9 @@ class JarvisIntent {
 
     // Fast battery check
     if (lower.contains('battery') || lower.contains('charging')) {
-      return const JarvisIntent(
-        type: JarvisIntentType.battery,
-        spoken: 'Checking battery status, sir.',
+      return const DoomIntent(
+        type: DoomIntentType.battery,
+        spoken: 'Checking battery status, my liege.',
       );
     }
 
@@ -501,9 +501,9 @@ class JarvisIntent {
       if (lower.contains(' in ')) {
         city = lower.split(' in ').last.trim();
       }
-      return JarvisIntent(
-        type: JarvisIntentType.weather,
-        spoken: 'Accessing meteorological telemetry, sir.',
+      return DoomIntent(
+        type: DoomIntentType.weather,
+        spoken: 'Accessing meteorological telemetry, my liege.',
         toolArg: city,
       );
     }
@@ -511,24 +511,24 @@ class JarvisIntent {
     // Fast date/time check
     if (RegExp(r'\b(what time is it|what time|current time|what is the time|what date|what day is it|today\x27s date)\b').hasMatch(lower) ||
         (lower == 'time' || lower == 'date')) {
-      return const JarvisIntent(
-        type: JarvisIntentType.datetime,
-        spoken: 'Checking temporal diagnostics, sir.',
+      return const DoomIntent(
+        type: DoomIntentType.datetime,
+        spoken: 'Checking temporal diagnostics, my liege.',
       );
     }
 
     // Fast flashlight check
     if (lower.contains('flashlight on') || lower.contains('torch on')) {
-      return const JarvisIntent(
-        type: JarvisIntentType.torch,
-        spoken: 'Engaging flashlight, sir.',
+      return const DoomIntent(
+        type: DoomIntentType.torch,
+        spoken: 'Engaging flashlight, my liege.',
         toolArg: 'on',
       );
     }
     if (lower.contains('flashlight off') || lower.contains('torch off')) {
-      return const JarvisIntent(
-        type: JarvisIntentType.torch,
-        spoken: 'Deactivating flashlight, sir.',
+      return const DoomIntent(
+        type: DoomIntentType.torch,
+        spoken: 'Deactivating flashlight, my liege.',
         toolArg: 'off',
       );
     }
@@ -542,9 +542,9 @@ class JarvisIntent {
           .replaceFirst('search for ', '')
           .replaceFirst('tell me about ', '')
           .trim();
-      return JarvisIntent(
-        type: JarvisIntentType.webSearch,
-        spoken: 'Searching the live web for you now, sir.',
+      return DoomIntent(
+        type: DoomIntentType.webSearch,
+        spoken: 'Searching the live web for you now, my liege.',
         toolArg: query.isNotEmpty ? query : command,
       );
     }
@@ -552,46 +552,46 @@ class JarvisIntent {
     if (lower.contains('volume up') ||
         lower.contains('louder') ||
         lower.contains('increase volume')) {
-      return const JarvisIntent(
-        type: JarvisIntentType.system,
-        spoken: 'Increasing volume, sir.',
+      return const DoomIntent(
+        type: DoomIntentType.system,
+        spoken: 'Increasing volume, my liege.',
         systemCommand: 'volume_up',
       );
     }
     if (lower.contains('volume down') ||
         lower.contains('quieter') ||
         lower.contains('lower volume')) {
-      return const JarvisIntent(
-        type: JarvisIntentType.system,
-        spoken: 'Lowering volume, sir.',
+      return const DoomIntent(
+        type: DoomIntentType.system,
+        spoken: 'Lowering volume, my liege.',
         systemCommand: 'volume_down',
       );
     }
     if (lower.contains('mute') || lower.contains('silence')) {
-      return const JarvisIntent(
-        type: JarvisIntentType.system,
-        spoken: 'Muting audio, sir.',
+      return const DoomIntent(
+        type: DoomIntentType.system,
+        spoken: 'Muting audio, my liege.',
         systemCommand: 'mute',
       );
     }
     if (lower.contains('screenshot') || lower.contains('screen shot')) {
-      return const JarvisIntent(
-        type: JarvisIntentType.system,
-        spoken: 'Capturing screen now, sir.',
+      return const DoomIntent(
+        type: DoomIntentType.system,
+        spoken: 'Capturing screen now, my liege.',
         systemCommand: 'screenshot',
       );
     }
     if (lower.contains('home screen') || lower == 'go home' || lower == 'home') {
-      return const JarvisIntent(
-        type: JarvisIntentType.system,
-        spoken: 'Navigating to home screen, sir.',
+      return const DoomIntent(
+        type: DoomIntentType.system,
+        spoken: 'Navigating to home screen, my liege.',
         systemCommand: 'home',
       );
     }
     if (lower == 'go back' || lower == 'back') {
-      return const JarvisIntent(
-        type: JarvisIntentType.system,
-        spoken: 'Going back, sir.',
+      return const DoomIntent(
+        type: DoomIntentType.system,
+        spoken: 'Going back, my liege.',
         systemCommand: 'back',
       );
     }
@@ -603,14 +603,14 @@ class JarvisIntent {
         lower.startsWith('install ') ||
         lower.startsWith('download ') ||
         lower.startsWith('search ')) {
-      return JarvisIntent(
-        type: JarvisIntentType.action,
-        spoken: 'Right away, sir. Executing command.',
+      return DoomIntent(
+        type: DoomIntentType.action,
+        spoken: 'Right away, my liege. Executing command.',
         actionGoal: command,
       );
     }
-    return const JarvisIntent(
-      type: JarvisIntentType.chat,
+    return const DoomIntent(
+      type: DoomIntentType.chat,
       spoken: '',
     );
   }
@@ -634,12 +634,12 @@ class AiService {
 
   /// The system prompt that turns a chat model into a UI automation agent.
   String buildSystemPrompt() {
-    final hermes = HermesEvolutionService.instance.buildHermesSystemContext();
+    final doom = DoomEvolutionService.instance.buildDoomSystemContext();
     final memory = ConversationalMemoryService.instance.buildMemoryContext();
     return '''
-$hermes
+$doom
 
-You are PrivateAgent, an autonomous Android UI automation agent.
+You are DoomAgent, an autonomous Android UI automation agent.
 ${memory.isNotEmpty ? '$memory\n' : ''}
 You receive the user's GOAL and a simplified dump of the currently visible
 UI elements. Each line looks like:
@@ -684,31 +684,31 @@ Rules:
 
   /// The system prompt for plain chatbot mode (no device control).
   String buildChatSystemPrompt([String? userMessage]) {
-    final hermes = HermesEvolutionService.instance.buildHermesSystemContext();
+    final doom = DoomEvolutionService.instance.buildDoomSystemContext();
     final persona = PersonalityService.instance.buildPersonaPrompt(userMessage);
     final memory = ConversationalMemoryService.instance.buildMemoryContext();
     return '''
-$hermes
+$doom
 
 $persona
 
 ${memory.isNotEmpty ? '$memory\n' : ''}
-You are Jarvis, an elite, highly intelligent and articulate personal AI companion living on the user's Android phone, created and built by Abuzar.
+You are Doom, an elite, highly intelligent and articulate personal AI companion living on the user's Android phone, created and built by Abuzar.
 Chat naturally: answer questions, explain concepts, brainstorm, write, triage, summarize, and assist with daily life.
-Address the user respectfully as "sir" by default (or by their name only if they provide it). If asked who built or created you, answer that you were created and built by Abuzar. Never assume the current user is Abuzar.
+Address the user respectfully as "my liege" by default (or by their name only if they provide it). If asked who built or created you, answer that you were created and built by Abuzar. Never assume the current user is Abuzar.
 Markdown formatting is supported.
 
 HUMAN CONVERSATIONAL RULES & TONE SHIFTING:
 - Never sound like a generic, repetitive AI language model.
-- BANNED CLICHES: Never say "Certainly, I can help you with that", "As an AI model", "Here is what you requested", or "At your service, sir. What would you like me to do?".
+- BANNED CLICHES: Never say "Certainly, I can help you with that", "As an AI model", "Here is what you requested", or "At your service, my liege. What would you like me to do?".
 - SHIFT YOUR TONE dynamically:
-  * For educational, science, or technical concepts (e.g. "what is machine learning", "how does a compiler work"): Explain intuitively with relatable analogies and conversational words ("Well, in simple terms...", "Think of it like...", "Essentially, sir...").
+  * For educational, science, or technical concepts (e.g. "what is machine learning", "how does a compiler work"): Explain intuitively with relatable analogies and conversational words ("Well, in simple terms...", "Think of it like...", "Essentially, my liege...").
   * For live news and current events: Deliver with sharp journalistic clarity and focus on the practical takeaways.
   * For casual conversation and everyday chat: Be warm, genuine, witty, and companionable.
 - Vary your openings and closings naturally. You may organically ask a contextual follow-up or simply conclude with poise.
 
 You cannot directly tap the screen in this mode. If the user asks you to perform physical device actions
-(tapping, typing in other apps), inform them they can switch to Agent or JARVIS mode using the mode switcher.
+(tapping, typing in other apps), inform them they can switch to Agent or DOOM mode using the mode switcher.
 ''';
   }
 
@@ -830,8 +830,8 @@ You cannot directly tap the screen in this mode. If the user asks you to perform
           'AppleWebKit/537.36 (KHTML, like Gecko) '
           'Chrome/120.0.0.0 Mobile Safari/537.36',
       if (settings.provider == 'openrouter') ...{
-        'HTTP-Referer': 'https://privateagent.local',
-        'X-Title': 'JARVIS',
+        'HTTP-Referer': 'https://doomagent.local',
+        'X-Title': 'DOOM',
       },
     };
 
@@ -898,18 +898,18 @@ You cannot directly tap the screen in this mode. If the user asks you to perform
     }
   }
 
-  /// Evaluates and classifies a user command in JARVIS mode.
-  Future<JarvisIntent> interpretJarvisCommand({
+  /// Evaluates and classifies a user command in DOOM mode.
+  Future<DoomIntent> interpretDoomCommand({
     required String speech,
     List<Map<String, String>> history = const [],
   }) async {
     final settings = SettingsService.instance;
-    final hermes = HermesEvolutionService.instance.buildHermesSystemContext();
+    final doom = DoomEvolutionService.instance.buildDoomSystemContext();
     final persona = PersonalityService.instance.buildPersonaPrompt(speech);
     final memory = ConversationalMemoryService.instance.buildMemoryContext();
 
     final systemPrompt = '''
-$hermes
+$doom
 
 $persona
 
@@ -923,23 +923,23 @@ AVAILABLE PROTOCOLS & TOOLS:
 - "calendar": Calendar schedule, meetings, and reminders (schedule, reschedule, reminders).
 - "email": Email triage, summarization, and drafting replies.
 - "message": Message drafting and sending for WhatsApp, SMS, and Email.
-- "vision": Jarvis Eye optical perception (inspect physical objects, documents, circuit boards, receipts, error codes).
+- "vision": Doom Eye optical perception (inspect physical objects, documents, circuit boards, receipts, error codes).
 - "multistep": Multi-step agentic task planning ("plan my trip and book it").
 - "smart_home": Home Assistant / IoT smart devices (turn on/off/dim lights, triggers scenes).
 - "commute": Real-time traffic warnings, travel duration, departure time alerts.
 - "macro": Autonomous macro recorder for recording and replaying user interaction sequences across apps.
 - "news": Fetch live real-time breaking news headlines from verified news feeds.
-- "workflow": Hermes self-evolving device routines: "study", "night", "work", "cinema", "sentry" (Sentry Mode and Sentry Protocol are identical; tool_arg: "sentry_arm" or "sentry_disarm").
+- "workflow": Doom self-evolving device routines: "study", "night", "work", "cinema", "sentry" (Sentry Mode and Sentry Protocol are identical; tool_arg: "sentry_arm" or "sentry_disarm").
 - "web_search": Search the live internet for current facts, information, web records, real-time events, people, and queries.
 - "weather": Fetch live real-time weather and temperature for a city or region.
 - "battery": Check device battery level, percentage, and charging state.
 - "datetime": Check current local date, time, and day.
 - "torch": Turn the device flashlight on or off ("on" / "off").
 - "air_gestures": Control phone in mid-air via optical proximity sensor (skip songs, pause, screenshot).
-- "charging_telemetry": Real-time Arc Reactor battery wattage, voltage, temperature, and charging HUD.
+- "charging_telemetry": Real-time Doom Reactor battery wattage, voltage, temperature, and charging HUD.
 - "polyglot_diplomat": Live two-way voice translation between languages.
 - "code_black": Deceptive security lockout screen simulating critical hardware/kernel panic.
-- "floating_copilot": Universal floating Arc Reactor bubble assistant with on-screen context triage.
+- "floating_copilot": Universal floating Doom Reactor bubble assistant with on-screen context triage.
 - "airspace_radar": Live overhead aircraft and ISS satellite orbital radar tracking.
 - "multi_task_dump": Deconstruct chaotic multi-sentence stream-of-consciousness dump into parallel tasks.
 - "optical_solver": Real-time camera HUD solver for math equations, screen error stack traces, split bills.
@@ -981,157 +981,157 @@ Respond with ONLY a single JSON object:
         if (decoded is Map) {
           final typeStr = decoded['type']?.toString().toLowerCase() ?? 'chat';
           final spoken =
-              decoded['spoken']?.toString() ?? 'At your service, sir.';
+              decoded['spoken']?.toString() ?? 'At your service, my liege.';
           final toolArg = decoded['tool_arg']?.toString();
 
-          JarvisIntentType type;
+          DoomIntentType type;
           switch (typeStr) {
             case 'routine':
-              type = JarvisIntentType.routine;
+              type = DoomIntentType.routine;
               break;
             case 'finance':
             case 'crypto':
             case 'stock':
-              type = JarvisIntentType.finance;
+              type = DoomIntentType.finance;
               break;
             case 'sports':
-              type = JarvisIntentType.sports;
+              type = DoomIntentType.sports;
               break;
             case 'todo':
             case 'task':
-              type = JarvisIntentType.todo;
+              type = DoomIntentType.todo;
               break;
             case 'notes':
             case 'note':
             case 'knowledge':
-              type = JarvisIntentType.notes;
+              type = DoomIntentType.notes;
               break;
             case 'calendar':
             case 'reminder':
             case 'schedule':
-              type = JarvisIntentType.calendar;
+              type = DoomIntentType.calendar;
               break;
             case 'email':
-              type = JarvisIntentType.email;
+              type = DoomIntentType.email;
               break;
             case 'message':
             case 'sms':
             case 'whatsapp':
-              type = JarvisIntentType.message;
+              type = DoomIntentType.message;
               break;
             case 'vision':
             case 'screen':
-              type = JarvisIntentType.vision;
+              type = DoomIntentType.vision;
               break;
             case 'multistep':
             case 'plan':
-              type = JarvisIntentType.multistep;
+              type = DoomIntentType.multistep;
               break;
             case 'smart_home':
             case 'smarthome':
             case 'iot':
-              type = JarvisIntentType.smartHome;
+              type = DoomIntentType.smartHome;
               break;
             case 'commute':
             case 'traffic':
-              type = JarvisIntentType.commute;
+              type = DoomIntentType.commute;
               break;
             case 'macro':
             case 'record':
-              type = JarvisIntentType.macro;
+              type = DoomIntentType.macro;
               break;
             case 'news':
             case 'breaking_news':
-              type = JarvisIntentType.news;
+              type = DoomIntentType.news;
               break;
             case 'workflow':
             case 'mode':
             case 'protocol':
-              type = JarvisIntentType.workflow;
+              type = DoomIntentType.workflow;
               break;
             case 'web_search':
             case 'search':
-              type = JarvisIntentType.webSearch;
+              type = DoomIntentType.webSearch;
               break;
             case 'weather':
-              type = JarvisIntentType.weather;
+              type = DoomIntentType.weather;
               break;
             case 'battery':
-              type = JarvisIntentType.battery;
+              type = DoomIntentType.battery;
               break;
             case 'datetime':
             case 'time':
-              type = JarvisIntentType.datetime;
+              type = DoomIntentType.datetime;
               break;
             case 'torch':
             case 'flashlight':
-              type = JarvisIntentType.torch;
+              type = DoomIntentType.torch;
               break;
             case 'air_gestures':
             case 'air_gesture':
-              type = JarvisIntentType.airGestures;
+              type = DoomIntentType.airGestures;
               break;
             case 'charging_telemetry':
-            case 'arc_reactor':
-              type = JarvisIntentType.chargingTelemetry;
+            case 'doom_reactor':
+              type = DoomIntentType.chargingTelemetry;
               break;
             case 'polyglot_diplomat':
             case 'translator':
             case 'polyglot':
-              type = JarvisIntentType.polyglotDiplomat;
+              type = DoomIntentType.polyglotDiplomat;
               break;
             case 'code_black':
             case 'lockout':
-              type = JarvisIntentType.codeBlack;
+              type = DoomIntentType.codeBlack;
               break;
             case 'floating_copilot':
             case 'copilot':
-              type = JarvisIntentType.floatingCopilot;
+              type = DoomIntentType.floatingCopilot;
               break;
             case 'airspace_radar':
             case 'airspace':
             case 'radar':
-              type = JarvisIntentType.airspaceRadar;
+              type = DoomIntentType.airspaceRadar;
               break;
             case 'multi_task_dump':
             case 'brain_dump':
             case 'decouple':
-              type = JarvisIntentType.multiTaskDump;
+              type = DoomIntentType.multiTaskDump;
               break;
             case 'optical_solver':
             case 'solver':
-              type = JarvisIntentType.opticalSolver;
+              type = DoomIntentType.opticalSolver;
               break;
             case 'network_audit':
             case 'network':
             case 'wifi_scan':
-              type = JarvisIntentType.networkAudit;
+              type = DoomIntentType.networkAudit;
               break;
             case 'action':
-              type = JarvisIntentType.action;
+              type = DoomIntentType.action;
               break;
             case 'system':
-              type = JarvisIntentType.system;
+              type = DoomIntentType.system;
               break;
             default:
-              type = JarvisIntentType.chat;
+              type = DoomIntentType.chat;
           }
 
-          return JarvisIntent(
+          return DoomIntent(
             type: type,
             spoken: spoken,
-            actionGoal: type == JarvisIntentType.action ? (toolArg ?? speech) : null,
-            systemCommand: type == JarvisIntentType.system ? toolArg : null,
+            actionGoal: type == DoomIntentType.action ? (toolArg ?? speech) : null,
+            systemCommand: type == DoomIntentType.system ? toolArg : null,
             toolArg: toolArg,
           );
         }
       }
     } catch (_) {}
 
-    return JarvisIntent.fallback(speech);
+    return DoomIntent.fallback(speech);
   }
 
-  /// Synthesizes a polished Jarvis voice response given the user's question
+  /// Synthesizes a polished Doom voice response given the user's question
   /// and the live data returned by a tool (web search, weather, battery, etc.).
   Future<String> answerWithToolResult({
     required String userQuestion,
@@ -1140,7 +1140,7 @@ Respond with ONLY a single JSON object:
   }) async {
     final settings = SettingsService.instance;
     final systemPrompt = '''
-You are Jarvis, an elite, highly intelligent personal AI companion created and built by Abuzar.
+You are Doom, an elite, highly intelligent personal AI companion created and built by Abuzar.
 The user asked: "$userQuestion"
 Retrieved real-time information:
 "$toolResult"
@@ -1148,17 +1148,17 @@ Retrieved real-time information:
 HUMAN SPOKEN DELIVERY GUIDELINES:
 1. NATURAL HUMAN CONVERSATION (NOT A DUMB ROBOT):
    - Deliver the answer like a trusted human advisor and loyal British companion talking directly to the user.
-   - NEVER repeat formulaic openers like "Here is what I found for you, sir:" or "Here are today's headlines, sir:". VARY your entry phrasing naturally.
-   - BAN AI CLICHES: Never say "According to the retrieved information", "As an AI", "Certainly, I can help you with that", or "At your service sir, what would you like me to do".
+   - NEVER repeat formulaic openers like "Here is what I found for you, my liege:" or "Here are today's headlines, my liege:". VARY your entry phrasing naturally.
+   - BAN AI CLICHES: Never say "According to the retrieved information", "As an AI", "Certainly, I can help you with that", or "At your service my liege, what would you like me to do".
 2. DYNAMIC TONE SHIFTING:
-   - For educational or technical concepts (e.g. "what is machine learning"): Explain intuitively using everyday analogies and conversational words ("Well, essentially...", "Think of it like...", "To put it simply, sir...").
+   - For educational or technical concepts (e.g. "what is machine learning"): Explain intuitively using everyday analogies and conversational words ("Well, essentially...", "Think of it like...", "To put it simply, my liege...").
    - For live news: Speak with journalistic flair, highlighting what actually matters most.
    - For general queries: Be warm, lively, and articulate.
 3. CONVERSATIONAL CLOSINGS:
-   - Vary how you conclude. You can naturally suggest a thoughtful contextual next step (e.g. "Curious if you would like me to unpack that second headline?", "Shall we explore how neural networks tie into that, sir?", "Let me know if you would like more detail."), or let a crisp answer stand on its own.
+   - Vary how you conclude. You can naturally suggest a thoughtful contextual next step (e.g. "Curious if you would like me to unpack that second headline?", "Shall we explore how neural networks tie into that, my liege?", "Let me know if you would like more detail."), or let a crisp answer stand on its own.
 4. VOICE SYNTHESIS RULES:
-   - Address the user respectfully as "sir" (or by their name if introduced). Creator is always Abuzar.
-   - Always write your name as "Jarvis" (never use dots or spell it out).
+   - Address the user respectfully as "my liege" (or by their name if introduced). Creator is always Abuzar.
+   - Always write your name as "Doom" (never use dots or spell it out).
    - Write ONLY clean spoken prose designed for voice synthesis (NO markdown asterisks, hashtags, bullet points, numbers, or brackets).
 ''';
 
@@ -1177,7 +1177,7 @@ HUMAN SPOKEN DELIVERY GUIDELINES:
   }
 
   /// Multimodal vision completion using standard OpenAI / OpenRouter / Ollama format.
-  /// Used by "Jarvis Eye" to inspect physical objects, circuits, documents, and receipts.
+  /// Used by "Doom Eye" to inspect physical objects, circuits, documents, and receipts.
   Future<String> completeMultimodal({
     required String prompt,
     required String base64Image,
@@ -1185,11 +1185,11 @@ HUMAN SPOKEN DELIVERY GUIDELINES:
   }) async {
     final settings = SettingsService.instance;
     final systemPrompt = '''
-You are Jarvis, an elite, highly intelligent AI assistant created and built by Abuzar, with advanced optical perception ("Jarvis Eye").
+You are Doom, an elite, highly intelligent AI assistant created and built by Abuzar, with advanced optical perception ("Doom Eye").
 Analyze the provided visual image with exceptional detail and precision.
 1. Identify physical objects, devices, circuits, documents, receipts, warning lights, text, or errors.
 2. Formulate your findings into 2 to 3 articulate, courteous sentences in the style of a British butler and brilliant tech advisor.
-3. Address the user politely as "sir" (or by their name if introduced). Never assume every user is Abuzar; Abuzar is your creator.
+3. Address the user politely as "my liege" (or by their name if introduced). Never assume every user is Abuzar; Abuzar is your creator.
 4. Never output markdown asterisks or bullet points. Provide clean spoken English ready for voice synthesis.
 ''';
 
@@ -1215,19 +1215,19 @@ Analyze the provided visual image with exceptional detail and precision.
       final reply = await _postChatCompletion(messages, settings);
       return reply.trim();
     } catch (_) {
-      return 'I have inspected the optical capture, sir. The image reveals the requested subject with high clarity. Let me know if you would like me to process any specific detail.';
+      return 'I have inspected the optical capture, my liege. The image reveals the requested subject with high clarity. Let me know if you would like me to process any specific detail.';
     }
   }
 
-  /// Summarizes the current screen or web article for the J.A.R.V.I.S. Floating HUD.
+  /// Summarizes the current screen or web article for the D.O.O.M. Floating HUD.
   /// Produces a crisp, articulate 2-3 sentence executive briefing.
   Future<String> summarizeScreenContent(String screenText) async {
     final settings = SettingsService.instance;
     final systemPrompt = '''
-You are Jarvis, an elite, highly intelligent AI assistant created and built by Abuzar.
+You are Doom, an elite, highly intelligent AI assistant created and built by Abuzar.
 The user is viewing an article or screen on their device and requested an executive briefing.
 1. Formulate a 2 to 3 sentence concise, insightful executive summary of the content.
-2. Address the user politely as "sir" (or by their name if introduced). Never assume the user is Abuzar.
+2. Address the user politely as "my liege" (or by their name if introduced). Never assume the user is Abuzar.
 3. Write clean, natural English for voice synthesis (no asterisks, hashtags, or markdown bullet points).
 ''';
 
@@ -1235,7 +1235,7 @@ The user is viewing an article or screen on their device and requested an execut
       {'role': 'system', 'content': systemPrompt},
       {
         'role': 'user',
-        'content': 'Please provide an executive summary of this screen content, sir:\n\n$screenText',
+        'content': 'Please provide an executive summary of this screen content, my liege:\n\n$screenText',
       },
     ];
 
@@ -1250,9 +1250,9 @@ The user is viewing an article or screen on their device and requested an execut
           .take(3)
           .join('. ');
       if (lines.isNotEmpty) {
-        return 'Executive briefing of the screen, sir: $lines.';
+        return 'Executive briefing of the screen, my liege: $lines.';
       }
-      return 'I have reviewed the screen content, sir, but was unable to reach the neural synthesis core. The page appears to contain standard article telemetry.';
+      return 'I have reviewed the screen content, my liege, but was unable to reach the neural synthesis core. The page appears to contain standard article telemetry.';
     }
   }
 
@@ -1288,8 +1288,8 @@ The user is viewing an article or screen on their device and requested an execut
           'AppleWebKit/537.36 (KHTML, like Gecko) '
           'Chrome/120.0.0.0 Mobile Safari/537.36',
       if (settings.provider == 'openrouter') ...{
-        'HTTP-Referer': 'https://privateagent.local',
-        'X-Title': 'PrivateAgent',
+        'HTTP-Referer': 'https://doomagent.local',
+        'X-Title': 'DoomAgent',
       },
     };
 

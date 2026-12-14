@@ -247,14 +247,14 @@ class SmartHomeService extends ChangeNotifier {
 
       await turnOn(brightnessPct: brightness);
       return brightness != null
-          ? 'Illumination calibrated to $brightness percent, sir. Let me know if you need anything else.'
-          : 'Smart lights engaged, sir. All systems operating normally.';
+          ? 'Illumination calibrated to $brightness percent, my liege. Let me know if you need anything else.'
+          : 'Smart lights engaged, my liege. All systems operating normally.';
     }
 
     // 2. Turn off lights / switches
     if (lower.contains('turn off') || lower.contains('switch off') || lower.contains('lights out')) {
       await turnOff();
-      return 'Smart lighting deactivated, sir. Environment dimmed.';
+      return 'Smart lighting deactivated, my liege. Environment dimmed.';
     }
 
     // 3. Dim lights
@@ -265,12 +265,12 @@ class SmartHomeService extends ChangeNotifier {
         pct = int.tryParse(match.group(1)!) ?? 20;
       }
       await turnOn(brightnessPct: pct);
-      return 'Lights dimmed to $pct percent for optimal focus, sir.';
+      return 'Lights dimmed to $pct percent for optimal focus, my liege.';
     }
 
     // Default toggle
     await toggle();
-    return 'Smart home device state updated for you, sir.';
+    return 'Smart home device state updated for you, my liege.';
   }
 }
 

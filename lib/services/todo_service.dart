@@ -52,7 +52,7 @@ class TodoService extends ChangeNotifier {
   TodoService._();
   static final TodoService instance = TodoService._();
 
-  static const _storageKey = 'jarvis_todos_v1';
+  static const _storageKey = 'doom_todos_v1';
   final List<TodoItem> _items = [];
   bool _initialized = false;
 
@@ -150,11 +150,11 @@ class TodoService extends ChangeNotifier {
   String getPendingTasksSpoken() {
     final pending = pendingItems;
     if (pending.isEmpty) {
-      return 'You have no pending tasks on your to-do list, sir. All caught up.';
+      return 'You have no pending tasks on your to-do list, my liege. All caught up.';
     }
     final count = pending.length;
     final buffer = StringBuffer(
-      'You have $count pending ${count == 1 ? 'task' : 'tasks'} on your agenda, sir: ',
+      'You have $count pending ${count == 1 ? 'task' : 'tasks'} on your agenda, my liege: ',
     );
     for (var i = 0; i < pending.length; i++) {
       buffer.write(pending[i].title);

@@ -22,7 +22,7 @@ class LiquidGlassModeSwitcher extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
-    final isJarvis = selectedMode == AppMode.jarvis;
+    final isDoom = selectedMode == AppMode.doom;
 
     return Center(
       child: ConstrainedBox(
@@ -33,7 +33,7 @@ class LiquidGlassModeSwitcher extends StatelessWidget {
             borderRadius: BorderRadius.circular(30),
             boxShadow: [
               BoxShadow(
-                color: isJarvis
+                color: isDoom
                     ? const Color(0xFF00E5FF).withValues(alpha: 0.15)
                     : (isDark
                         ? Colors.black.withValues(alpha: 0.35)
@@ -50,14 +50,14 @@ class LiquidGlassModeSwitcher extends StatelessWidget {
               child: Container(
                 padding: const EdgeInsets.all(4),
                 decoration: BoxDecoration(
-                  color: isJarvis
+                  color: isDoom
                       ? const Color(0x35020B14)
                       : (isDark
                           ? Colors.white.withValues(alpha: 0.06)
                           : Colors.white.withValues(alpha: 0.75)),
                   borderRadius: BorderRadius.circular(30),
                   border: Border.all(
-                    color: isJarvis
+                    color: isDoom
                         ? const Color(0xFF00E5FF).withValues(alpha: 0.35)
                         : (isDark
                             ? Colors.white.withValues(alpha: 0.14)
@@ -92,8 +92,8 @@ class LiquidGlassModeSwitcher extends StatelessWidget {
                     Expanded(
                       child: _modeItem(
                         context: context,
-                        mode: AppMode.jarvis,
-                        label: 'JARVIS',
+                        mode: AppMode.doom,
+                        label: 'DOOM',
                         icon: Icons.graphic_eq_rounded,
                         activeColor: const Color(0xFF00E5FF),
                         glowColor: const Color(0xFF00E5FF),

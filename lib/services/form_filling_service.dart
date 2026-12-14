@@ -5,21 +5,21 @@ import 'package:flutter/foundation.dart';
 
 import 'ai_service.dart';
 import 'conversational_memory_service.dart';
-import 'hermes_evolution_service.dart';
+import 'doom_evolution_service.dart';
 import 'personality_service.dart';
 import 'screen_automation_service.dart';
 import 'voice_service.dart';
 
-/// Autonomous Form Filling Service for J.A.R.V.I.S.
+/// Autonomous Form Filling Service for D.O.O.M.
 /// Automatically detects form inputs on screen (in any browser, native app, or webview)
-/// and populates them using J.A.R.V.I.S.'s accumulated memory (USER.md and ConversationalMemoryService).
+/// and populates them using D.O.O.M.'s accumulated memory (USER.md and ConversationalMemoryService).
 class FormFillingService {
   FormFillingService._();
   static final FormFillingService instance = FormFillingService._();
 
   final ScreenAutomationService _automation = ScreenAutomationService.instance;
   final ConversationalMemoryService _memory = ConversationalMemoryService.instance;
-  final HermesEvolutionService _hermes = HermesEvolutionService.instance;
+  final DoomEvolutionService _doom = DoomEvolutionService.instance;
 
   /// Executes autonomous form filling on the active foreground window.
   Future<String> fillActiveForm() async {
@@ -30,7 +30,7 @@ class FormFillingService {
       // 1. Dump current accessibility tree
       final nodes = await _automation.dumpScreen();
       if (nodes.isEmpty) {
-        return 'I was unable to detect any interface elements on the current screen, sir.';
+        return 'I was unable to detect any interface elements on the current screen, my liege.';
       }
 
       // 2. Identify editable fields
@@ -102,10 +102,10 @@ class FormFillingService {
   /// Builds a profile dictionary from USER.md and long-term memory facts.
   Map<String, String> buildUserKnowledgeMap() {
     final map = <String, String>{
-      'name': 'Alex Stark',
+      'name': 'Alex Doom',
       'first_name': 'Alex',
-      'last_name': 'Stark',
-      'email': 'alex.stark@gmail.com',
+      'last_name': 'Doom',
+      'email': 'alex.doom@gmail.com',
       'phone': '+1 555-0199',
       'address': '10880 Malibu Point',
       'city': 'Malibu',
@@ -113,7 +113,7 @@ class FormFillingService {
       'country': 'United States',
       'zip': '90265',
       'postal_code': '90265',
-      'company': 'Stark Industries',
+      'company': 'Doom Industries',
       'job_title': 'Chief Engineer',
     };
 
@@ -134,7 +134,7 @@ class FormFillingService {
     }
 
     // Extract from USER.md
-    final userMd = _hermes.userMd;
+    final userMd = _doom.userMd;
     final lines = userMd.split('\n');
     for (final line in lines) {
       final clean = line.replaceAll(RegExp(r'^[*\-#\s]+'), '').trim();

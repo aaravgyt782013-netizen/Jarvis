@@ -50,4 +50,4 @@ app.*.map.json
 **/android/local.properties
 **/android/**/GeneratedPluginRegistrant.java
 /android/build/
-/android/private_agent_android.iml
+/android/doom_agent_android.iml

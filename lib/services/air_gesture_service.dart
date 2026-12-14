@@ -4,16 +4,16 @@ import 'package:flutter/services.dart';
 import 'edge_tts_service.dart';
 import 'system_control_service.dart';
 
-/// 🖐️ Iron Man Zero-Touch Air Gestures Service
+/// 🖐️ Doctor Doom Zero-Touch Air Gestures Service
 ///
 /// Enables touch-free phone control using the device's optical proximity
 /// and front sensory matrix. Allows mid-air hand waves, double-waves, and
-/// palm hovers to control media playback, wake J.A.R.V.I.S., and trigger actions.
+/// palm hovers to control media playback, wake D.O.O.M., and trigger actions.
 class AirGestureService extends ChangeNotifier {
   AirGestureService._();
 
   static final AirGestureService instance = AirGestureService._();
-  static const MethodChannel _channel = MethodChannel('com.privateagent/accessibility');
+  static const MethodChannel _channel = MethodChannel('com.doom.agent/accessibility');
 
   bool _isEnabled = false;
   String _lastGesture = 'none';
@@ -69,7 +69,7 @@ class AirGestureService extends ChangeNotifier {
       notifyListeners();
       if (_voiceFeedback) {
         unawaited(EdgeTtsService.instance.speak(
-          'Zero-touch air gestures engaged, sir. Sensors monitoring overhead space.',
+          'Zero-touch air gestures engaged, my liege. Sensors monitoring overhead space.',
         ));
       }
       return _isEnabled;
@@ -91,7 +91,7 @@ class AirGestureService extends ChangeNotifier {
     notifyListeners();
     if (_voiceFeedback) {
       unawaited(EdgeTtsService.instance.speak(
-        'Air gesture sensors disengaged, sir.',
+        'Air gesture sensors disengaged, my liege.',
       ));
     }
     return false;

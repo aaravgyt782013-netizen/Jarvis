@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Mock OpenAI-compatible LLM server for PrivateAgent end-to-end testing.
+"""Mock OpenAI-compatible LLM server for DoomAgent end-to-end testing.
 
 Plays a deterministic UI agent: it inspects the CURRENT SCREEN dump inside
 the user message and returns the next scripted JSON action for the scenario
@@ -22,11 +22,11 @@ def decide(screen: str) -> dict:
     # backwards so transient label changes (e.g. the EditText swapping its
     # "Search YouTube" hint for the typed value) cannot derail the script.
     s = screen.lower()
-    # PrivateAgent's own UI also contains the goal text ("...lofi music")
+    # DoomAgent's own UI also contains the goal text ("...lofi music")
     # and its running-task controls — never confuse it with results.
-    on_private_agent = ('privateagent' in s or 'describe a task' in s
+    on_doom_agent = ('doomagent' in s or 'describe a task' in s
                         or '"pause"' in s or '"cancel task"' in s)
-    if on_private_agent:
+    if on_doom_agent:
         return {'action': 'open_app', 'params': {'app': 'YouTube'},
                 'reasoning': 'Leaving the agent app; opening YouTube',
                 'is_complete': False}

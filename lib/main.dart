@@ -7,8 +7,8 @@ import 'package:flutter_overlay_window/flutter_overlay_window.dart';
 import 'app.dart';
 import 'overlay/overlay_app.dart';
 import 'services/calendar_reminder_service.dart';
-import 'services/hermes_evolution_service.dart';
-import 'services/jarvis_service.dart';
+import 'services/doom_evolution_service.dart';
+import 'services/doom_service.dart';
 import 'services/native_bridge_service.dart';
 import 'services/screen_automation_service.dart';
 import 'services/sentry_service.dart';
@@ -16,6 +16,7 @@ import 'services/settings_service.dart';
 import 'services/task_executor.dart';
 import 'services/telegram_service.dart';
 import 'services/todo_service.dart';
+import 'services/voice_auth_service.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -27,18 +28,19 @@ Future<void> main() async {
   final executor = TaskExecutor.instance;
   await executor.init();
 
-  await HermesEvolutionService.instance.init();
+  await DoomEvolutionService.instance.init();
   await CalendarReminderService.instance.init();
   await TodoService.instance.init();
+  await VoiceAuthService.instance.init();
 
-  if (settings.jarvisAlwaysOn) {
-    JarvisService.instance.ensureAlwaysOnRunning();
+  if (settings.doomAlwaysOn) {
+    DoomService.instance.ensureAlwaysOnRunning();
   }
 
   _wireTelegram(executor, settings);
   _wireOverlayCommands(executor);
 
-  runApp(const PrivateAgentApp());
+  runApp(const DoomAgentApp());
 }
 
 /// Telegram bot -> task executor wiring.
@@ -130,12 +132,12 @@ void _wireOverlayCommands(TaskExecutor executor) {
         executor.cancel();
         break;
       case 'summarize_screen':
-        unawaited(JarvisService.instance.processCommand('summarize this screen article'));
+        unawaited(DoomService.instance.processCommand('summarize this screen article'));
         break;
-      case 'jarvis_command':
+      case 'doom_command':
         final goal = decoded['goal']?.toString().trim() ?? '';
         if (goal.isNotEmpty) {
-          unawaited(JarvisService.instance.processCommand(goal));
+          unawaited(DoomService.instance.processCommand(goal));
         }
         break;
       case 'toggle_sentry':

@@ -6,7 +6,7 @@ class SystemDiagnosticsService {
   SystemDiagnosticsService._();
   static final SystemDiagnosticsService instance = SystemDiagnosticsService._();
 
-  static const MethodChannel _channel = MethodChannel('com.privateagent/accessibility');
+  static const MethodChannel _channel = MethodChannel('com.doom.agent/accessibility');
 
   Future<Map<String, dynamic>?> getDiagnostics() async {
     try {
@@ -21,7 +21,7 @@ class SystemDiagnosticsService {
   Future<String> getDiagnosticsSpoken() async {
     final diag = await getDiagnostics();
     if (diag == null) {
-      return 'Unable to query onboard hardware diagnostics at this moment, sir.';
+      return 'Unable to query onboard hardware diagnostics at this moment, my liege.';
     }
 
     final model = (diag['model'] ?? 'Device').toString();
@@ -41,7 +41,7 @@ class SystemDiagnosticsService {
     final freeRamGb = (availRam / 1024).toStringAsFixed(1);
 
     final sb = StringBuffer();
-    sb.write('System diagnostics, sir: $manufacturer $model running $android. ');
+    sb.write('System diagnostics, my liege: $manufacturer $model running $android. ');
     sb.write('Memory allocation: $freeRamGb GB free of $ramGb GB RAM. ');
     sb.write('Internal storage: $freeRom GB available of $totalRom GB. ');
     if (battery >= 0) {

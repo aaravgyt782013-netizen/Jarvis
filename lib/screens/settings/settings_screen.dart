@@ -5,7 +5,7 @@ import '../../services/personality_service.dart';
 import '../../services/settings_service.dart';
 import '../../services/telegram_service.dart';
 import '../../widgets/glass_widgets.dart';
-import 'jarvis_settings_screen.dart';
+import 'doom_settings_screen.dart';
 import 'permissions_screen.dart';
 
 /// Next-Generation Liquid Glass Settings Screen.
@@ -254,10 +254,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
                 _sectionHeader(
                   icon: Icons.shield_rounded,
-                  title: 'Autonomous J.A.R.V.I.S. Core',
+                  title: 'Autonomous D.O.O.M. Core',
                   color: const Color(0xFF00E5FF),
                 ),
-                _jarvisCard(),
+                _doomCard(),
                 const SizedBox(height: 22),
 
                 _sectionHeader(
@@ -452,12 +452,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
-  Widget _jarvisCard() {
+  Widget _doomCard() {
     final theme = Theme.of(context);
-    final isAlwaysOn = _settings.jarvisAlwaysOn;
+    final isAlwaysOn = _settings.doomAlwaysOn;
     final persona = PersonalityService.instance.archetype.name.toUpperCase();
-    final voice = _settings.jarvisNeuralVoice.split('-').length > 2
-        ? _settings.jarvisNeuralVoice.split('-')[2].replaceAll('Neural', '')
+    final voice = _settings.doomNeuralVoice.split('-').length > 2
+        ? _settings.doomNeuralVoice.split('-')[2].replaceAll('Neural', '')
         : 'Ryan';
 
     return GlassCard(
@@ -469,7 +469,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         onTap: () {
           Navigator.of(context)
               .push(
-                MaterialPageRoute(builder: (_) => const JarvisSettingsScreen()),
+                MaterialPageRoute(builder: (_) => const DoomSettingsScreen()),
               )
               .then((_) => setState(() {}));
         },
@@ -510,7 +510,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         Row(
                           children: [
                             const Text(
-                              'J.A.R.V.I.S.',
+                              'D.O.O.M.',
                               style: TextStyle(
                                 fontSize: 16.5,
                                 fontWeight: FontWeight.w900,

@@ -6,7 +6,7 @@ class AppUsageService {
   AppUsageService._();
   static final AppUsageService instance = AppUsageService._();
 
-  static const MethodChannel _channel = MethodChannel('com.privateagent/accessibility');
+  static const MethodChannel _channel = MethodChannel('com.doom.agent/accessibility');
 
   Future<List<Map<String, dynamic>>> getInstalledApps({int limit = 10}) async {
     try {
@@ -24,15 +24,15 @@ class AppUsageService {
   Future<String> getInstalledAppsSpoken({int limit = 10}) async {
     final apps = await getInstalledApps(limit: limit);
     if (apps.isEmpty) {
-      return 'No installed application records could be indexed directly, sir.';
+      return 'No installed application records could be indexed directly, my liege.';
     }
 
     final names = apps.map((a) => a['name']?.toString() ?? '').where((n) => n.isNotEmpty).toList();
-    if (names.isEmpty) return 'No primary applications indexed, sir.';
+    if (names.isEmpty) return 'No primary applications indexed, my liege.';
 
     final joined = names.take(6).join(', ');
     final remaining = names.length > 6 ? ', and ${names.length - 6} other applications' : '';
-    return 'Your primary installed applications include $joined$remaining, sir.';
+    return 'Your primary installed applications include $joined$remaining, my liege.';
   }
 
   Future<bool> hasUsageStatsPermission() async {
@@ -67,12 +67,12 @@ class AppUsageService {
     final hasPerm = await hasUsageStatsPermission();
     if (!hasPerm) {
       await openUsageStatsSettings();
-      return 'Usage access permission is required to analyze screen time, sir. I have opened the system permission window.';
+      return 'Usage access permission is required to analyze screen time, my liege. I have opened the system permission window.';
     }
 
     final stats = await getAppUsageStats();
     if (stats.isEmpty) {
-      return 'No significant application usage recorded for today yet, sir.';
+      return 'No significant application usage recorded for today yet, my liege.';
     }
 
     final top = stats.take(4).map((s) {
@@ -81,7 +81,7 @@ class AppUsageService {
       return '$name with $formatted';
     }).join(', ');
 
-    return 'Your most used applications today are $top, sir.';
+    return 'Your most used applications today are $top, my liege.';
   }
 }
 

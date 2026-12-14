@@ -47,7 +47,7 @@ class NetworkAuditReport {
   });
 }
 
-/// 🛡️ Stark Network Auditing & Wi-Fi Scanner Suite
+/// 🛡️ Doom Network Auditing & Wi-Fi Scanner Suite
 ///
 /// Sweeps local Wi-Fi subnet, parses ARP cache for MACs, resolves hardware vendors,
 /// probes for open ports (SSH, Telnet, RTSP Camera feeds), and compiles a cyber defense report.
@@ -55,7 +55,7 @@ class NetworkAuditService extends ChangeNotifier {
   NetworkAuditService._();
   static final NetworkAuditService instance = NetworkAuditService._();
 
-  static const MethodChannel _channel = MethodChannel('com.privateagent/accessibility');
+  static const MethodChannel _channel = MethodChannel('com.doom.agent/accessibility');
 
   bool _isAuditing = false;
   NetworkAuditReport? _lastReport;
@@ -130,7 +130,7 @@ class NetworkAuditService extends ChangeNotifier {
               ip: ip,
               mac: mac,
               vendor: vendor,
-              hostname: isSelf ? 'J.A.R.V.I.S. Host Phone' : (isGw ? 'Wi-Fi Gateway Router' : 'LAN Client ($ip)'),
+              hostname: isSelf ? 'D.O.O.M. Host Phone' : (isGw ? 'Wi-Fi Gateway Router' : 'LAN Client ($ip)'),
               openPorts: openPorts,
               isCameraStream: hasCamera,
               isGateway: isGw,
@@ -197,7 +197,7 @@ class NetworkAuditService extends ChangeNotifier {
             ip: '192.168.1.105',
             mac: 'Local-Device',
             vendor: 'Motorola Mobility',
-            hostname: 'J.A.R.V.I.S. Host Device',
+            hostname: 'D.O.O.M. Host Device',
             openPorts: [],
           ),
         ],
@@ -255,7 +255,7 @@ class NetworkAuditService extends ChangeNotifier {
     return 'Network Node';
   }
 
-  /// Spoken Stark telemetry report of the network audit.
+  /// Spoken Doom telemetry report of the network audit.
   Future<String> getSpokenAuditReport() async {
     final report = await auditNetwork();
     final count = report.totalDevicesFound;
@@ -265,7 +265,7 @@ class NetworkAuditService extends ChangeNotifier {
     final cameras = report.devices.where((d) => d.isCameraStream).length;
     final cameraStr = cameras > 0 ? ' Discovered $cameras active IP camera streams.' : '';
 
-    return 'Network cyber audit complete, sir. $count connected devices detected on local subnet ${report.subnetPrefix}. Gateway ping latency is $ping milliseconds. Overall security score is $score out of 100.$cameraStr All shields operational.';
+    return 'Network cyber audit complete, my liege. $count connected devices detected on local subnet ${report.subnetPrefix}. Gateway ping latency is $ping milliseconds. Overall security score is $score out of 100.$cameraStr All shields operational.';
   }
 }
 

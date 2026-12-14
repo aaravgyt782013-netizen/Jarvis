@@ -1,0 +1,79 @@
+name: Build Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - arena/95740048-jarvis
+      - master
+      - main
+
+permissions:
+  contents: write
+
+jobs:
+  build-apk:
+    name: Build Release APK
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Show Flutter/Dart versions
+        run: |
+          flutter --version
+          dart --version
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Analyze (non-blocking)
+        run: flutter analyze
+        continue-on-error: true
+
+      - name: Run tests (non-blocking)
+        run: flutter test
+        continue-on-error: true
+
+      - name: Build release APK
+        run: flutter build apk --release
+
+      - name: Prepare APK artifact
+        run: |
+          mkdir -p dist
+          cp build/app/outputs/flutter-apk/app-release.apk dist/doom-agent-latest.apk
+          ls -lh dist/
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: doom-release-apk
+          path: dist/doom-agent-latest.apk
+          if-no-files-found: error
+
+      - name: Publish latest APK to GitHub Releases
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete latest --repo "${GITHUB_REPOSITORY}" --yes --cleanup-tag || true
+          git tag -d latest || true
+          gh release create latest dist/doom-agent-latest.apk \
+            --repo "${GITHUB_REPOSITORY}" \
+            --title "Latest DOOM APK" \
+            --notes "Automated latest DOOM APK build from commit ${GITHUB_SHA} on branch ${GITHUB_REF_NAME}." \
+            --latest \
+            --target "${GITHUB_SHA}"

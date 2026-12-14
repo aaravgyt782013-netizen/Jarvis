@@ -451,7 +451,7 @@ class LiquidGlassScaffold extends StatelessWidget {
   final Widget body;
   final Widget? drawer;
   final Widget? bottomNavigationBar;
-  final bool isJarvis;
+  final bool isDoom;
 
   const LiquidGlassScaffold({
     super.key,
@@ -459,7 +459,7 @@ class LiquidGlassScaffold extends StatelessWidget {
     required this.body,
     this.drawer,
     this.bottomNavigationBar,
-    this.isJarvis = false,
+    this.isDoom = false,
   });
 
   @override
@@ -468,7 +468,7 @@ class LiquidGlassScaffold extends StatelessWidget {
 
     return Scaffold(
       extendBodyBehindAppBar: false,
-      backgroundColor: isJarvis
+      backgroundColor: isDoom
           ? const Color(0xFF03070C)
           : (isDark ? const Color(0xFF090E17) : const Color(0xFFF1F5F9)),
       drawer: drawer,
@@ -479,7 +479,7 @@ class LiquidGlassScaffold extends StatelessWidget {
           // Ambient liquid background
           Positioned.fill(
             child: Container(
-              color: isJarvis
+              color: isDoom
                   ? const Color(0xFF03070C)
                   : (isDark ? const Color(0xFF090E17) : const Color(0xFFF1F5F9)),
             ),
@@ -495,7 +495,7 @@ class LiquidGlassScaffold extends StatelessWidget {
                 shape: BoxShape.circle,
                 gradient: RadialGradient(
                   colors: [
-                    isJarvis
+                    isDoom
                         ? const Color(0xFF00E5FF).withValues(alpha: 0.12)
                         : const Color(0xFF6366F1).withValues(alpha: 0.14),
                     Colors.transparent,
@@ -515,7 +515,7 @@ class LiquidGlassScaffold extends StatelessWidget {
                 shape: BoxShape.circle,
                 gradient: RadialGradient(
                   colors: [
-                    isJarvis
+                    isDoom
                         ? const Color(0xFFBA68C8).withValues(alpha: 0.08)
                         : const Color(0xFF38BDF8).withValues(alpha: 0.10),
                     Colors.transparent,

@@ -1,4 +1,4 @@
-"""Generate PrivateAgent 'Genie' launcher icons + in-app logo asset.
+"""Generate DoomAgent 'DOOM' launcher icons + in-app logo asset.
 
 Design: golden magic lamp with a white sparkle wisp on an indigo gradient
 (brand colors from AppTheme: indigo #6366F1, amber #F59E0B).
@@ -9,7 +9,7 @@ import os
 
 from PIL import Image, ImageDraw
 
-BASE = '/Users/orailnoor/Downloads/cline private agent'
+BASE = '/Users/orailnoor/Downloads/doom_agent'
 RES = f'{BASE}/android/app/src/main/res'
 ASSETS = f'{BASE}/assets/icon'
 
@@ -135,6 +135,6 @@ for den, px in DENSITIES_LEGACY.items():
     save_scaled(legacy, f'{RES}/mipmap-{den}/ic_launcher.png', px)
 
 print('in-app logo asset:')
-save_scaled(draw_artwork(), f'{ASSETS}/genie_logo.png', 512)
+save_scaled(draw_artwork(), f'{ASSETS}/doom_alt_logo.png', 512)
 
 print('DONE')

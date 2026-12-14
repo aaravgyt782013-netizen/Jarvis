@@ -51,7 +51,7 @@ class NotesKnowledgeService extends ChangeNotifier {
   NotesKnowledgeService._();
   static final NotesKnowledgeService instance = NotesKnowledgeService._();
 
-  static const _storageKey = 'jarvis_notes_knowledge_v1';
+  static const _storageKey = 'doom_notes_knowledge_v1';
   final List<NoteEntry> _notes = [];
   bool _initialized = false;
 
@@ -170,10 +170,10 @@ class NotesKnowledgeService extends ChangeNotifier {
   String searchNotesSpoken(String query) {
     final hits = searchNotes(query);
     if (hits.isEmpty) {
-      return 'I searched your personal knowledge base, sir, but found no notes regarding "$query".';
+      return 'I searched your personal knowledge base, my liege, but found no notes regarding "$query".';
     }
     final top = hits.first;
-    return 'From your notes on ${top.title}, sir: ${top.content}';
+    return 'From your notes on ${top.title}, my liege: ${top.content}';
   }
 }
 

@@ -8,8 +8,8 @@ import 'ai_service.dart';
 import 'calendar_reminder_service.dart';
 import 'commute_traffic_service.dart';
 import 'conversational_memory_service.dart';
-import 'jarvis_service.dart';
-import 'jarvis_tools_service.dart';
+import 'doom_service.dart';
+import 'doom_tools_service.dart';
 import 'screen_automation_service.dart';
 import 'settings_service.dart';
 import 'todo_service.dart';
@@ -34,7 +34,7 @@ class ProactiveSuggestion {
   });
 }
 
-/// Advanced Jarvis-level intelligence:
+/// Advanced Doom-level intelligence:
 /// - Proactive autonomous suggestions & scheduled voice prompts.
 /// - Anticipates user needs based on temporal, calendar & battery context.
 /// - Hands-free conversational confirmation daemon.
@@ -115,14 +115,14 @@ class ProactiveAgentService extends ChangeNotifier {
           final timeStr = DateFormat('h:mm a').format(meeting.dateTime);
           final hasLoc = meeting.location != null && meeting.location!.trim().isNotEmpty;
           final spoken = hasLoc
-              ? "Pardon the interruption, sir. You have an upcoming event, '${meeting.title}', at $timeStr located at ${meeting.location}. Would you like me to check traffic and route navigation?"
-              : "Pardon the interruption, sir. You have an upcoming event, '${meeting.title}', scheduled for $timeStr. Would you like me to prepare your briefing?";
+              ? "Pardon the interruption, my liege. You have an upcoming event, '${meeting.title}', at $timeStr located at ${meeting.location}. Would you like me to check traffic and route navigation?"
+              : "Pardon the interruption, my liege. You have an upcoming event, '${meeting.title}', scheduled for $timeStr. Would you like me to prepare your briefing?";
 
           final dedupId = 'meeting_${meeting.id}';
           _currentSuggestion = ProactiveSuggestion(
             id: dedupId,
             title: 'Upcoming Meeting: ${meeting.title}',
-            description: 'Scheduled for $timeStr${hasLoc ? ' (${meeting.location})' : ''}, sir.',
+            description: 'Scheduled for $timeStr${hasLoc ? ' (${meeting.location})' : ''}, my liege.',
             actionGoal: hasLoc ? 'Check traffic' : 'Show calendar',
             spokenPrompt: spoken,
             actionLabel: 'Review',
@@ -137,7 +137,7 @@ class ProactiveAgentService extends ChangeNotifier {
     // 3. Critical Battery check (< 20%)
     if (SettingsService.instance.proactiveBatteryAlert) {
       try {
-        final battery = await JarvisToolsService.instance.getBatteryStatus();
+        final battery = await DoomToolsService.instance.getBatteryStatus();
         final level = battery['level'] as int;
         final isCharging = battery['isCharging'] as bool;
         if (level > 0 && level <= 20 && !isCharging) {
@@ -145,9 +145,9 @@ class ProactiveAgentService extends ChangeNotifier {
           _currentSuggestion = ProactiveSuggestion(
             id: dedupId,
             title: 'Power Telemetry Critical ($level%)',
-            description: 'Power reserves are low, sir. Would you like to enable Battery Saver?',
+            description: 'Power reserves are low, my liege. Would you like to enable Battery Saver?',
             actionGoal: 'Turn on battery saver',
-            spokenPrompt: 'Sir, power reserves have reached $level percent. Should I activate Battery Saver protocol to preserve power?',
+            spokenPrompt: 'My liege, power reserves have reached $level percent. Should I activate Battery Saver protocol to preserve power?',
             actionLabel: 'Battery Saver',
             timestamp: now,
           );
@@ -164,9 +164,9 @@ class ProactiveAgentService extends ChangeNotifier {
         _currentSuggestion = ProactiveSuggestion(
           id: dedupId,
           title: 'Night Mode Available',
-          description: "It's late evening, sir. Shall I engage Night Protocol and prepare your environment for sleep?",
+          description: "It's late evening, my liege. Shall I engage Night Protocol and prepare your environment for sleep?",
           actionGoal: 'turn on night mode',
-          spokenPrompt: "It's night time, sir. Should I turn on the night mode?",
+          spokenPrompt: "It's night time, my liege. Should I turn on the night mode?",
           actionLabel: 'Turn On',
           timestamp: now,
         );
@@ -182,9 +182,9 @@ class ProactiveAgentService extends ChangeNotifier {
         _currentSuggestion = ProactiveSuggestion(
           id: dedupId,
           title: 'Study Protocol Session',
-          description: 'Time for your afternoon focus session. Ready to silence distractions and adjust luminosity, sir.',
+          description: 'Time for your afternoon focus session. Ready to silence distractions and adjust luminosity, my liege.',
           actionGoal: 'study mode',
-          spokenPrompt: 'Sir, it is time for your afternoon study and focus session. Shall I engage Study Protocol and silence distractions?',
+          spokenPrompt: 'My liege, it is time for your afternoon study and focus session. Shall I engage Study Protocol and silence distractions?',
           actionLabel: 'Engage',
           timestamp: now,
         );
@@ -205,9 +205,9 @@ class ProactiveAgentService extends ChangeNotifier {
           _currentSuggestion = ProactiveSuggestion(
             id: dedupId,
             title: '$count $taskWord Pending on Agenda',
-            description: 'Reminder: "${top.title}" requires your attention, sir.',
+            description: 'Reminder: "${top.title}" requires your attention, my liege.',
             actionGoal: 'Show my tasks',
-            spokenPrompt: "Sir, you have $count $taskWord remaining on your agenda today, including '${top.title}'. Shall I read your pending to-do list?",
+            spokenPrompt: "My liege, you have $count $taskWord remaining on your agenda today, including '${top.title}'. Shall I read your pending to-do list?",
             actionLabel: 'Review Tasks',
             timestamp: now,
           );
@@ -224,9 +224,9 @@ class ProactiveAgentService extends ChangeNotifier {
         _currentSuggestion = ProactiveSuggestion(
           id: dedupId,
           title: 'Morning Briefing Available',
-          description: 'Ready to deliver weather, schedule, and today’s top headlines, sir.',
+          description: 'Ready to deliver weather, schedule, and today’s top headlines, my liege.',
           actionGoal: 'Good morning',
-          spokenPrompt: "Good morning, sir. Would you like your morning briefing with today's weather, schedule, and headlines?",
+          spokenPrompt: "Good morning, my liege. Would you like your morning briefing with today's weather, schedule, and headlines?",
           actionLabel: 'Briefing',
           timestamp: now,
         );
@@ -246,7 +246,7 @@ class ProactiveAgentService extends ChangeNotifier {
     if (suggestion == null) return;
 
     // Check master auto-speak preference
-    if (!SettingsService.instance.jarvisAutoSpeakEnabled && !forceSpeak) {
+    if (!SettingsService.instance.doomAutoSpeakEnabled && !forceSpeak) {
       return;
     }
 
@@ -263,8 +263,8 @@ class ProactiveAgentService extends ChangeNotifier {
       }
     }
 
-    // Jarvis state check: only speak if system is idle (never interrupt user speech or tasks)
-    if (JarvisService.instance.phase != JarvisPhase.idle && !forceSpeak) {
+    // Doom state check: only speak if system is idle (never interrupt user speech or tasks)
+    if (DoomService.instance.phase != DoomPhase.idle && !forceSpeak) {
       return;
     }
 
@@ -272,7 +272,7 @@ class ProactiveAgentService extends ChangeNotifier {
     _lastProactiveSpokenTime = DateTime.now();
 
     // Trigger proactive speech and hands-free conversational confirmation window
-    await JarvisService.instance.proactivelySpeakAndAwaitConfirmation(suggestion);
+    await DoomService.instance.proactivelySpeakAndAwaitConfirmation(suggestion);
   }
 
   /// Triggers a test proactive prompt for user verification from settings or testing.
@@ -284,9 +284,9 @@ class ProactiveAgentService extends ChangeNotifier {
         suggestion = ProactiveSuggestion(
           id: 'test_night_${now.millisecondsSinceEpoch}',
           title: 'Night Mode Prompt (Test)',
-          description: "It's late evening, sir. Shall I engage Night Protocol and prepare for sleep?",
+          description: "It's late evening, my liege. Shall I engage Night Protocol and prepare for sleep?",
           actionGoal: 'turn on night mode',
-          spokenPrompt: "It's night time, sir. Should I turn on the night mode?",
+          spokenPrompt: "It's night time, my liege. Should I turn on the night mode?",
           actionLabel: 'Turn On',
           timestamp: now,
         );
@@ -295,9 +295,9 @@ class ProactiveAgentService extends ChangeNotifier {
         suggestion = ProactiveSuggestion(
           id: 'test_study_${now.millisecondsSinceEpoch}',
           title: 'Study Protocol Session (Test)',
-          description: 'Ready to silence distractions and adjust luminosity, sir.',
+          description: 'Ready to silence distractions and adjust luminosity, my liege.',
           actionGoal: 'study mode',
-          spokenPrompt: 'Sir, it is time for your afternoon study and focus session. Shall I engage Study Protocol and silence distractions?',
+          spokenPrompt: 'My liege, it is time for your afternoon study and focus session. Shall I engage Study Protocol and silence distractions?',
           actionLabel: 'Engage',
           timestamp: now,
         );
@@ -308,7 +308,7 @@ class ProactiveAgentService extends ChangeNotifier {
           title: 'Upcoming Meeting: Product Review (Test)',
           description: 'Scheduled for 10:30 AM in Conference Room B.',
           actionGoal: 'show calendar',
-          spokenPrompt: "Pardon the interruption, sir. You have an upcoming meeting, 'Product Review', scheduled for 10:30 AM. Would you like me to prepare your briefing?",
+          spokenPrompt: "Pardon the interruption, my liege. You have an upcoming meeting, 'Product Review', scheduled for 10:30 AM. Would you like me to prepare your briefing?",
           actionLabel: 'Review',
           timestamp: now,
         );
@@ -320,7 +320,7 @@ class ProactiveAgentService extends ChangeNotifier {
           title: '3 Remaining Tasks on Agenda (Test)',
           description: 'Pending: "Finalize client proposal" and 2 others.',
           actionGoal: 'show my tasks',
-          spokenPrompt: "Sir, you have 3 tasks remaining on your agenda today, including 'Finalize client proposal'. Shall I read your pending to-do list?",
+          spokenPrompt: "My liege, you have 3 tasks remaining on your agenda today, including 'Finalize client proposal'. Shall I read your pending to-do list?",
           actionLabel: 'View Tasks',
           timestamp: now,
         );
@@ -329,9 +329,9 @@ class ProactiveAgentService extends ChangeNotifier {
         suggestion = ProactiveSuggestion(
           id: 'test_morning_${now.millisecondsSinceEpoch}',
           title: 'Morning Briefing (Test)',
-          description: 'Weather, schedule and top news headlines ready, sir.',
+          description: 'Weather, schedule and top news headlines ready, my liege.',
           actionGoal: 'good morning',
-          spokenPrompt: "Good morning, sir. Would you like your morning briefing with today's weather, schedule, and headlines?",
+          spokenPrompt: "Good morning, my liege. Would you like your morning briefing with today's weather, schedule, and headlines?",
           actionLabel: 'Briefing',
           timestamp: now,
         );
@@ -341,9 +341,9 @@ class ProactiveAgentService extends ChangeNotifier {
         suggestion = ProactiveSuggestion(
           id: 'test_battery_${now.millisecondsSinceEpoch}',
           title: 'Power Telemetry Critical (18%) (Test)',
-          description: 'Power reserves are low, sir. Would you like to enable Battery Saver?',
+          description: 'Power reserves are low, my liege. Would you like to enable Battery Saver?',
           actionGoal: 'turn on battery saver',
-          spokenPrompt: 'Sir, power reserves have reached 18 percent. Should I activate Battery Saver protocol to preserve power?',
+          spokenPrompt: 'My liege, power reserves have reached 18 percent. Should I activate Battery Saver protocol to preserve power?',
           actionLabel: 'Battery Saver',
           timestamp: now,
         );
@@ -352,13 +352,13 @@ class ProactiveAgentService extends ChangeNotifier {
 
     _currentSuggestion = suggestion;
     notifyListeners();
-    await JarvisService.instance.proactivelySpeakAndAwaitConfirmation(suggestion);
+    await DoomService.instance.proactivelySpeakAndAwaitConfirmation(suggestion);
   }
 
   void dismissSuggestion() {
     _currentSuggestion = null;
-    if (JarvisService.instance.isAwaitingProactiveConfirmation) {
-      JarvisService.instance.dismissProactiveConfirmation();
+    if (DoomService.instance.isAwaitingProactiveConfirmation) {
+      DoomService.instance.dismissProactiveConfirmation();
     }
     notifyListeners();
   }
@@ -398,12 +398,12 @@ Output ONLY a JSON array of strings:
     final automation = ScreenAutomationService.instance;
     final isOnline = await automation.isServiceEnabled();
     if (!isOnline) {
-      return 'Screen automation accessibility service is currently disabled, sir. Please enable it in Settings so I can observe your screen.';
+      return 'Screen automation accessibility service is currently disabled, my liege. Please enable it in Settings so I can observe your screen.';
     }
 
     final dump = await automation.dumpScreen();
     if (dump.isEmpty) {
-      return 'The active screen appears to be blank or inaccessible at this moment, sir.';
+      return 'The active screen appears to be blank or inaccessible at this moment, my liege.';
     }
 
     final query = userQuestion?.trim().isNotEmpty == true
@@ -411,20 +411,20 @@ Output ONLY a JSON array of strings:
         : 'Describe the current screen and what action options are visible.';
 
     final prompt = '''
-You are Jarvis. You are inspecting the user's active Android smartphone screen.
+You are Doom. You are inspecting the user's active Android smartphone screen.
 Current screen UI hierarchy dump:
 $dump
 
 User Question: "$query"
 
-Explain clearly and concisely in natural spoken English (2 to 3 sentences) what is on the screen and what the user can do next. Always address the user as "sir".
+Explain clearly and concisely in natural spoken English (2 to 3 sentences) what is on the screen and what the user can do next. Always address the user as "my liege".
 ''';
 
     try {
       final reply = await AiService.instance.chat(message: prompt);
       return reply.trim();
     } catch (_) {
-      return 'I can see the active screen elements, sir. Let me know what specific action you would like me to take on it.';
+      return 'I can see the active screen elements, my liege. Let me know what specific action you would like me to take on it.';
     }
   }
 

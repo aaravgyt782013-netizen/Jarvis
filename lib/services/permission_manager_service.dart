@@ -70,7 +70,7 @@ class PermissionManagerService extends ChangeNotifier {
       AppPermissionInfo(
         type: AppPermissionType.microphone,
         title: 'Microphone & Voice Input',
-        description: 'Enables "Hey Jarvis" wake word detection and hands-free desk mode listening.',
+        description: 'Enables "Hey Doom" wake word detection and hands-free desk mode listening.',
         icon: Icons.mic_rounded,
         isGranted: micStatus,
       ),
@@ -99,7 +99,7 @@ class PermissionManagerService extends ChangeNotifier {
       AppPermissionInfo(
         type: AppPermissionType.accessibility,
         title: 'Accessibility Service',
-        description: 'Empowers PrivateAgent to tap, type, scroll, and execute autonomous tasks across apps.',
+        description: 'Empowers DoomAgent to tap, type, scroll, and execute autonomous tasks across apps.',
         icon: Icons.accessibility_new_rounded,
         isGranted: accessibilityStatus,
         isSystemSettingsOnly: true,

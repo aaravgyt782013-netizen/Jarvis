@@ -17,7 +17,7 @@ class VoiceService {
   static final VoiceService instance = VoiceService._();
 
   static const MethodChannel _nativeSpeechChannel =
-      MethodChannel('com.privateagent/speech');
+      MethodChannel('com.doom.agent/speech');
   final FlutterTts _tts = FlutterTts();
 
   bool _speechReady = false;
@@ -96,7 +96,7 @@ class VoiceService {
   }
 
   Future<void> initTts({String? voiceProfile}) async {
-    final profile = voiceProfile ?? SettingsService.instance.jarvisVoice;
+    final profile = voiceProfile ?? SettingsService.instance.doomVoice;
     try {
       switch (profile) {
         case 'friday':
@@ -104,7 +104,7 @@ class VoiceService {
           await _tts.setPitch(1.05);
           await _tts.setSpeechRate(0.52);
           break;
-        case 'stark':
+        case 'doom':
           await _tts.setLanguage('en-US');
           await _tts.setPitch(0.95);
           await _tts.setSpeechRate(0.55);
@@ -244,14 +244,14 @@ class VoiceService {
     } catch (_) {}
   }
 
-  /// Sanitizes text so speech synthesizers pronounce acronyms like Jarvis naturally
+  /// Sanitizes text so speech synthesizers pronounce acronyms like Doom naturally
   /// instead of spelling out letters like "J dot A dot R dot V dot I dot S".
   String sanitizeForSpeech(String text) {
     return text
-        .replaceAll(RegExp(r'J\.A\.R\.V\.I\.S\.?', caseSensitive: false), 'Jarvis')
-        .replaceAll(RegExp(r'\bJ\.A\.R\.V\.I\.S\b', caseSensitive: false), 'Jarvis')
-        .replaceAll(RegExp(r'J\s*\.\s*A\s*\.\s*R\s*\.\s*V\s*\.\s*I\s*\.\s*S\.?', caseSensitive: false), 'Jarvis')
-        .replaceAll(RegExp(r'\bJARVIS\b'), 'Jarvis')
+        .replaceAll(RegExp(r'J\.A\.R\.V\.I\.S\.?', caseSensitive: false), 'Doom')
+        .replaceAll(RegExp(r'\bJ\.A\.R\.V\.I\.S\b', caseSensitive: false), 'Doom')
+        .replaceAll(RegExp(r'J\s*\.\s*A\s*\.\s*R\s*\.\s*V\s*\.\s*I\s*\.\s*S\.?', caseSensitive: false), 'Doom')
+        .replaceAll(RegExp(r'\bDOOM\b'), 'Doom')
         .replaceAll('*', '')
         .replaceAll('#', '')
         .replaceAll('`', '')

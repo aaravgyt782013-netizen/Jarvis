@@ -17,20 +17,20 @@ import 'system_control_service.dart';
 import 'system_diagnostics_service.dart';
 import 'workflow_service.dart';
 
-/// Real-time tools powering the J.A.R.V.I.S. intelligence core:
+/// Real-time tools powering the D.O.O.M. intelligence core:
 /// - Real-Time Breaking News (Google News Live RSS Feed)
 /// - Live Web Search (DuckDuckGo & Wikipedia APIs)
 /// - Real-Time Weather (wttr.in)
-/// - Self-Evolving Workflows (Hermes Engine)
+/// - Self-Evolving Workflows (Doom Engine)
 /// - Hardware Telemetry (Battery, Flashlight/Torch, Volume, Brightness)
 /// - Temporal Computations (Exact Local & World Times)
 /// - App Launching & Contact Dialer
-class JarvisToolsService {
-  JarvisToolsService._();
-  static final JarvisToolsService instance = JarvisToolsService._();
+class DoomToolsService {
+  DoomToolsService._();
+  static final DoomToolsService instance = DoomToolsService._();
 
   static const MethodChannel _channel =
-      MethodChannel('com.privateagent/accessibility');
+      MethodChannel('com.doom.agent/accessibility');
 
   final http.Client _client = http.Client();
 
@@ -133,7 +133,7 @@ class JarvisToolsService {
       return buffer.toString().trim();
     }
 
-    return 'Unable to retrieve live breaking news at this moment, sir.';
+    return 'Unable to retrieve live breaking news at this moment, my liege.';
   }
 
   // ------------------------------------------------------------------
@@ -144,11 +144,11 @@ class JarvisToolsService {
   /// real-time events, encyclopedic facts, or live news in the background.
   Future<String> searchWeb(String query) async {
     var clean = query.trim();
-    if (clean.isEmpty) return 'No search query provided, sir.';
+    if (clean.isEmpty) return 'No search query provided, my liege.';
 
     // Strip leading conversational phrases
     clean = clean.replaceAll(
-      RegExp(r'^(jarvis|search\s+for|look\s+up|google|find\s+out|tell\s+me\s+about|what\s+is|who\s+is|check\s+online\s+for)\s+', caseSensitive: false),
+      RegExp(r'^(doom|search\s+for|look\s+up|google|find\s+out|tell\s+me\s+about|what\s+is|who\s+is|check\s+online\s+for)\s+', caseSensitive: false),
       '',
     ).trim();
 
@@ -177,7 +177,7 @@ class JarvisToolsService {
           final sUrl = Uri.parse(
             'https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=$encoded&utf8=&format=json',
           );
-          final resp = await _client.get(sUrl, headers: {'User-Agent': 'JARVIS-PrivateAgent/1.0'}).timeout(const Duration(seconds: 4));
+          final resp = await _client.get(sUrl, headers: {'User-Agent': 'DOOM-DoomAgent/1.0'}).timeout(const Duration(seconds: 4));
           if (resp.statusCode == 200) {
             final json = jsonDecode(resp.body);
             final searchList = json?['query']?['search'] as List?;
@@ -187,7 +187,7 @@ class JarvisToolsService {
                 final pageUrl = Uri.parse(
                   'https://en.wikipedia.org/api/rest_v1/page/summary/${Uri.encodeComponent(topTitle.replaceAll(' ', '_'))}',
                 );
-                final pageResp = await _client.get(pageUrl, headers: {'User-Agent': 'JARVIS-PrivateAgent/1.0'}).timeout(const Duration(seconds: 4));
+                final pageResp = await _client.get(pageUrl, headers: {'User-Agent': 'DOOM-DoomAgent/1.0'}).timeout(const Duration(seconds: 4));
                 if (pageResp.statusCode == 200) {
                   final pageData = jsonDecode(pageResp.body);
                   final extract = pageData?['extract']?.toString() ?? '';
@@ -283,7 +283,7 @@ class JarvisToolsService {
       return buffer.toString().trim();
     }
 
-    return 'No verified live web records found for "$clean", sir.';
+    return 'No verified live web records found for "$clean", my liege.';
   }
 
   // ------------------------------------------------------------------
@@ -312,7 +312,7 @@ class JarvisToolsService {
   }
 
   // ------------------------------------------------------------------
-  // 4. Self-Evolving Workflows (Hermes Engine)
+  // 4. Self-Evolving Workflows (Doom Engine)
   // ------------------------------------------------------------------
 
   /// Executes an evolved workflow protocol on device hardware.
@@ -387,11 +387,11 @@ class JarvisToolsService {
         final hit = contacts.first;
         if (hit.phone != null && hit.phone!.isNotEmpty) {
           await SystemControlService.instance.dial(hit.phone!);
-          return 'Dialing ${hit.name} at ${hit.phone}, sir.';
+          return 'Dialing ${hit.name} at ${hit.phone}, my liege.';
         }
       }
     } catch (_) {}
-    return 'Unable to locate phone coordinates for "$name", sir.';
+    return 'Unable to locate phone coordinates for "$name", my liege.';
   }
 
   // ------------------------------------------------------------------
@@ -416,7 +416,7 @@ class JarvisToolsService {
     final brightPercent =
         brightness != null ? '${(brightness * 100).round()}%' : 'Auto';
 
-    return 'All systems nominal, sir. '
+    return 'All systems nominal, my liege. '
         'Battery is at $battText. '
         'Audio volume is at $volPercent%. '
         'Display brightness is at $brightPercent. '
@@ -525,7 +525,7 @@ class JarvisToolsService {
   }
 
   // ------------------------------------------------------------------
-  // 15. Superpowers: Screen & Article Summarization (Floating Arc Reactor)
+  // 15. Superpowers: Screen & Article Summarization (Floating Doom Reactor)
   // ------------------------------------------------------------------
 
   /// Dumps foreground screen text nodes (e.g. from Chrome or article reader),
@@ -542,7 +542,7 @@ class JarvisToolsService {
           .toList();
 
       if (texts.isEmpty) {
-        return 'I could not detect any readable text on the current screen, sir.';
+        return 'I could not detect any readable text on the current screen, my liege.';
       }
 
       final joinedText = texts.take(40).join('\n');
@@ -559,7 +559,7 @@ class JarvisToolsService {
 
       return summary;
     } catch (e) {
-      return 'Unable to analyze the foreground screen article at this moment, sir.';
+      return 'Unable to analyze the foreground screen article at this moment, my liege.';
     }
   }
 }

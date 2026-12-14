@@ -5,8 +5,8 @@ import 'package:flutter_overlay_window/flutter_overlay_window.dart';
 import '../../services/app_usage_service.dart';
 import '../../services/commute_traffic_service.dart';
 import '../../services/conversational_memory_service.dart';
-import '../../services/hermes_evolution_service.dart';
-import '../../services/jarvis_service.dart';
+import '../../services/doom_evolution_service.dart';
+import '../../services/doom_service.dart';
 import '../../services/macro_recorder_service.dart';
 import '../../services/personality_service.dart';
 import '../../services/phone_storage_service.dart';
@@ -16,54 +16,57 @@ import '../../services/code_black_service.dart';
 import '../../services/floating_copilot_service.dart';
 import '../../services/settings_service.dart';
 import '../../services/smart_home_service.dart';
+import '../../services/voice_auth_service.dart';
+import '../../theme/app_theme.dart';
+import '../security/voice_enrollment_screen.dart';
 import '../../services/system_diagnostics_service.dart';
 import '../../services/vision_perception_service.dart';
 import '../../services/voice_service.dart';
 import '../../services/workflow_service.dart';
 import '../../widgets/air_gestures_hud_widget.dart';
 import '../../widgets/airspace_radar_dialog.dart';
-import '../../widgets/arc_reactor_charging_dialog.dart';
+import '../../widgets/doom_reactor_charging_dialog.dart';
 import '../../widgets/network_audit_dialog.dart';
 import '../../widgets/optical_solver_dialog.dart';
 import '../../widgets/polyglot_diplomat_dialog.dart';
 import '../security/code_black_screen.dart';
 import 'permissions_screen.dart';
 
-/// Dedicated configuration suite for all J.A.R.V.I.S. autonomous capabilities:
+/// Dedicated configuration suite for all D.O.O.M. autonomous capabilities:
 /// - Always-On Voice & Speech Synthesis
 /// - Personality & Emotional Intelligence
-/// - Self-Evolving Workflows (Hermes Engine)
+/// - Self-Evolving Workflows (Doom Engine)
 /// - Conversational Memory & Data Governance
-/// - Hermes Self-Evolving tri-partite context (SOUL.md, USER.md, AGENT.md)
-class JarvisSettingsScreen extends StatefulWidget {
-  const JarvisSettingsScreen({super.key});
+/// - Doom Self-Evolving tri-partite context (SOUL.md, USER.md, AGENT.md)
+class DoomSettingsScreen extends StatefulWidget {
+  const DoomSettingsScreen({super.key});
 
   @override
-  State<JarvisSettingsScreen> createState() => _JarvisSettingsScreenState();
+  State<DoomSettingsScreen> createState() => _DoomSettingsScreenState();
 }
 
-class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
+class _DoomSettingsScreenState extends State<DoomSettingsScreen> {
   final _settings = SettingsService.instance;
-  final _hermes = HermesEvolutionService.instance;
+  final _doom = DoomEvolutionService.instance;
 
   @override
   void initState() {
     super.initState();
-    _hermes.init().then((_) {
+    _doom.init().then((_) {
       if (mounted) setState(() {});
     });
-    _hermes.addListener(_onHermesChanged);
-    SentryService.instance.addListener(_onHermesChanged);
+    _doom.addListener(_onDoomChanged);
+    SentryService.instance.addListener(_onDoomChanged);
   }
 
   @override
   void dispose() {
-    _hermes.removeListener(_onHermesChanged);
-    SentryService.instance.removeListener(_onHermesChanged);
+    _doom.removeListener(_onDoomChanged);
+    SentryService.instance.removeListener(_onDoomChanged);
     super.dispose();
   }
 
-  void _onHermesChanged() {
+  void _onDoomChanged() {
     if (mounted) setState(() {});
   }
 
@@ -93,7 +96,7 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
             ),
             const SizedBox(width: 10),
             const Text(
-              'J.A.R.V.I.S.',
+              'D.O.O.M.',
               style: TextStyle(
                 fontWeight: FontWeight.w800,
                 letterSpacing: 1.2,
@@ -105,7 +108,7 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 36),
         children: [
-          _sectionTitle('JARVIS Screen (HUD Visual Style)'),
+          _sectionTitle('DOOM Screen (HUD Visual Style)'),
           _screenStyleCard(theme),
           const SizedBox(height: 20),
           _sectionTitle('Always-On Voice & Speech Synthesis'),
@@ -114,25 +117,28 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
           _sectionTitle('Personality & Emotional Intelligence'),
           _personalityCard(theme),
           const SizedBox(height: 20),
-          _sectionTitle('Self-Evolving Workflows (Hermes Engine)'),
+          _sectionTitle('Self-Evolving Workflows (Doom Engine)'),
           _workflowsCard(theme),
           const SizedBox(height: 20),
           _sectionTitle('🛡️ Sentry Mode (Tactical Anti-Theft Watchdog)'),
           _sentryCard(theme),
           const SizedBox(height: 20),
-          _sectionTitle('⚡ Floating Arc-Reactor HUD (System-Wide Hologram)'),
-          _arcReactorHudCard(theme),
+          _sectionTitle('🔐 Voice Lock (Authorized Speaker Only)'),
+          _voiceLockCard(theme),
+          const SizedBox(height: 20),
+          _sectionTitle('⚡ Floating Doom-Reactor HUD (System-Wide Hologram)'),
+          _doomReactorHudCard(theme),
           const SizedBox(height: 20),
           _sectionTitle('📁 Direct Storage & System Telemetry (No UI Taps)'),
           _directToolsCard(theme),
           const SizedBox(height: 20),
-          _sectionTitle('👁️ "Jarvis Eye" — Multimodal Camera Perception'),
-          _jarvisEyeCard(theme),
+          _sectionTitle('👁️ "Doom Eye" — Multimodal Camera Perception'),
+          _doomEyeCard(theme),
           const SizedBox(height: 20),
-          _sectionTitle('🚀 Stark Superpowers & Cyber Suite'),
-          _starkSuperpowersCard(theme),
+          _sectionTitle('🚀 Doom Superpowers & Cyber Suite'),
+          _doomSuperpowersCard(theme),
           const SizedBox(height: 20),
-          _sectionTitle('🪄 Autonomous "Macro Recorder" (Hermes Skills)'),
+          _sectionTitle('🪄 Autonomous "Macro Recorder" (Doom Skills)'),
           _macroRecorderCard(theme),
           const SizedBox(height: 20),
           _sectionTitle('🏠 Smart Home & IoT Automation (Home Assistant)'),
@@ -147,8 +153,8 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
           _sectionTitle('Memory & Privacy Governance'),
           _privacyCard(theme),
           const SizedBox(height: 20),
-          _sectionTitle('Hermes Self-Evolving Context (SOUL, USER, AGENT)'),
-          _hermesEvolutionCard(theme),
+          _sectionTitle('Doom Self-Evolving Context (SOUL, USER, AGENT)'),
+          _doomEvolutionCard(theme),
         ],
       ),
     );
@@ -168,10 +174,10 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
       );
 
   // ---------------------------------------------------------------------------
-  // 0. JARVIS Screen (Visual Style) Card
+  // 0. DOOM Screen (Visual Style) Card
   // ---------------------------------------------------------------------------
   Widget _screenStyleCard(ThemeData theme) {
-    final currentStyle = _settings.jarvisScreenStyle;
+    final currentStyle = _settings.doomScreenStyle;
 
     return Card(
       child: Padding(
@@ -203,12 +209,12 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       const Text(
-                        'JARVIS Screen Mode',
+                        'DOOM Screen Mode',
                         style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        'Choose your visual hologram display for JARVIS mode',
+                        'Choose your visual hologram display for DOOM mode',
                         style: TextStyle(
                           fontSize: 12,
                           color: theme.colorScheme.onSurfaceVariant,
@@ -225,12 +231,12 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
                 Expanded(
                   child: _screenStyleOption(
                     theme: theme,
-                    title: 'Arc Reactor',
+                    title: 'Doom Reactor',
                     subtitle: '3D Spherical Core & Gyroscope',
                     icon: Icons.blur_circular_rounded,
-                    isSelected: currentStyle == JarvisScreenStyle.arcReactor,
+                    isSelected: currentStyle == DoomScreenStyle.doomReactor,
                     onTap: () async {
-                      await _settings.setJarvisScreenStyle(JarvisScreenStyle.arcReactor);
+                      await _settings.setDoomScreenStyle(DoomScreenStyle.doomReactor);
                       setState(() {});
                     },
                   ),
@@ -239,12 +245,12 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
                 Expanded(
                   child: _screenStyleOption(
                     theme: theme,
-                    title: 'Jarvis',
-                    subtitle: '3D Iron Man Hologram Suit',
+                    title: 'Doom Armor',
+                    subtitle: '3D Doctor Doom Hologram Suit',
                     icon: Icons.accessibility_new_rounded,
-                    isSelected: currentStyle == JarvisScreenStyle.jarvis,
+                    isSelected: currentStyle == DoomScreenStyle.doomArmor,
                     onTap: () async {
-                      await _settings.setJarvisScreenStyle(JarvisScreenStyle.jarvis);
+                      await _settings.setDoomScreenStyle(DoomScreenStyle.doomArmor);
                       setState(() {});
                     },
                   ),
@@ -343,7 +349,7 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
   // ---------------------------------------------------------------------------
   Widget _voiceCard(ThemeData theme) {
     final neuralVoiceOptions = [
-      ('en-GB-RyanNeural', 'Ryan (British Neural - Authentic Jarvis)', 'Paul Bettany style, warm, articulate & human'),
+      ('en-GB-RyanNeural', 'Ryan (British Neural - Authentic Doom)', 'Paul Bettany style, warm, articulate & human'),
       ('en-GB-ThomasNeural', 'Thomas (British Neural - Conversational)', 'Natural UK cadence and smooth phrasing'),
       ('en-US-GuyNeural', 'Guy (US Neural - Studio Male)', 'Polished, authoritative US broadcaster tone'),
       ('en-US-ChristopherNeural', 'Christopher (US Neural - Confident)', 'Direct, crisp and focused'),
@@ -364,16 +370,16 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
                 style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
               ),
               subtitle: const Text(
-                'Desk mode: listens silently in the background, ignores room chatter, and wakes on "Hey Jarvis"',
+                'Desk mode: listens silently in the background, ignores room chatter, and wakes on "Hey Doom"',
                 style: TextStyle(fontSize: 12),
               ),
-              value: _settings.jarvisAlwaysOn,
+              value: _settings.doomAlwaysOn,
               onChanged: (val) async {
-                await _settings.setJarvisAlwaysOn(val);
+                await _settings.setDoomAlwaysOn(val);
                 if (val) {
-                  JarvisService.instance.ensureAlwaysOnRunning();
+                  DoomService.instance.ensureAlwaysOnRunning();
                 } else {
-                  JarvisService.instance.stopAlwaysOn();
+                  DoomService.instance.stopAlwaysOn();
                 }
                 setState(() {});
               },
@@ -405,7 +411,7 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
             ),
             const SizedBox(height: 4),
             Text(
-              'Select the studio human voice for Jarvis spoken responses.',
+              'Select the studio human voice for Doom spoken responses.',
               style: theme.textTheme.bodySmall?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
               ),
@@ -415,7 +421,7 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
               children: [
                 Expanded(
                   child: DropdownButtonFormField<String>(
-                    initialValue: _settings.jarvisNeuralVoice,
+                    initialValue: _settings.doomNeuralVoice,
                     isExpanded: true,
                     decoration: InputDecoration(
                       contentPadding: const EdgeInsets.symmetric(
@@ -441,7 +447,7 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
                     }).toList(),
                     onChanged: (newVoice) async {
                       if (newVoice != null) {
-                        await _settings.setJarvisNeuralVoice(newVoice);
+                        await _settings.setDoomNeuralVoice(newVoice);
                         setState(() {});
                       }
                     },
@@ -453,7 +459,7 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
                   icon: const Icon(Icons.volume_up_rounded, size: 22),
                   onPressed: () async {
                     await VoiceService.instance.speak(
-                      'All systems operational, sir. Standing by for your command.',
+                      'All systems operational, my liege. Standing by for your command.',
                     );
                   },
                 ),
@@ -492,8 +498,8 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
             SegmentedButton<PersonalityArchetype>(
               segments: const [
                 ButtonSegment(
-                  value: PersonalityArchetype.jarvis,
-                  label: Text('JARVIS', style: TextStyle(fontSize: 11)),
+                  value: PersonalityArchetype.doom,
+                  label: Text('DOOM', style: TextStyle(fontSize: 11)),
                   icon: Icon(Icons.shield_outlined, size: 16),
                 ),
                 ButtonSegment(
@@ -596,7 +602,7 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
   }
 
   // ---------------------------------------------------------------------------
-  // 3. Self-Evolving Workflows Card (Hermes Engine)
+  // 3. Self-Evolving Workflows Card (Doom Engine)
   // ---------------------------------------------------------------------------
   Widget _workflowsCard(ThemeData theme) {
     final workflows = WorkflowService.instance.workflows;
@@ -614,16 +620,16 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
                 style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
               ),
               subtitle: const Text(
-                'Hermes Engine: automatically detects user intent and engages hardware protocols',
+                'Doom Engine: automatically detects user intent and engages hardware protocols',
                 style: TextStyle(fontSize: 12),
               ),
-              value: _settings.jarvisWorkflowsEnabled,
+              value: _settings.doomWorkflowsEnabled,
               onChanged: (val) async {
-                await _settings.setJarvisWorkflowsEnabled(val);
+                await _settings.setDoomWorkflowsEnabled(val);
                 setState(() {});
               },
             ),
-            if (_settings.jarvisWorkflowsEnabled) ...[
+            if (_settings.doomWorkflowsEnabled) ...[
               const SizedBox(height: 8),
               Text(
                 'ACTIVE HARDWARE PROTOCOLS',
@@ -724,6 +730,128 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
               ],
             ],
           ],
+        ),
+      ),
+    );
+  }
+
+  // ---------------------------------------------------------------------------
+  // 3a-0. Voice Lock (Authorized Speaker Only) Card
+  // ---------------------------------------------------------------------------
+  Widget _voiceLockCard(ThemeData theme) {
+    final auth = VoiceAuthService.instance;
+    final enrolled = auth.isEnrolled;
+    final enabled = auth.isEnabled;
+    final enrolledAt = auth.enrolledAt;
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(
+                  enrolled ? Icons.verified_user_rounded : Icons.fingerprint_rounded,
+                  color: enrolled ? AppTheme.success : theme.colorScheme.primary,
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    enrolled ? 'Voice lock is ready' : 'Voice lock not enrolled',
+                    style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+                  ),
+                ),
+                if (enrolled)
+                  Switch(
+                    value: enabled,
+                    onChanged: (v) async {
+                      await auth.setEnabled(v);
+                      if (mounted) setState(() {});
+                    },
+                  ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'DOOM captures your voice sample, checks it is clear and real, stores a local voiceprint, and only accepts commands from the enrolled speaker.',
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+                height: 1.4,
+              ),
+            ),
+            const SizedBox(height: 12),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                _voiceInfoChip(theme, enrolled ? 'Enrolled' : 'Not enrolled', enrolled),
+                _voiceInfoChip(theme, enabled ? 'Active' : 'Disabled', enabled && enrolled),
+                if (enrolled)
+                  _voiceInfoChip(theme, '${auth.enrolledSampleCount} samples', true),
+              ],
+            ),
+            if (enrolledAt != null) ...[
+              const SizedBox(height: 10),
+              Text(
+                'Enrolled: ${enrolledAt.toLocal()}',
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ],
+            const SizedBox(height: 14),
+            Row(
+              children: [
+                FilledButton.icon(
+                  onPressed: () async {
+                    await Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => VoiceEnrollmentScreen(
+                          onEnrolled: () {
+                            Navigator.of(context).pop();
+                          },
+                          canSkip: false,
+                        ),
+                      ),
+                    );
+                    if (mounted) setState(() {});
+                  },
+                  icon: Icon(enrolled ? Icons.refresh_rounded : Icons.mic_rounded),
+                  label: Text(enrolled ? 'Re-enroll voice' : 'Enroll voice'),
+                ),
+                const SizedBox(width: 10),
+                if (enrolled)
+                  OutlinedButton(
+                    onPressed: () async {
+                      await auth.clearEnrollment();
+                      if (mounted) setState(() {});
+                    },
+                    child: const Text('Remove'),
+                  ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _voiceInfoChip(ThemeData theme, String label, bool ok) {
+    final color = ok ? AppTheme.success : theme.colorScheme.outline;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.10),
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: color.withValues(alpha: 0.35)),
+      ),
+      child: Text(
+        label,
+        style: theme.textTheme.labelSmall?.copyWith(
+          color: ok ? AppTheme.success : theme.colorScheme.onSurfaceVariant,
+          fontWeight: FontWeight.w700,
         ),
       ),
     );
@@ -868,9 +996,9 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
   }
 
   // ---------------------------------------------------------------------------
-  // 3a-2. Floating Arc-Reactor HUD Hologram Card
+  // 3a-2. Floating Doom-Reactor HUD Hologram Card
   // ---------------------------------------------------------------------------
-  Widget _arcReactorHudCard(ThemeData theme) {
+  Widget _doomReactorHudCard(ThemeData theme) {
     return Card(
       elevation: 0,
       color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.35),
@@ -906,7 +1034,7 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Floating Arc-Reactor HUD',
+                        'Floating Doom-Reactor HUD',
                         style: theme.textTheme.titleMedium?.copyWith(
                           fontWeight: FontWeight.bold,
                         ),
@@ -943,8 +1071,8 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
                       }
                       await FlutterOverlayWindow.showOverlay(
                         enableDrag: true,
-                        overlayTitle: 'J.A.R.V.I.S. HUD',
-                        overlayContent: 'Stark Arc Reactor Core Active',
+                        overlayTitle: 'D.O.O.M. HUD',
+                        overlayContent: 'Doom Reactor Core Active',
                         flag: OverlayFlag.defaultFlag,
                         visibility: NotificationVisibility.visibilityPublic,
                         positionGravity: PositionGravity.auto,
@@ -959,7 +1087,7 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
             ),
             const SizedBox(height: 12),
             Text(
-              'Floats over any browser or app. Glows Cyan on standby, turns Emerald Green when listening to your voice, and transitions to Solar Gold when computing or speaking.\n\nTap "Summarize Screen" from any webpage or article to receive an articulate executive briefing spoken aloud by J.A.R.V.I.S.',
+              'Floats over any browser or app. Glows Cyan on standby, turns Emerald Green when listening to your voice, and transitions to Solar Gold when computing or speaking.\n\nTap "Summarize Screen" from any webpage or article to receive an articulate executive briefing spoken aloud by D.O.O.M.',
               style: theme.textTheme.bodySmall?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
                 height: 1.4,
@@ -1025,7 +1153,7 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
             ),
             const SizedBox(height: 12),
             Text(
-              'J.A.R.V.I.S. no longer navigates phone settings or taps the screen for routine diagnostic tasks. Hardware specifications, top launcher applications, screen time statistics, and file system creation execute via direct Android APIs.',
+              'D.O.O.M. no longer navigates phone settings or taps the screen for routine diagnostic tasks. Hardware specifications, top launcher applications, screen time statistics, and file system creation execute via direct Android APIs.',
               style: theme.textTheme.bodySmall?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
                 height: 1.4,
@@ -1079,14 +1207,14 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
                   icon: const Icon(Icons.note_add_outlined, size: 14),
                   label: const Text('Write Song File', style: TextStyle(fontSize: 11)),
                   onPressed: () async {
-                    const song = 'Electric Horizons by J.A.R.V.I.S.\nNeon pulses through the titanium frame...';
+                    const song = 'Electric Horizons by D.O.O.M.\nNeon pulses through the titanium frame...';
                     final res = await PhoneStorageService.instance.createFile(
                       fileName: 'song.txt',
                       content: song,
                       folder: 'Download',
                     );
                     const msg = 'Created song.txt directly in Download folder!';
-                    await VoiceService.instance.speak('I have created song.txt directly in your Download folder, sir.');
+                    await VoiceService.instance.speak('I have created song.txt directly in your Download folder, my liege.');
                     if (mounted) {
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(content: Text(res['success'] == true ? msg : 'Error: ${res['message']}')),
@@ -1103,9 +1231,9 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
   }
 
   // ---------------------------------------------------------------------------
-  // 3b. "Jarvis Eye" Multimodal Camera & Optical Perception Card
+  // 3b. "Doom Eye" Multimodal Camera & Optical Perception Card
   // ---------------------------------------------------------------------------
-  Widget _jarvisEyeCard(ThemeData theme) {
+  Widget _doomEyeCard(ThemeData theme) {
     final vision = VisionPerceptionService.instance;
 
     return Card(
@@ -1117,16 +1245,16 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
               title: const Text(
-                'Jarvis Eye Optical Perception',
+                'Doom Eye Optical Perception',
                 style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
               ),
               subtitle: const Text(
                 'Real-time camera snapshot & optical analysis (inspects objects, documents, physical errors, receipts, circuit boards) with LLM visual synthesis',
                 style: TextStyle(fontSize: 12),
               ),
-              value: _settings.jarvisEyeEnabled,
+              value: _settings.doomEyeEnabled,
               onChanged: (val) async {
-                await _settings.setJarvisEyeEnabled(val);
+                await _settings.setDoomEyeEnabled(val);
                 setState(() {});
               },
             ),
@@ -1143,7 +1271,7 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
                     : const Icon(Icons.remove_red_eye_outlined, size: 18),
                 label: Text(vision.isInspecting
                     ? 'Scanning Optical Target...'
-                    : 'Test Jarvis Eye Snapshot'),
+                    : 'Test Doom Eye Snapshot'),
                 onPressed: vision.isInspecting
                     ? null
                     : () async {
@@ -1221,9 +1349,9 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
   }
 
   // ---------------------------------------------------------------------------
-  // 3b-2. Stark Superpowers & Cyber Suite Card
+  // 3b-2. Doom Superpowers & Cyber Suite Card
   // ---------------------------------------------------------------------------
-  Widget _starkSuperpowersCard(ThemeData theme) {
+  Widget _doomSuperpowersCard(ThemeData theme) {
     const cyan = Color(0xFF00E5FF);
 
     return Card(
@@ -1237,7 +1365,7 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
                 const Icon(Icons.shield_outlined, color: cyan, size: 22),
                 const SizedBox(width: 8),
                 Text(
-                  'Stark Tactical Superpowers Suite',
+                  'Doom Tactical Superpowers Suite',
                   style: theme.textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.w700,
                   ),
@@ -1246,7 +1374,7 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
             ),
             const SizedBox(height: 6),
             Text(
-              'Zero-touch proximity gestures, Arc Reactor plug-in telemetry, live diplomatic voice translation, overhead airspace radar, and cyber defense network auditing.',
+              'Zero-touch proximity gestures, Doom Reactor plug-in telemetry, live diplomatic voice translation, overhead airspace radar, and cyber defense network auditing.',
               style: theme.textTheme.bodySmall?.copyWith(color: Colors.white70),
             ),
             const Divider(height: 24),
@@ -1255,7 +1383,7 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
             ListTile(
               contentPadding: EdgeInsets.zero,
               leading: const Icon(Icons.pan_tool_outlined, color: cyan),
-              title: const Text('Iron Man Zero-Touch Air Gestures'),
+              title: const Text('Doctor Doom Zero-Touch Air Gestures'),
               subtitle: const Text('Wave or hover hand above proximity sensor to skip, pause, or screenshot'),
               trailing: ElevatedButton(
                 style: ElevatedButton.styleFrom(
@@ -1275,11 +1403,11 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
             ),
             const SizedBox(height: 8),
 
-            // 2. Arc Reactor Charging Telemetry
+            // 2. Doom Reactor Charging Telemetry
             ListTile(
               contentPadding: EdgeInsets.zero,
               leading: const Icon(Icons.bolt, color: Color(0xFFFFD54F)),
-              title: const Text('Arc Reactor Charging Telemetry'),
+              title: const Text('Doom Reactor Charging Telemetry'),
               subtitle: const Text('Cinematic glowing HUD & vocal wattage telemetry upon charger connection'),
               trailing: ElevatedButton(
                 style: ElevatedButton.styleFrom(
@@ -1291,7 +1419,7 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
                   showDialog(
                     context: context,
                     barrierColor: Colors.black.withValues(alpha: 0.7),
-                    builder: (_) => const ArcReactorChargingDialog(),
+                    builder: (_) => const DoomReactorChargingDialog(),
                   );
                 },
                 child: const Text('Test HUD'),
@@ -1351,7 +1479,7 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
               contentPadding: EdgeInsets.zero,
               leading: const Icon(Icons.picture_in_picture_alt, color: Color(0xFFBA68C8)),
               title: const Text('Holographic Floating Co-Pilot'),
-              subtitle: const Text('Universal Arc Reactor bubble over other apps (WhatsApp, Chrome, Amazon)'),
+              subtitle: const Text('Universal Doom Reactor bubble over other apps (WhatsApp, Chrome, Amazon)'),
               trailing: ElevatedButton(
                 style: ElevatedButton.styleFrom(
                   backgroundColor: const Color(0xFFBA68C8).withValues(alpha: 0.15),
@@ -1379,7 +1507,7 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
               contentPadding: EdgeInsets.zero,
               leading: const Icon(Icons.radar, color: Color(0xFF00E676)),
               title: const Text('Airspace & Satellite Radar'),
-              subtitle: const Text('"Jarvis, what\'s flying above me?" — Live ADS-B flights and ISS orbital passes'),
+              subtitle: const Text('"Doom, what\'s flying above me?" — Live ADS-B flights and ISS orbital passes'),
               trailing: ElevatedButton(
                 style: ElevatedButton.styleFrom(
                   backgroundColor: const Color(0xFF00E676).withValues(alpha: 0.15),
@@ -1451,7 +1579,7 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
   }
 
   // ---------------------------------------------------------------------------
-  // 3c. Autonomous "Macro Recorder" (Hermes Skills) Card
+  // 3c. Autonomous "Macro Recorder" (Doom Skills) Card
   // ---------------------------------------------------------------------------
   Widget _macroRecorderCard(ThemeData theme) {
     final recorder = MacroRecorderService.instance;
@@ -1578,7 +1706,7 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 8),
                 child: Text(
-                  'No macros recorded yet. Tap "Start Recording" or say "Jarvis, record macro <name>" to demonstrate an autonomous skill.',
+                  'No macros recorded yet. Tap "Start Recording" or say "Doom, record macro <name>" to demonstrate an autonomous skill.',
                   style: theme.textTheme.bodySmall?.copyWith(fontStyle: FontStyle.italic),
                 ),
               )
@@ -1880,7 +2008,7 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
               initialValue: _settings.commuteWorkAddress,
               decoration: const InputDecoration(
                 labelText: 'Work / Standard Destination',
-                hintText: 'e.g. Tech Park or Stark Tower',
+                hintText: 'e.g. Tech Park or Doom Tower',
                 prefixIcon: Icon(Icons.business_outlined, size: 18),
                 border: OutlineInputBorder(),
                 isDense: true,
@@ -2000,16 +2128,16 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
                 style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
               ),
               subtitle: const Text(
-                'Jarvis speaks aloud to prompt you about night mode, study sessions, upcoming meetings, and remaining to-dos',
+                'Doom speaks aloud to prompt you about night mode, study sessions, upcoming meetings, and remaining to-dos',
                 style: TextStyle(fontSize: 12),
               ),
-              value: _settings.jarvisAutoSpeakEnabled,
+              value: _settings.doomAutoSpeakEnabled,
               onChanged: (val) async {
-                await _settings.setJarvisAutoSpeakEnabled(val);
+                await _settings.setDoomAutoSpeakEnabled(val);
                 setState(() {});
               },
             ),
-            if (_settings.jarvisAutoSpeakEnabled) ...[
+            if (_settings.doomAutoSpeakEnabled) ...[
               const Divider(height: 20),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
@@ -2018,7 +2146,7 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
                   style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
                 ),
                 subtitle: const Text(
-                  'Jarvis opens an active listening window after asking a question so you can reply "Yes" or "No" without touching the device',
+                  'Doom opens an active listening window after asking a question so you can reply "Yes" or "No" without touching the device',
                   style: TextStyle(fontSize: 12),
                 ),
                 value: _settings.proactiveVoiceConfirmationEnabled,
@@ -2045,7 +2173,7 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
                   style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600),
                 ),
                 subtitle: const Text(
-                  '"It\'s night time, sir. Should I turn on the night mode?" (9:00 PM – 11:30 PM)',
+                  '"It\'s night time, my liege. Should I turn on the night mode?" (9:00 PM – 11:30 PM)',
                   style: TextStyle(fontSize: 12),
                 ),
                 value: _settings.proactiveNightModePrompt,
@@ -2146,7 +2274,7 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
               ),
               const SizedBox(height: 4),
               const Text(
-                'Tap any prompt to test Jarvis speaking aloud and awaiting your hands-free voice confirmation ("Yes" / "No"):',
+                'Tap any prompt to test Doom speaking aloud and awaiting your hands-free voice confirmation ("Yes" / "No"):',
                 style: TextStyle(fontSize: 12, color: Colors.grey),
               ),
               const SizedBox(height: 10),
@@ -2161,7 +2289,7 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
                       ProactiveAgentService.instance.testProactivePrompt('night');
                       ScaffoldMessenger.of(context).showSnackBar(
                         const SnackBar(
-                          content: Text('Testing Night Mode auto-speak... Say "Yes" or "No" to Jarvis.'),
+                          content: Text('Testing Night Mode auto-speak... Say "Yes" or "No" to Doom.'),
                           duration: Duration(seconds: 3),
                         ),
                       );
@@ -2174,7 +2302,7 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
                       ProactiveAgentService.instance.testProactivePrompt('study');
                       ScaffoldMessenger.of(context).showSnackBar(
                         const SnackBar(
-                          content: Text('Testing Study Protocol prompt... Say "Yes" or "No" to Jarvis.'),
+                          content: Text('Testing Study Protocol prompt... Say "Yes" or "No" to Doom.'),
                           duration: Duration(seconds: 3),
                         ),
                       );
@@ -2187,7 +2315,7 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
                       ProactiveAgentService.instance.testProactivePrompt('meeting');
                       ScaffoldMessenger.of(context).showSnackBar(
                         const SnackBar(
-                          content: Text('Testing Meeting Alert... Say "Yes" or "No" to Jarvis.'),
+                          content: Text('Testing Meeting Alert... Say "Yes" or "No" to Doom.'),
                           duration: Duration(seconds: 3),
                         ),
                       );
@@ -2200,7 +2328,7 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
                       ProactiveAgentService.instance.testProactivePrompt('todo');
                       ScaffoldMessenger.of(context).showSnackBar(
                         const SnackBar(
-                          content: Text('Testing Tasks Review... Say "Yes" or "No" to Jarvis.'),
+                          content: Text('Testing Tasks Review... Say "Yes" or "No" to Doom.'),
                           duration: Duration(seconds: 3),
                         ),
                       );
@@ -2484,16 +2612,16 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
   }
 
   // ---------------------------------------------------------------------------
-  // 5. Hermes Self-Evolving tri-partite context (SOUL.md, USER.md, AGENT.md)
+  // 5. Doom Self-Evolving tri-partite context (SOUL.md, USER.md, AGENT.md)
   // ---------------------------------------------------------------------------
-  Widget _hermesEvolutionCard(ThemeData theme) {
-    final soulLines = _hermes.soulMd.trim().split('\n').length;
-    final userLines = _hermes.userMd.trim().split('\n').length;
-    final agentLines = _hermes.agentMd.trim().split('\n').length;
+  Widget _doomEvolutionCard(ThemeData theme) {
+    final soulLines = _doom.soulMd.trim().split('\n').length;
+    final userLines = _doom.userMd.trim().split('\n').length;
+    final agentLines = _doom.agentMd.trim().split('\n').length;
 
-    final lastEvolved = _hermes.lastEvolvedAt != null
-        ? 'Last evolved: ${_hermes.lastEvolvedAt!.toLocal().toString().split('.').first}'
-        : 'Default Hermes templates active';
+    final lastEvolved = _doom.lastEvolvedAt != null
+        ? 'Last evolved: ${_doom.lastEvolvedAt!.toLocal().toString().split('.').first}'
+        : 'Default Doom templates active';
 
     return Card(
       child: Padding(
@@ -2535,7 +2663,7 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
                       Row(
                         children: [
                           const Text(
-                            'Hermes Self-Evolution Engine',
+                            'Doom Self-Evolution Engine',
                             style: TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.w700,
@@ -2566,7 +2694,7 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        'Tri-partite context files (SOUL, USER, AGENT) based on Nous Research Hermes.',
+                        'Tri-partite context files (SOUL, USER, AGENT) based on Nous Research Doom.',
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: theme.colorScheme.onSurfaceVariant,
                           fontSize: 11.5,
@@ -2589,29 +2717,29 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
             const Divider(height: 20),
 
             // SOUL.md Card
-            _hermesFileTile(
+            _doomFileTile(
               theme: theme,
               fileName: 'SOUL.md',
               slotBadge: 'SLOT 1',
               badgeColor: const Color(0xFF00E5FF),
               icon: Icons.shield_outlined,
               description:
-                  'Defines agent persona, British poise, salutation ("sir"), behavioral guardrails, and ethics.',
-              metrics: '$soulLines lines • ${_hermes.soulMd.length} chars',
-              content: _hermes.soulMd,
+                  'Defines agent persona, British poise, salutation ("my liege"), behavioral guardrails, and ethics.',
+              metrics: '$soulLines lines • ${_doom.soulMd.length} chars',
+              content: _doom.soulMd,
               onTap: () => _openMarkdownEditor(
                 fileName: 'SOUL.md',
                 title: 'Core Identity & Behavioral Constitution',
                 slotBadge: 'SLOT 1',
-                initialContent: _hermes.soulMd,
-                onSave: (val) => _hermes.updateSoul(val),
-                onReset: () => _hermes.resetSoul(),
+                initialContent: _doom.soulMd,
+                onSave: (val) => _doom.updateSoul(val),
+                onReset: () => _doom.resetSoul(),
               ),
             ),
             const SizedBox(height: 10),
 
             // USER.md Card
-            _hermesFileTile(
+            _doomFileTile(
               theme: theme,
               fileName: 'USER.md',
               slotBadge: 'SLOT 2',
@@ -2619,21 +2747,21 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
               icon: Icons.person_outline_rounded,
               description:
                   'Operator profile, cadence preferences, daily routines, and dynamically synthesized memory facts.',
-              metrics: '$userLines lines • ${_hermes.userMd.length} chars',
-              content: _hermes.userMd,
+              metrics: '$userLines lines • ${_doom.userMd.length} chars',
+              content: _doom.userMd,
               onTap: () => _openMarkdownEditor(
                 fileName: 'USER.md',
                 title: 'Operator Profile & Learned Preferences',
                 slotBadge: 'SLOT 2',
-                initialContent: _hermes.userMd,
-                onSave: (val) => _hermes.updateUser(val),
-                onReset: () => _hermes.resetUser(),
+                initialContent: _doom.userMd,
+                onSave: (val) => _doom.updateUser(val),
+                onReset: () => _doom.resetUser(),
               ),
             ),
             const SizedBox(height: 10),
 
             // AGENT.md Card
-            _hermesFileTile(
+            _doomFileTile(
               theme: theme,
               fileName: 'AGENT.md',
               slotBadge: 'SLOT 3',
@@ -2641,15 +2769,15 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
               icon: Icons.smart_toy_outlined,
               description:
                   'Operational protocols (Study, Night, Work, Cinema), hardware actuators, and self-evolved skills.',
-              metrics: '$agentLines lines • ${_hermes.agentMd.length} chars',
-              content: _hermes.agentMd,
+              metrics: '$agentLines lines • ${_doom.agentMd.length} chars',
+              content: _doom.agentMd,
               onTap: () => _openMarkdownEditor(
                 fileName: 'AGENT.md',
                 title: 'Operating Protocols & Self-Evolving Skills',
                 slotBadge: 'SLOT 3',
-                initialContent: _hermes.agentMd,
-                onSave: (val) => _hermes.updateAgent(val),
-                onReset: () => _hermes.resetAgent(),
+                initialContent: _doom.agentMd,
+                onSave: (val) => _doom.updateAgent(val),
+                onReset: () => _doom.resetAgent(),
               ),
             ),
             const SizedBox(height: 16),
@@ -2661,11 +2789,11 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
                 icon: const Icon(Icons.auto_mode_rounded, size: 18),
                 label: const Text('Evolve Now (Synthesize Memories & Skills)'),
                 onPressed: () async {
-                  await _hermes.evolveContext();
+                  await _doom.evolveContext();
                   if (mounted) {
                     ScaffoldMessenger.of(context).showSnackBar(
                       const SnackBar(
-                        content: Text('Hermes Engine evolved SOUL.md, USER.md & AGENT.md with latest telemetry!'),
+                        content: Text('Doom Engine evolved SOUL.md, USER.md & AGENT.md with latest telemetry!'),
                         duration: Duration(seconds: 2),
                         behavior: SnackBarBehavior.floating,
                       ),
@@ -2681,11 +2809,11 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
               child: OutlinedButton.icon(
                 icon: const Icon(Icons.restore_page_outlined, size: 18),
                 label: const Text('Reset All Context Files to Defaults'),
-                onPressed: () => _confirmResetHermesAll(),
+                onPressed: () => _confirmResetDoomAll(),
               ),
             ),
 
-            if (_hermes.evolutionLog.isNotEmpty) ...[
+            if (_doom.evolutionLog.isNotEmpty) ...[
               const SizedBox(height: 14),
               const Divider(height: 16),
               Text(
@@ -2698,7 +2826,7 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
                 ),
               ),
               const SizedBox(height: 6),
-              for (final entry in _hermes.evolutionLog.take(3))
+              for (final entry in _doom.evolutionLog.take(3))
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 2.5),
                   child: Row(
@@ -2726,7 +2854,7 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
     );
   }
 
-  Widget _hermesFileTile({
+  Widget _doomFileTile({
     required ThemeData theme,
     required String fileName,
     required String slotBadge,
@@ -2870,7 +2998,7 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
       ),
-      builder: (ctx) => _HermesMarkdownEditorSheet(
+      builder: (ctx) => _DoomMarkdownEditorSheet(
         fileName: fileName,
         title: title,
         slotBadge: slotBadge,
@@ -2881,11 +3009,11 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
     );
   }
 
-  void _confirmResetHermesAll() {
+  void _confirmResetDoomAll() {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Reset All Hermes Files?'),
+        title: const Text('Reset All Doom Files?'),
         content: const Text(
           'This will revert SOUL.md, USER.md, and AGENT.md to their default Nous Research templates.',
         ),
@@ -2897,10 +3025,10 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
           FilledButton(
             onPressed: () async {
               Navigator.of(ctx).pop();
-              await _hermes.resetAll();
+              await _doom.resetAll();
               if (mounted) {
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('All Hermes context files reset to defaults.')),
+                  const SnackBar(content: Text('All Doom context files reset to defaults.')),
                 );
                 setState(() {});
               }
@@ -2913,7 +3041,7 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
   }
 }
 
-class _HermesMarkdownEditorSheet extends StatefulWidget {
+class _DoomMarkdownEditorSheet extends StatefulWidget {
   final String fileName;
   final String title;
   final String slotBadge;
@@ -2921,7 +3049,7 @@ class _HermesMarkdownEditorSheet extends StatefulWidget {
   final Future<void> Function(String) onSave;
   final Future<void> Function() onReset;
 
-  const _HermesMarkdownEditorSheet({
+  const _DoomMarkdownEditorSheet({
     required this.fileName,
     required this.title,
     required this.slotBadge,
@@ -2931,12 +3059,12 @@ class _HermesMarkdownEditorSheet extends StatefulWidget {
   });
 
   @override
-  State<_HermesMarkdownEditorSheet> createState() =>
-      _HermesMarkdownEditorSheetState();
+  State<_DoomMarkdownEditorSheet> createState() =>
+      _DoomMarkdownEditorSheetState();
 }
 
-class _HermesMarkdownEditorSheetState
-    extends State<_HermesMarkdownEditorSheet> {
+class _DoomMarkdownEditorSheetState
+    extends State<_DoomMarkdownEditorSheet> {
   late final TextEditingController _controller;
   bool _saving = false;
 

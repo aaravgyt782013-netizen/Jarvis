@@ -7,16 +7,16 @@ import 'package:shared_preferences/shared_preferences.dart';
 ///   observe → think → act loop (accessibility service required).
 /// - [chat]: plain chatbot mode — messages get a conversational LLM reply,
 ///   no screen reading and no device actions.
-/// - [jarvis]: JARVIS mode — hands-free voice-first autonomous agent & assistant
-///   with live holographic Iron Man HUD animation, intelligent action/chat routing,
+/// - [doom]: DOOM mode — hands-free voice-first autonomous agent & assistant
+///   with live holographic Doctor Doom HUD animation, intelligent action/chat routing,
 ///   and full device control.
-enum AppMode { agent, chat, jarvis }
+enum AppMode { agent, chat, doom }
 
-/// Visual HUD display style for JARVIS mode.
+/// Visual HUD display style for DOOM mode.
 ///
-/// - [arcReactor]: Arc Reactor (3D spherical consciousness core with gyroscopic armillary rings).
-/// - [jarvis]: Jarvis (3D Iron Man hologram suit avatar with reactive telemetry).
-enum JarvisScreenStyle { arcReactor, jarvis }
+/// - [doomReactor]: Doom Reactor (3D spherical consciousness core with gyroscopic armillary rings).
+/// - [doomArmor]: Doom Armor (3D Doctor Doom hologram suit avatar with reactive telemetry).
+enum DoomScreenStyle { doomReactor, doomArmor }
 
 /// Central, observable store for all user-configurable settings.
 ///
@@ -200,10 +200,12 @@ class SettingsService extends ChangeNotifier {
 
   /// Whether the home screen sends messages to the agent loop
   /// ([AppMode.agent]), treats them as plain conversation
-  /// ([AppMode.chat]), or enters voice-first hands-free ([AppMode.jarvis]).
+  /// ([AppMode.chat]), or enters voice-first hands-free ([AppMode.doom]).
   AppMode get appMode {
     final raw = _prefs?.getString('ui_app_mode') ?? 'agent';
+    // Backward compat for older saved mode names.
     if (raw == 'genie') return AppMode.agent;
+    if (raw == 'jarvis') return AppMode.doom;
     return AppMode.values.firstWhere(
       (m) => m.name == raw,
       orElse: () => AppMode.agent,
@@ -218,57 +220,57 @@ class SettingsService extends ChangeNotifier {
   // Appearance, voice & onboarding
   // ------------------------------------------------------------------
 
-  /// Visual HUD display style for JARVIS mode.
-  /// Options: [JarvisScreenStyle.arcReactor] ("Arc Reactor"), [JarvisScreenStyle.jarvis] ("Jarvis").
-  JarvisScreenStyle get jarvisScreenStyle {
-    final raw = _prefs?.getString('jarvis_screen_style') ?? 'arcReactor';
-    return JarvisScreenStyle.values.firstWhere(
+  /// Visual HUD display style for DOOM mode.
+  /// Options: [DoomScreenStyle.doomReactor] ("Doom Reactor"), [DoomScreenStyle.doomArmor] ("Doom Armor").
+  DoomScreenStyle get doomScreenStyle {
+    final raw = _prefs?.getString('doom_screen_style') ?? 'doomReactor';
+    return DoomScreenStyle.values.firstWhere(
       (s) => s.name == raw,
-      orElse: () => JarvisScreenStyle.arcReactor,
+      orElse: () => DoomScreenStyle.doomReactor,
     );
   }
 
-  Future<void> setJarvisScreenStyle(JarvisScreenStyle value) async {
-    await _prefs?.setString('jarvis_screen_style', value.name);
+  Future<void> setDoomScreenStyle(DoomScreenStyle value) async {
+    await _prefs?.setString('doom_screen_style', value.name);
     notifyListeners();
   }
 
-  /// Whether JARVIS listens continuously like Google Home without tapping.
-  bool get jarvisAlwaysOn => _prefs?.getBool('jarvis_always_on') ?? true;
-  Future<void> setJarvisAlwaysOn(bool value) async {
-    await _prefs?.setBool('jarvis_always_on', value);
+  /// Whether DOOM listens continuously like Google Home without tapping.
+  bool get doomAlwaysOn => _prefs?.getBool('doom_always_on') ?? true;
+  Future<void> setDoomAlwaysOn(bool value) async {
+    await _prefs?.setBool('doom_always_on', value);
     notifyListeners();
   }
 
-  /// Voice profile: 'paul' (British Jarvis), 'friday' (Irish), 'stark' (US), 'kip' (Deep), 'cortana' (Smooth).
-  String get jarvisVoice => _prefs?.getString('jarvis_voice') ?? 'paul';
-  Future<void> setJarvisVoice(String value) async {
-    await _prefs?.setString('jarvis_voice', value);
+  /// Voice profile: 'paul' (British Doom), 'friday' (Irish), 'doom' (US), 'kip' (Deep), 'cortana' (Smooth).
+  String get doomVoice => _prefs?.getString('doom_voice') ?? 'paul';
+  Future<void> setDoomVoice(String value) async {
+    await _prefs?.setString('doom_voice', value);
     notifyListeners();
   }
 
   /// Studio Neural Voice (Edge-TTS) for ultra-realistic human speech.
-  /// Defaults to en-GB-RyanNeural (Paul Bettany British JARVIS style).
-  String get jarvisNeuralVoice =>
-      _prefs?.getString('jarvis_neural_voice') ?? 'en-GB-RyanNeural';
-  Future<void> setJarvisNeuralVoice(String value) async {
-    await _prefs?.setString('jarvis_neural_voice', value);
+  /// Defaults to en-GB-RyanNeural (Paul Bettany British DOOM style).
+  String get doomNeuralVoice =>
+      _prefs?.getString('doom_neural_voice') ?? 'en-GB-RyanNeural';
+  Future<void> setDoomNeuralVoice(String value) async {
+    await _prefs?.setString('doom_neural_voice', value);
     notifyListeners();
   }
 
   /// Whether to prioritize ultra-realistic neural human voices over offline TTS.
   bool get useNeuralVoice =>
-      _prefs?.getBool('jarvis_use_neural_voice') ?? true;
+      _prefs?.getBool('doom_use_neural_voice') ?? true;
   Future<void> setUseNeuralVoice(bool value) async {
-    await _prefs?.setBool('jarvis_use_neural_voice', value);
+    await _prefs?.setBool('doom_use_neural_voice', value);
     notifyListeners();
   }
 
-  /// Self-evolving skills & workflows like Hermes Agent.
-  bool get jarvisWorkflowsEnabled =>
-      _prefs?.getBool('jarvis_workflows_enabled') ?? true;
-  Future<void> setJarvisWorkflowsEnabled(bool value) async {
-    await _prefs?.setBool('jarvis_workflows_enabled', value);
+  /// Self-evolving skills & workflows like Doom Agent.
+  bool get doomWorkflowsEnabled =>
+      _prefs?.getBool('doom_workflows_enabled') ?? true;
+  Future<void> setDoomWorkflowsEnabled(bool value) async {
+    await _prefs?.setBool('doom_workflows_enabled', value);
     notifyListeners();
   }
 
@@ -322,7 +324,7 @@ class SettingsService extends ChangeNotifier {
   }
 
   // ------------------------------------------------------------------
-  // Advanced Features: Smart Home, Commute, Jarvis Eye, Macro Recorder
+  // Advanced Features: Smart Home, Commute, Doom Eye, Macro Recorder
   // ------------------------------------------------------------------
 
   /// Smart Home / Home Assistant URL (e.g. http://192.168.1.100:8123)
@@ -389,11 +391,11 @@ class SettingsService extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Jarvis Eye Multimodal Camera Perception
-  bool get jarvisEyeEnabled =>
-      _prefs?.getBool('jarvis_eye_enabled') ?? true;
-  Future<void> setJarvisEyeEnabled(bool value) async {
-    await _prefs?.setBool('jarvis_eye_enabled', value);
+  /// Doom Eye Multimodal Camera Perception
+  bool get doomEyeEnabled =>
+      _prefs?.getBool('doom_eye_enabled') ?? true;
+  Future<void> setDoomEyeEnabled(bool value) async {
+    await _prefs?.setBool('doom_eye_enabled', value);
     notifyListeners();
   }
 
@@ -409,15 +411,15 @@ class SettingsService extends ChangeNotifier {
   // Autonomous Proactive Vocalization & Scheduled Nudges
   // ------------------------------------------------------------------
 
-  /// Master switch: whether JARVIS can speak up proactively on its own
-  bool get jarvisAutoSpeakEnabled =>
-      _prefs?.getBool('jarvis_auto_speak_enabled') ?? true;
-  Future<void> setJarvisAutoSpeakEnabled(bool value) async {
-    await _prefs?.setBool('jarvis_auto_speak_enabled', value);
+  /// Master switch: whether DOOM can speak up proactively on its own
+  bool get doomAutoSpeakEnabled =>
+      _prefs?.getBool('doom_auto_speak_enabled') ?? true;
+  Future<void> setDoomAutoSpeakEnabled(bool value) async {
+    await _prefs?.setBool('doom_auto_speak_enabled', value);
     notifyListeners();
   }
 
-  /// Whether JARVIS automatically opens a hands-free confirmation window
+  /// Whether DOOM automatically opens a hands-free confirmation window
   /// ("Yes" or "No") after asking a proactive question
   bool get proactiveVoiceConfirmationEnabled =>
       _prefs?.getBool('proactive_voice_confirmation_enabled') ?? true;

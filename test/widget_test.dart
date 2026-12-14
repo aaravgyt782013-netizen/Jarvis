@@ -2,14 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:private_agent/app.dart';
-import 'package:private_agent/models/skill.dart';
-import 'package:private_agent/models/task_step.dart';
-import 'package:private_agent/screens/settings/settings_screen.dart';
-import 'package:private_agent/services/jarvis_tools_service.dart';
-import 'package:private_agent/services/settings_service.dart';
-import 'package:private_agent/services/voice_service.dart';
-import 'package:private_agent/services/workflow_service.dart';
+import 'package:doom_agent/app.dart';
+import 'package:doom_agent/models/skill.dart';
+import 'package:doom_agent/models/task_step.dart';
+import 'package:doom_agent/screens/settings/settings_screen.dart';
+import 'package:doom_agent/services/doom_tools_service.dart';
+import 'package:doom_agent/services/settings_service.dart';
+import 'package:doom_agent/services/voice_service.dart';
+import 'package:doom_agent/services/workflow_service.dart';
 
 void main() {
   group('TaskStep parsing', () {
@@ -91,15 +91,15 @@ void main() {
       await settings.setAppMode(AppMode.chat);
       expect(settings.appMode, AppMode.chat);
 
-      await settings.setAppMode(AppMode.jarvis);
-      expect(settings.appMode, AppMode.jarvis);
+      await settings.setAppMode(AppMode.doom);
+      expect(settings.appMode, AppMode.doom);
 
       await settings.setAppMode(AppMode.agent);
       expect(settings.appMode, AppMode.agent);
     });
 
-    test('backward compatibility migrates saved genie to agent', () async {
-      SharedPreferences.setMockInitialValues({'ui_app_mode': 'genie'});
+    test('backward compatibility migrates saved doom to agent', () async {
+      SharedPreferences.setMockInitialValues({'ui_app_mode': 'doom'});
       final settings = SettingsService.instance;
       await settings.init();
 
@@ -111,10 +111,10 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     await SettingsService.instance.init();
 
-    await tester.pumpWidget(const PrivateAgentApp());
+    await tester.pumpWidget(const DoomAgentApp());
     await tester.pumpAndSettle();
 
-    expect(find.text('Meet J.A.R.V.I.S.'), findsOneWidget);
+    expect(find.text('Meet D.O.O.M.'), findsOneWidget);
     expect(find.text('Continue'), findsOneWidget);
   });
 
@@ -155,13 +155,13 @@ void main() {
     expect(settings.model, 'qwen2.5:7b');
   });
 
-  group('JARVIS & Hermes Workflow tests', () {
+  group('DOOM & Doom Workflow tests', () {
     test('WorkflowService matches study, sleep, and cinema protocols', () async {
       SharedPreferences.setMockInitialValues({});
       final workflows = WorkflowService.instance;
       await workflows.init();
 
-      final studyMatch = workflows.findMatch('Jarvis I have to study for exams');
+      final studyMatch = workflows.findMatch('Doom I have to study for exams');
       expect(studyMatch, isNotNull);
       expect(studyMatch!.id, 'study');
       expect(studyMatch.brightness, 0.45);
@@ -178,41 +178,41 @@ void main() {
       expect(cinemaMatch.volume, 0.70);
     });
 
-    test('SettingsService persists JARVIS configuration', () async {
+    test('SettingsService persists DOOM configuration', () async {
       SharedPreferences.setMockInitialValues({});
       final settings = SettingsService.instance;
       await settings.init();
 
-      expect(settings.jarvisAlwaysOn, isTrue);
-      expect(settings.jarvisVoice, 'paul');
-      expect(settings.jarvisNeuralVoice, 'en-GB-RyanNeural');
+      expect(settings.doomAlwaysOn, isTrue);
+      expect(settings.doomVoice, 'paul');
+      expect(settings.doomNeuralVoice, 'en-GB-RyanNeural');
       expect(settings.useNeuralVoice, isTrue);
-      expect(settings.jarvisWorkflowsEnabled, isTrue);
+      expect(settings.doomWorkflowsEnabled, isTrue);
 
-      await settings.setJarvisAlwaysOn(false);
-      await settings.setJarvisVoice('friday');
-      await settings.setJarvisNeuralVoice('en-US-GuyNeural');
+      await settings.setDoomAlwaysOn(false);
+      await settings.setDoomVoice('friday');
+      await settings.setDoomNeuralVoice('en-US-GuyNeural');
       await settings.setUseNeuralVoice(false);
-      await settings.setJarvisWorkflowsEnabled(false);
+      await settings.setDoomWorkflowsEnabled(false);
 
-      expect(settings.jarvisAlwaysOn, isFalse);
-      expect(settings.jarvisVoice, 'friday');
-      expect(settings.jarvisNeuralVoice, 'en-US-GuyNeural');
+      expect(settings.doomAlwaysOn, isFalse);
+      expect(settings.doomVoice, 'friday');
+      expect(settings.doomNeuralVoice, 'en-US-GuyNeural');
       expect(settings.useNeuralVoice, isFalse);
-      expect(settings.jarvisWorkflowsEnabled, isFalse);
+      expect(settings.doomWorkflowsEnabled, isFalse);
     });
 
-    test('JarvisToolsService formats temporal diagnostics', () {
-      final dt = JarvisToolsService.instance.getCurrentDateTime();
+    test('DoomToolsService formats temporal diagnostics', () {
+      final dt = DoomToolsService.instance.getCurrentDateTime();
       expect(dt, isNotEmpty);
       expect(dt.contains(DateTime.now().year.toString()), isTrue);
     });
 
-    test('VoiceService sanitizes J.A.R.V.I.S. into natural spoken Jarvis', () {
+    test('VoiceService sanitizes D.O.O.M. into natural spoken Doom', () {
       final voice = VoiceService.instance;
-      expect(voice.sanitizeForSpeech('I am J.A.R.V.I.S., sir.'), 'I am Jarvis, sir.');
-      expect(voice.sanitizeForSpeech('Hello J.A.R.V.I.S'), 'Hello Jarvis');
-      expect(voice.sanitizeForSpeech('Welcome to JARVIS mode'), 'Welcome to Jarvis mode');
+      expect(voice.sanitizeForSpeech('I am D.O.O.M., my liege.'), 'I am Doom, my liege.');
+      expect(voice.sanitizeForSpeech('Hello J.A.R.V.I.S'), 'Hello Doom');
+      expect(voice.sanitizeForSpeech('Welcome to DOOM mode'), 'Welcome to Doom mode');
     });
   });
 }

@@ -1,5 +1,5 @@
 import 'ai_service.dart';
-import 'jarvis_tools_service.dart';
+import 'doom_tools_service.dart';
 
 /// Sports scores & match schedules service.
 class SportsService {
@@ -14,7 +14,7 @@ class SportsService {
         : 'latest sports scores football cricket nba';
 
     // 1. Fetch live web news & records
-    final rawData = await JarvisToolsService.instance.searchWeb(searchQuery);
+    final rawData = await DoomToolsService.instance.searchWeb(searchQuery);
 
     // 2. Synthesize with AI for articulate, lively sports commentary
     final synthesized = await AiService.instance.answerWithToolResult(

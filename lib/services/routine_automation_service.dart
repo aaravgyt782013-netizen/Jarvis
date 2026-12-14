@@ -1,5 +1,5 @@
 import 'calendar_reminder_service.dart';
-import 'jarvis_tools_service.dart';
+import 'doom_tools_service.dart';
 import 'system_control_service.dart';
 import 'todo_service.dart';
 
@@ -21,13 +21,13 @@ class RoutineAutomationService {
     } catch (_) {}
 
     // 2. Telemetry: Date, Battery, Weather
-    final dt = JarvisToolsService.instance.getCurrentDateTime();
-    final battery = await JarvisToolsService.instance.getBatteryStatus();
+    final dt = DoomToolsService.instance.getCurrentDateTime();
+    final battery = await DoomToolsService.instance.getBatteryStatus();
     final battLevel = battery['level'] as int;
 
     String weatherText = '';
     try {
-      weatherText = await JarvisToolsService.instance
+      weatherText = await DoomToolsService.instance
           .getWeather(userCity?.isNotEmpty == true ? userCity! : '');
     } catch (_) {}
 
@@ -37,7 +37,7 @@ class RoutineAutomationService {
     final todoBriefing = TodoService.instance.getPendingTasksSpoken();
 
     // 4. Compile articulate morning briefing
-    final buffer = StringBuffer('Good morning, sir. Welcome to a brand new day. ');
+    final buffer = StringBuffer('Good morning, my liege. Welcome to a brand new day. ');
     buffer.write('It is currently $dt. ');
     if (battLevel >= 0) {
       buffer.write('Your device is at $battLevel% battery. ');
@@ -47,7 +47,7 @@ class RoutineAutomationService {
     }
     buffer.write('$calBriefing ');
     buffer.write('$todoBriefing ');
-    buffer.write('All systems are primed and at your disposal. What shall we conquer first, sir?');
+    buffer.write('All systems are primed and at your disposal. What shall we conquer first, my liege?');
 
     return buffer.toString();
   }
@@ -58,18 +58,18 @@ class RoutineAutomationService {
     try {
       await SystemControlService.instance.setBrightness(0.15);
       await SystemControlService.instance.setVolume(0.20);
-      await JarvisToolsService.instance.setTorch(false);
+      await DoomToolsService.instance.setTorch(false);
     } catch (_) {}
 
     // 2. Review today's accomplishments
     final completedTodos = TodoService.instance.completedItems.length;
 
-    final buffer = StringBuffer('Good evening, sir. Commencing Night Protocol. ');
+    final buffer = StringBuffer('Good evening, my liege. Commencing Night Protocol. ');
     buffer.write('I have dimmed your display, silenced high-volume notifications, and prepared your device for sleep. ');
     if (completedTodos > 0) {
       buffer.write('You completed $completedTodos ${completedTodos == 1 ? 'task' : 'tasks'} today — an excellent effort. ');
     }
-    buffer.write('Rest well, sir. I will remain on quiet standby watching over your systems until dawn.');
+    buffer.write('Rest well, my liege. I will remain on quiet standby watching over your systems until dawn.');
 
     return buffer.toString();
   }

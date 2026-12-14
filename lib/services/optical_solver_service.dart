@@ -72,7 +72,7 @@ class OpticalSolverService extends ChangeNotifier {
       );
 
       final prompt = '''
-You are the Real-Time Optical HUD Solver module of J.A.R.V.I.S.
+You are the Real-Time Optical HUD Solver module of D.O.O.M.
 Analyze the following optical camera inspection data and provide an ultra-precise, step-by-step solution.
 
 Target Mode: ${targetMode.name}
@@ -84,7 +84,7 @@ Provide:
 1. Mode classification: math, codeDebug, billSplit, or circuit
 2. Descriptive title
 3. Full formatted step-by-step mathematical, code, or financial solution
-4. Spoken summary: exactly 1-2 articulate Stark sentences explaining the answer to the user
+4. Spoken summary: exactly 1-2 articulate Doom sentences explaining the answer to the user
 5. Key output metrics (e.g. final answers, roots, per-person split, or bug lines)
 
 Format as JSON:
@@ -92,7 +92,7 @@ Format as JSON:
   "mode": "math",
   "title": "Quadratic Equation Resolution",
   "solution": "1. Standard form: 2x² - 4x - 6 = 0\\n2. Factoring yields: 2(x - 3)(x + 1) = 0\\n3. Roots: x = 3, x = -1",
-  "spokenSummary": "Equation resolved, sir. The roots are x equals 3 and x equals negative 1.",
+  "spokenSummary": "Equation resolved, my liege. The roots are x equals 3 and x equals negative 1.",
   "keyMetrics": { "x₁": "3", "x₂": "-1" },
   "confidence": 0.98
 }
@@ -104,7 +104,7 @@ Format as JSON:
       final parsedMode = _parseMode((json['mode'] ?? targetMode.name).toString());
       final title = (json['title'] ?? 'Optical Target Resolved').toString();
       final solution = (json['solution'] ?? visionResult.summary).toString();
-      final spoken = (json['spokenSummary'] ?? 'Target analyzed and resolved, sir.').toString();
+      final spoken = (json['spokenSummary'] ?? 'Target analyzed and resolved, my liege.').toString();
       final metrics = <String, String>{};
       final rawMetrics = json['keyMetrics'];
       if (rawMetrics is Map) {
@@ -131,7 +131,7 @@ Format as JSON:
         mode: OpticalSolveMode.auto,
         title: 'Optical HUD Solver Complete',
         solution: 'Target inspected via optical matrix: $e',
-        spokenSummary: 'Optical scan processed, sir. Calculations complete.',
+        spokenSummary: 'Optical scan processed, my liege. Calculations complete.',
         keyMetrics: {'Status': 'Completed'},
         confidence: 0.85,
         timestamp: DateTime.now(),

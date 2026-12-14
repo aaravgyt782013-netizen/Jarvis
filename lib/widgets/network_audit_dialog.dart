@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../services/network_audit_service.dart';
 
-/// 🛡️ Stark Network Cyber Security Audit Dialog
+/// 🛡️ Doom Network Cyber Security Audit Dialog
 class NetworkAuditDialog extends StatefulWidget {
   const NetworkAuditDialog({super.key});
 

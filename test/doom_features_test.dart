@@ -1,45 +1,45 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:private_agent/models/task_step.dart';
-import 'package:private_agent/services/ai_service.dart';
-import 'package:private_agent/services/app_usage_service.dart';
-import 'package:private_agent/services/calendar_reminder_service.dart';
-import 'package:private_agent/services/commute_traffic_service.dart';
-import 'package:private_agent/services/conversational_memory_service.dart';
-import 'package:private_agent/services/email_triage_service.dart';
-import 'package:private_agent/services/finance_tracking_service.dart';
-import 'package:private_agent/services/form_filling_service.dart';
-import 'package:private_agent/services/hermes_evolution_service.dart';
-import 'package:private_agent/services/inbox_service.dart';
-import 'package:private_agent/services/jarvis_service.dart';
-import 'package:private_agent/services/macro_recorder_service.dart';
-import 'package:private_agent/services/message_drafting_service.dart';
-import 'package:private_agent/services/notes_knowledge_service.dart';
-import 'package:private_agent/services/permission_manager_service.dart';
-import 'package:private_agent/services/air_gesture_service.dart';
-import 'package:private_agent/services/airspace_radar_service.dart';
-import 'package:private_agent/services/charging_telemetry_service.dart';
-import 'package:private_agent/services/code_black_service.dart';
-import 'package:private_agent/services/floating_copilot_service.dart';
-import 'package:private_agent/services/multi_task_service.dart';
-import 'package:private_agent/services/network_audit_service.dart';
-import 'package:private_agent/services/optical_solver_service.dart';
-import 'package:private_agent/services/personality_service.dart';
-import 'package:private_agent/services/phone_storage_service.dart';
-import 'package:private_agent/services/polyglot_diplomat_service.dart';
-import 'package:private_agent/services/proactive_agent_service.dart';
-import 'package:private_agent/services/routine_automation_service.dart';
-import 'package:private_agent/services/security_alert_service.dart';
-import 'package:private_agent/services/sentry_service.dart';
-import 'package:private_agent/services/settings_service.dart';
-import 'package:private_agent/services/smart_home_service.dart';
-import 'package:private_agent/services/sound_radar_service.dart';
-import 'package:private_agent/services/sports_service.dart';
-import 'package:private_agent/services/system_diagnostics_service.dart';
-import 'package:private_agent/services/todo_service.dart';
-import 'package:private_agent/services/vision_perception_service.dart';
-import 'package:private_agent/services/workflow_service.dart';
+import 'package:doom_agent/models/task_step.dart';
+import 'package:doom_agent/services/ai_service.dart';
+import 'package:doom_agent/services/app_usage_service.dart';
+import 'package:doom_agent/services/calendar_reminder_service.dart';
+import 'package:doom_agent/services/commute_traffic_service.dart';
+import 'package:doom_agent/services/conversational_memory_service.dart';
+import 'package:doom_agent/services/email_triage_service.dart';
+import 'package:doom_agent/services/finance_tracking_service.dart';
+import 'package:doom_agent/services/form_filling_service.dart';
+import 'package:doom_agent/services/doom_evolution_service.dart';
+import 'package:doom_agent/services/inbox_service.dart';
+import 'package:doom_agent/services/doom_service.dart';
+import 'package:doom_agent/services/macro_recorder_service.dart';
+import 'package:doom_agent/services/message_drafting_service.dart';
+import 'package:doom_agent/services/notes_knowledge_service.dart';
+import 'package:doom_agent/services/permission_manager_service.dart';
+import 'package:doom_agent/services/air_gesture_service.dart';
+import 'package:doom_agent/services/airspace_radar_service.dart';
+import 'package:doom_agent/services/charging_telemetry_service.dart';
+import 'package:doom_agent/services/code_black_service.dart';
+import 'package:doom_agent/services/floating_copilot_service.dart';
+import 'package:doom_agent/services/multi_task_service.dart';
+import 'package:doom_agent/services/network_audit_service.dart';
+import 'package:doom_agent/services/optical_solver_service.dart';
+import 'package:doom_agent/services/personality_service.dart';
+import 'package:doom_agent/services/phone_storage_service.dart';
+import 'package:doom_agent/services/polyglot_diplomat_service.dart';
+import 'package:doom_agent/services/proactive_agent_service.dart';
+import 'package:doom_agent/services/routine_automation_service.dart';
+import 'package:doom_agent/services/security_alert_service.dart';
+import 'package:doom_agent/services/sentry_service.dart';
+import 'package:doom_agent/services/settings_service.dart';
+import 'package:doom_agent/services/smart_home_service.dart';
+import 'package:doom_agent/services/sound_radar_service.dart';
+import 'package:doom_agent/services/sports_service.dart';
+import 'package:doom_agent/services/system_diagnostics_service.dart';
+import 'package:doom_agent/services/todo_service.dart';
+import 'package:doom_agent/services/vision_perception_service.dart';
+import 'package:doom_agent/services/workflow_service.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -58,7 +58,7 @@ void main() {
       expect(memory.facts.length, 1);
 
       // Record dialogue turn
-      await memory.recordTurn('Remember that my favorite club is Real Madrid', 'Understood, sir. Recorded in your knowledge base.');
+      await memory.recordTurn('Remember that my favorite club is Real Madrid', 'Understood, my liege. Recorded in your knowledge base.');
       expect(memory.persistedHistory.length, 2);
       expect(memory.facts.any((f) => f.fact.contains('Real Madrid')), isTrue);
 
@@ -82,13 +82,13 @@ void main() {
       final personality = PersonalityService.instance;
       await personality.init();
 
-      await personality.setArchetype(PersonalityArchetype.jarvis);
+      await personality.setArchetype(PersonalityArchetype.doom);
       await personality.setFormality(FormalityLevel.formal);
       await personality.setHumor(HumorLevel.subtle);
 
-      final jarvisPrompt = personality.buildPersonaPrompt('Please help me quickly');
-      expect(jarvisPrompt, contains('ARCHETYPE: You are Jarvis'));
-      expect(jarvisPrompt, contains('FORMALITY'));
+      final doomPrompt = personality.buildPersonaPrompt('Please help me quickly');
+      expect(doomPrompt, contains('ARCHETYPE: You are Doom'));
+      expect(doomPrompt, contains('FORMALITY'));
 
       // Emotional state detection
       final urgentEmotion = personality.detectEmotion('Please hurry, this is an emergency ASAP!');
@@ -115,7 +115,7 @@ void main() {
         title: 'Team Architecture Sync',
         dateTime: DateTime(now.year, now.month, now.day, now.hour, now.minute),
         isReminder: false,
-        description: 'Discuss Jarvis neural integration',
+        description: 'Discuss Doom neural integration',
       );
 
       expect(calendar.items.any((i) => i.id == item.id), isTrue);
@@ -172,8 +172,8 @@ void main() {
 
       final note = await notes.addNote(
         title: 'Quantum Core Specs',
-        content: 'Arc-Reactor frequency calibrated to 14.2 GHz with neodymium coils.',
-        tags: ['hardware', 'stark'],
+        content: 'Doom-Reactor frequency calibrated to 14.2 GHz with neodymium coils.',
+        tags: ['hardware', 'doom'],
       );
 
       expect(notes.notes.any((n) => n.id == note.id), isTrue);
@@ -194,7 +194,7 @@ void main() {
     test('Generates morning briefing and evening routines', () async {
       final routines = RoutineAutomationService.instance;
       final morning = await routines.executeMorningRoutine();
-      expect(morning, contains('Good morning, sir'));
+      expect(morning, contains('Good morning, my liege'));
 
       final evening = await routines.executeEveningRoutine();
       expect(evening, contains('Night Protocol'));
@@ -272,7 +272,7 @@ void main() {
 
       expect(suggestion, isNotNull);
       expect(suggestion!.id, contains('night_prompt'));
-      expect(suggestion.spokenPrompt, "It's night time, sir. Should I turn on the night mode?");
+      expect(suggestion.spokenPrompt, "It's night time, my liege. Should I turn on the night mode?");
       expect(suggestion.actionGoal, 'turn on night mode');
     });
 
@@ -330,118 +330,118 @@ void main() {
     });
 
     test('Hands-Free Voice Confirmation: Affirmative response classification', () {
-      expect(JarvisService.isAffirmativeResponse('yes'), isTrue);
-      expect(JarvisService.isAffirmativeResponse('yeah please'), isTrue);
-      expect(JarvisService.isAffirmativeResponse('sure'), isTrue);
-      expect(JarvisService.isAffirmativeResponse('turn it on'), isTrue);
-      expect(JarvisService.isAffirmativeResponse('do it'), isTrue);
-      expect(JarvisService.isAffirmativeResponse('engage'), isTrue);
-      expect(JarvisService.isAffirmativeResponse('activate'), isTrue);
-      expect(JarvisService.isAffirmativeResponse('ok go ahead'), isTrue);
-      expect(JarvisService.isAffirmativeResponse('sounds good'), isTrue);
+      expect(DoomService.isAffirmativeResponse('yes'), isTrue);
+      expect(DoomService.isAffirmativeResponse('yeah please'), isTrue);
+      expect(DoomService.isAffirmativeResponse('sure'), isTrue);
+      expect(DoomService.isAffirmativeResponse('turn it on'), isTrue);
+      expect(DoomService.isAffirmativeResponse('do it'), isTrue);
+      expect(DoomService.isAffirmativeResponse('engage'), isTrue);
+      expect(DoomService.isAffirmativeResponse('activate'), isTrue);
+      expect(DoomService.isAffirmativeResponse('ok go ahead'), isTrue);
+      expect(DoomService.isAffirmativeResponse('sounds good'), isTrue);
     });
 
     test('Hands-Free Voice Confirmation: Negative response classification', () {
-      expect(JarvisService.isNegativeResponse('no'), isTrue);
-      expect(JarvisService.isNegativeResponse('nope'), isTrue);
-      expect(JarvisService.isNegativeResponse('not now'), isTrue);
-      expect(JarvisService.isNegativeResponse('cancel'), isTrue);
-      expect(JarvisService.isNegativeResponse('never mind'), isTrue);
-      expect(JarvisService.isNegativeResponse('later'), isTrue);
-      expect(JarvisService.isNegativeResponse('dismiss'), isTrue);
-      expect(JarvisService.isNegativeResponse('leave it'), isTrue);
+      expect(DoomService.isNegativeResponse('no'), isTrue);
+      expect(DoomService.isNegativeResponse('nope'), isTrue);
+      expect(DoomService.isNegativeResponse('not now'), isTrue);
+      expect(DoomService.isNegativeResponse('cancel'), isTrue);
+      expect(DoomService.isNegativeResponse('never mind'), isTrue);
+      expect(DoomService.isNegativeResponse('later'), isTrue);
+      expect(DoomService.isNegativeResponse('dismiss'), isTrue);
+      expect(DoomService.isNegativeResponse('leave it'), isTrue);
     });
   });
 
   group('Desk Mode: Wake Word Gating & Ambient Chatter Rejection', () {
     test('Rejects ambient conversations between friends sitting near desk', () {
-      expect(JarvisService.extractWakeCommand('Hey man did you see the match yesterday'), isNull);
-      expect(JarvisService.extractWakeCommand('Bro what are we having for lunch'), isNull);
-      expect(JarvisService.extractWakeCommand('I searched that on google earlier'), isNull);
-      expect(JarvisService.extractWakeCommand('Pass me that jar, visitor is here'), isNull);
-      expect(JarvisService.extractWakeCommand('What are today to new headlines'), isNull);
+      expect(DoomService.extractWakeCommand('Hey man did you see the match yesterday'), isNull);
+      expect(DoomService.extractWakeCommand('Bro what are we having for lunch'), isNull);
+      expect(DoomService.extractWakeCommand('I searched that on google earlier'), isNull);
+      expect(DoomService.extractWakeCommand('Pass me that jar, visitor is here'), isNull);
+      expect(DoomService.extractWakeCommand('What are today to new headlines'), isNull);
     });
 
-    test('Accurately detects Jarvis wake phrases and extracts user commands', () {
-      // User says: "Hey Jarvis what are today to new headlines"
+    test('Accurately detects Doom wake phrases and extracts user commands', () {
+      // User says: "Hey Doom what are today to new headlines"
       expect(
-        JarvisService.extractWakeCommand('Hey Jarvis, what are today to new headlines'),
+        DoomService.extractWakeCommand('Hey Doom, what are today to new headlines'),
         'what are today to new headlines',
       );
       expect(
-        JarvisService.extractWakeCommand('jarvis what are today to new headlines'),
+        DoomService.extractWakeCommand('doom what are today to new headlines'),
         'what are today to new headlines',
       );
       expect(
-        JarvisService.extractWakeCommand('Hello Jarvis what are today to new headlines?'),
+        DoomService.extractWakeCommand('Hello Doom what are today to new headlines?'),
         'what are today to new headlines',
       );
       expect(
-        JarvisService.extractWakeCommand('what are today to new headlines, Jarvis?'),
+        DoomService.extractWakeCommand('what are today to new headlines, Doom?'),
         'what are today to new headlines',
       );
     });
 
     test('Recognizes stand-alone wake greetings', () {
-      expect(JarvisService.extractWakeCommand('Hey Jarvis'), '');
-      expect(JarvisService.extractWakeCommand('Hey, Jarvis'), '');
-      expect(JarvisService.extractWakeCommand('Jarvis!'), '');
-      expect(JarvisService.extractWakeCommand('Hello Jarvis'), '');
-      expect(JarvisService.extractWakeCommand('Hello, Jarvis!'), '');
-      expect(JarvisService.extractWakeCommand('Ok Jarvis'), '');
-      expect(JarvisService.extractWakeCommand('Hi Jarvis'), '');
-      expect(JarvisService.extractWakeCommand('Hey Javis'), '');
-      expect(JarvisService.extractWakeCommand('Wake up Jarvis'), '');
-      expect(JarvisService.extractWakeCommand('Jarvis wake up'), '');
-      expect(JarvisService.extractWakeCommand('Hey service'), '');
-      expect(JarvisService.extractWakeCommand('Hey Travis'), '');
-      expect(JarvisService.extractWakeCommand('Hey Davis'), '');
-      expect(JarvisService.extractWakeCommand('Hey Davies'), '');
+      expect(DoomService.extractWakeCommand('Hey Doom'), '');
+      expect(DoomService.extractWakeCommand('Hey, Doom'), '');
+      expect(DoomService.extractWakeCommand('Doom!'), '');
+      expect(DoomService.extractWakeCommand('Hello Doom'), '');
+      expect(DoomService.extractWakeCommand('Hello, Doom!'), '');
+      expect(DoomService.extractWakeCommand('Ok Doom'), '');
+      expect(DoomService.extractWakeCommand('Hi Doom'), '');
+      expect(DoomService.extractWakeCommand('Hey Javis'), '');
+      expect(DoomService.extractWakeCommand('Wake up Doom'), '');
+      expect(DoomService.extractWakeCommand('Doom wake up'), '');
+      expect(DoomService.extractWakeCommand('Hey service'), '');
+      expect(DoomService.extractWakeCommand('Hey Travis'), '');
+      expect(DoomService.extractWakeCommand('Hey Davis'), '');
+      expect(DoomService.extractWakeCommand('Hey Davies'), '');
     });
   });
 
-  group('Hermes Agent Self-Evolution (SOUL.md, USER.md, AGENT.md)', () {
+  group('Doom Agent Self-Evolution (SOUL.md, USER.md, AGENT.md)', () {
     test('Initializes, evolves, updates, and resets tri-partite markdown context', () async {
-      final hermes = HermesEvolutionService.instance;
-      await hermes.resetAll();
+      final doom = DoomEvolutionService.instance;
+      await doom.resetAll();
 
-      expect(hermes.soulMd, contains('SOUL.md'));
-      expect(hermes.soulMd, contains('J.A.R.V.I.S.'));
-      expect(hermes.userMd, contains('USER.md'));
-      expect(hermes.userMd, contains('Operator Profile'));
-      expect(hermes.agentMd, contains('AGENT.md'));
-      expect(hermes.agentMd, contains('Active Hardware Protocols'));
+      expect(doom.soulMd, contains('SOUL.md'));
+      expect(doom.soulMd, contains('D.O.O.M.'));
+      expect(doom.userMd, contains('USER.md'));
+      expect(doom.userMd, contains('Operator Profile'));
+      expect(doom.agentMd, contains('AGENT.md'));
+      expect(doom.agentMd, contains('Active Hardware Protocols'));
 
       // Evolve with simulated memory facts
       final memory = ConversationalMemoryService.instance;
       await memory.addFact('Favorite language is Rust', category: 'preference');
       await memory.addFact('Prefers morning meetings before 11 AM', category: 'habit');
 
-      await hermes.evolveContext();
+      await doom.evolveContext();
 
-      expect(hermes.lastEvolvedAt, isNotNull);
-      expect(hermes.userMd, contains('Favorite language is Rust'));
-      expect(hermes.userMd, contains('Prefers morning meetings before 11 AM'));
-      expect(hermes.agentMd, contains('Study Protocol'));
-      expect(hermes.agentMd, contains('Sleep Protocol'));
-      expect(hermes.evolutionLog.isNotEmpty, isTrue);
+      expect(doom.lastEvolvedAt, isNotNull);
+      expect(doom.userMd, contains('Favorite language is Rust'));
+      expect(doom.userMd, contains('Prefers morning meetings before 11 AM'));
+      expect(doom.agentMd, contains('Study Protocol'));
+      expect(doom.agentMd, contains('Sleep Protocol'));
+      expect(doom.evolutionLog.isNotEmpty, isTrue);
 
       // Verify system context injection
-      final contextStr = hermes.buildHermesSystemContext();
-      expect(contextStr, contains('[HERMES CONTEXT: SLOT 1 - SOUL.md]'));
-      expect(contextStr, contains('[HERMES CONTEXT: SLOT 2 - USER.md]'));
-      expect(contextStr, contains('[HERMES CONTEXT: SLOT 3 - AGENT.md]'));
+      final contextStr = doom.buildDoomSystemContext();
+      expect(contextStr, contains('[DOOM CONTEXT: SLOT 1 - SOUL.md]'));
+      expect(contextStr, contains('[DOOM CONTEXT: SLOT 2 - USER.md]'));
+      expect(contextStr, contains('[DOOM CONTEXT: SLOT 3 - AGENT.md]'));
 
       // Test custom update
-      await hermes.updateSoul('# CUSTOM SOUL\nDirect and ruthless efficiency.');
-      expect(hermes.soulMd, contains('CUSTOM SOUL'));
+      await doom.updateSoul('# CUSTOM SOUL\nDirect and ruthless efficiency.');
+      expect(doom.soulMd, contains('CUSTOM SOUL'));
 
       // Test reset soul
-      await hermes.resetSoul();
-      expect(hermes.soulMd, contains('J.A.R.V.I.S. Core Identity'));
+      await doom.resetSoul();
+      expect(doom.soulMd, contains('D.O.O.M. Core Identity'));
 
       // Clean up
-      await hermes.resetAll();
+      await doom.resetAll();
       await memory.wipeAll();
     });
   });
@@ -482,11 +482,11 @@ void main() {
   });
 
   group('New Advanced Capabilities: Vision, Macro Recorder, Smart Home, Commute', () {
-    test('Jarvis Eye Optical Perception synthesizes visual feedback', () async {
+    test('Doom Eye Optical Perception synthesizes visual feedback', () async {
       final vision = VisionPerceptionService.instance;
       final mockResult = VisionAnalysisResult(
         description: 'Optical analysis: Printed circuit board with dual LM358 operational amplifiers.',
-        spokenSummary: 'I observe a printed circuit board with dual LM358 operational amplifiers, sir.',
+        spokenSummary: 'I observe a printed circuit board with dual LM358 operational amplifiers, my liege.',
         timestamp: DateTime.now(),
       );
       vision.setAnalysisResult(mockResult);
@@ -503,8 +503,8 @@ void main() {
 
     test('Autonomous Macro Recorder distills events and codifies into AGENT.md', () async {
       final recorder = MacroRecorderService.instance;
-      final hermes = HermesEvolutionService.instance;
-      await hermes.resetAll();
+      final doom = DoomEvolutionService.instance;
+      await doom.resetAll();
 
       final mockEvents = <Map<String, dynamic>>[
         {'type': 'click', 'package': 'com.spotify.music', 'label': 'Search', 'x': 200, 'y': 800},
@@ -527,7 +527,7 @@ void main() {
       expect(recorder.isRecording, isFalse);
       expect(skill, isNotNull);
       expect(skill!.goal, 'Play Workout Playlist');
-      expect(hermes.agentMd, contains('Macro: Play Workout Playlist'));
+      expect(doom.agentMd, contains('Macro: Play Workout Playlist'));
 
       // Clean up
       await recorder.deleteSkill(skill.id);
@@ -554,7 +554,7 @@ void main() {
 
       final status = await commute.checkCommute(
         origin: '10 Downing Street',
-        destination: 'Stark Tower',
+        destination: 'Doom Tower',
         targetArrivalTime: DateTime.now().add(const Duration(minutes: 30)),
         meetingTitle: 'Executive Review',
       );
@@ -567,24 +567,24 @@ void main() {
     });
 
     test('AiService accurately routes new intents via fallback', () {
-      final eyeIntent = JarvisIntent.fallback('Jarvis look at this component');
-      expect(eyeIntent.type, JarvisIntentType.vision);
+      final eyeIntent = DoomIntent.fallback('Doom look at this component');
+      expect(eyeIntent.type, DoomIntentType.vision);
 
-      final macroIntent = JarvisIntent.fallback('record macro Order Starbucks');
-      expect(macroIntent.type, JarvisIntentType.macro);
+      final macroIntent = DoomIntent.fallback('record macro Order Starbucks');
+      expect(macroIntent.type, DoomIntentType.macro);
 
-      final smartHomeIntent = JarvisIntent.fallback('turn on the living room light');
-      expect(smartHomeIntent.type, JarvisIntentType.smartHome);
+      final smartHomeIntent = DoomIntent.fallback('turn on the living room light');
+      expect(smartHomeIntent.type, DoomIntentType.smartHome);
 
-      final commuteIntent = JarvisIntent.fallback('how is traffic to work today');
-      expect(commuteIntent.type, JarvisIntentType.commute);
+      final commuteIntent = DoomIntent.fallback('how is traffic to work today');
+      expect(commuteIntent.type, DoomIntentType.commute);
 
-      final installIntent = JarvisIntent.fallback('install instagram');
-      expect(installIntent.type, JarvisIntentType.action);
+      final installIntent = DoomIntent.fallback('install instagram');
+      expect(installIntent.type, DoomIntentType.action);
       expect(installIntent.actionGoal, 'install instagram');
 
-      final downloadIntent = JarvisIntent.fallback('download whatsapp');
-      expect(downloadIntent.type, JarvisIntentType.action);
+      final downloadIntent = DoomIntent.fallback('download whatsapp');
+      expect(downloadIntent.type, DoomIntentType.action);
     });
 
     test('TaskStep.tryParse handles action aliases, JSON formats, and natural language outputs', () {
@@ -631,12 +631,12 @@ void main() {
       final soundRadar = SoundRadarService.instance;
       final ambientScan = await soundRadar.scanAmbientEnvironment();
       expect(ambientScan, isNotEmpty);
-      expect(ambientScan, contains('sir'));
+      expect(ambientScan, contains('my liege'));
 
       // 2. Sound Radar Music Search via hint (handles online query or offline acoustic fallback)
       final trackFound = await soundRadar.identifyMusic('Bohemian Rhapsody Queen');
       expect(trackFound, isNotEmpty);
-      expect(trackFound, contains('sir'));
+      expect(trackFound, contains('my liege'));
 
       // 3. Sentry Service initialization
       final sentry = SentryService.instance;
@@ -646,7 +646,7 @@ void main() {
       final storage = PhoneStorageService.instance;
       final res = await storage.createFile(
         fileName: 'test_song.txt',
-        content: 'Stark lyrics',
+        content: 'Doom lyrics',
       );
       expect(res, isNotNull);
 
@@ -690,17 +690,17 @@ void main() {
       expect(formService, isNotNull);
 
       // Pre-seed some facts in user knowledge
-      await HermesEvolutionService.instance.updateUser('''
+      await DoomEvolutionService.instance.updateUser('''
 # User Profile
-- Name: Tony Stark
-- Email: tony@starkindustries.com
+- Name: John Doe
+- Email: john@example.com
 - Phone: +1 415 555 0199
 - City: Malibu
 ''');
 
       final profile = formService.buildUserKnowledgeMap();
-      expect(profile['name'], 'Tony Stark');
-      expect(profile['email'], 'tony@starkindustries.com');
+      expect(profile['name'], 'John Doe');
+      expect(profile['email'], 'john@example.com');
       expect(profile['phone'], '+1 415 555 0199');
       expect(profile['city'], 'Malibu');
     });
@@ -714,7 +714,7 @@ void main() {
 
     test('Executive greeting synthesizes date, time, meetings, and tasks', () async {
       final personality = PersonalityService.instance;
-      await HermesEvolutionService.instance.updateUser('''
+      await DoomEvolutionService.instance.updateUser('''
 # User Profile
 - Name: Abuzar
 - Identity: Primary Operator
@@ -792,7 +792,7 @@ void main() {
       expect(wf.findMatch('explain quantum computing'), isNull);
 
       // Verify legitimate workflow commands still work
-      final study = wf.findMatch('Jarvis activate study mode');
+      final study = wf.findMatch('Doom activate study mode');
       expect(study, isNotNull);
       expect(study!.id, 'study');
 
@@ -811,19 +811,19 @@ void main() {
       expect(generalAck.isNotEmpty, true);
     });
 
-    test('JarvisIntent fallback treats questions as webSearch or chat rather than workflows', () {
-      final intent = JarvisIntent.fallback('what is machine learning');
-      expect(intent.type, anyOf(JarvisIntentType.webSearch, JarvisIntentType.chat));
-      expect(intent.type, isNot(JarvisIntentType.workflow));
+    test('DoomIntent fallback treats questions as webSearch or chat rather than workflows', () {
+      final intent = DoomIntent.fallback('what is machine learning');
+      expect(intent.type, anyOf(DoomIntentType.webSearch, DoomIntentType.chat));
+      expect(intent.type, isNot(DoomIntentType.workflow));
 
-      final chatIntent = JarvisIntent.fallback('tell me a creative bedtime story about space');
-      expect(chatIntent.type, JarvisIntentType.chat);
-      expect(chatIntent.type, isNot(JarvisIntentType.workflow));
+      final chatIntent = DoomIntent.fallback('tell me a creative bedtime story about space');
+      expect(chatIntent.type, DoomIntentType.chat);
+      expect(chatIntent.type, isNot(DoomIntentType.workflow));
     });
   });
 
-  group('Stark Superpowers Suite Verification', () {
-    test('1. Iron Man Air Gestures handles mid-air simulation and state transitions', () async {
+  group('Doom Superpowers Suite Verification', () {
+    test('1. Doctor Doom Air Gestures handles mid-air simulation and state transitions', () async {
       final air = AirGestureService.instance;
       air.voiceFeedback = false; // silence TTS in tests
 
@@ -840,12 +840,12 @@ void main() {
       expect(air.lastGesture, 'double_wave');
     });
 
-    test('2. Arc Reactor Charging Telemetry formats electrical and thermal metrics', () async {
+    test('2. Doom Reactor Charging Telemetry formats electrical and thermal metrics', () async {
       final charging = ChargingTelemetryService.instance;
       charging.voiceAnnouncements = false;
 
       final speech = await charging.getSpokenTelemetry();
-      expect(speech.toLowerCase(), contains('arc reactor'));
+      expect(speech.toLowerCase(), contains('Doom reactor'));
       expect(speech.toLowerCase(), contains('thermals'));
     });
 
@@ -876,7 +876,7 @@ void main() {
       expect(black.isArmed, isFalse);
 
       await black.arm();
-      expect(black.checkVoiceDisarm('stand down jarvis'), isTrue);
+      expect(black.checkVoiceDisarm('stand down doom'), isTrue);
       expect(black.isArmed, isFalse);
     });
 
@@ -964,19 +964,19 @@ void main() {
       expect(report.vulnerabilities.first, contains('RTSP Video feed'));
     });
 
-    test('9. JarvisIntent.fallback routes all 9 superpowers to correct intents', () {
-      expect(JarvisIntent.fallback('activate air gestures').type, JarvisIntentType.airGestures);
-      expect(JarvisIntent.fallback('charging telemetry').type, JarvisIntentType.chargingTelemetry);
-      expect(JarvisIntent.fallback('activate polyglot diplomat').type, JarvisIntentType.polyglotDiplomat);
-      expect(JarvisIntent.fallback('activate code black').type, JarvisIntentType.codeBlack);
-      expect(JarvisIntent.fallback('activate floating copilot').type, JarvisIntentType.floatingCopilot);
-      expect(JarvisIntent.fallback('what is flying above me').type, JarvisIntentType.airspaceRadar);
+    test('9. DoomIntent.fallback routes all 9 superpowers to correct intents', () {
+      expect(DoomIntent.fallback('activate air gestures').type, DoomIntentType.airGestures);
+      expect(DoomIntent.fallback('charging telemetry').type, DoomIntentType.chargingTelemetry);
+      expect(DoomIntent.fallback('activate polyglot diplomat').type, DoomIntentType.polyglotDiplomat);
+      expect(DoomIntent.fallback('activate code black').type, DoomIntentType.codeBlack);
+      expect(DoomIntent.fallback('activate floating copilot').type, DoomIntentType.floatingCopilot);
+      expect(DoomIntent.fallback('what is flying above me').type, DoomIntentType.airspaceRadar);
       expect(
-        JarvisIntent.fallback('remind me to call Bob at 5pm and draft a message to Alice').type,
-        JarvisIntentType.multiTaskDump,
+        DoomIntent.fallback('remind me to call Bob at 5pm and draft a message to Alice').type,
+        DoomIntentType.multiTaskDump,
       );
-      expect(JarvisIntent.fallback('Jarvis, solve this equation').type, JarvisIntentType.opticalSolver);
-      expect(JarvisIntent.fallback('audit my network').type, JarvisIntentType.networkAudit);
+      expect(DoomIntent.fallback('Doom, solve this equation').type, DoomIntentType.opticalSolver);
+      expect(DoomIntent.fallback('audit my network').type, DoomIntentType.networkAudit);
     });
 
     test('10. OpticalSolverService classifies domains and provides structured solutions', () {
@@ -987,20 +987,20 @@ void main() {
       solver.activeMode = OpticalSolveMode.auto;
     });
 
-    test('11. Jarvis visual screen style can switch between Arc Reactor and Jarvis suit', () async {
+    test('11. Doom visual screen style can switch between Doom Reactor and Doom suit', () async {
       final settings = SettingsService.instance;
       await settings.init();
 
-      // Default should be arcReactor
-      expect(settings.jarvisScreenStyle, JarvisScreenStyle.arcReactor);
+      // Default should be doomReactor
+      expect(settings.doomScreenStyle, DoomScreenStyle.doomReactor);
 
-      // Switch to jarvis suit hologram
-      await settings.setJarvisScreenStyle(JarvisScreenStyle.jarvis);
-      expect(settings.jarvisScreenStyle, JarvisScreenStyle.jarvis);
+      // Switch to doom suit hologram
+      await settings.setDoomScreenStyle(DoomScreenStyle.doom);
+      expect(settings.doomScreenStyle, DoomScreenStyle.doom);
 
-      // Switch back to arcReactor
-      await settings.setJarvisScreenStyle(JarvisScreenStyle.arcReactor);
-      expect(settings.jarvisScreenStyle, JarvisScreenStyle.arcReactor);
+      // Switch back to doomReactor
+      await settings.setDoomScreenStyle(DoomScreenStyle.doomReactor);
+      expect(settings.doomScreenStyle, DoomScreenStyle.doomReactor);
     });
   });
 }

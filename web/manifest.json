@@ -1,11 +1,11 @@
 {
-    "name": "private_agent",
-    "short_name": "private_agent",
+    "name": "DOOM",
+    "short_name": "DOOM",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
     "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "description": "DOOM — autonomous on-device AI assistant and Android automation agent.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

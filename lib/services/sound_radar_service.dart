@@ -4,7 +4,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'voice_service.dart';
 
-/// Giving J.A.R.V.I.S. ears for the physical world:
+/// Giving D.O.O.M. ears for the physical world:
 /// - Real-time environmental sound radar (decibels, acoustic anomalies, knocks, sirens)
 /// - Ambient music & song recognition.
 class SoundRadarService {
@@ -31,7 +31,7 @@ class SoundRadarService {
             final artistName = track['artistName'] ?? 'Unknown Artist';
             final collection = track['collectionName'] ?? '';
             final extra = collection.isNotEmpty ? ' from the album "$collection"' : '';
-            return 'Sir, acoustic telemetry identifies this as "$trackName" by $artistName$extra.';
+            return 'My liege, acoustic telemetry identifies this as "$trackName" by $artistName$extra.';
           }
         }
       }
@@ -39,12 +39,12 @@ class SoundRadarService {
       // Live ambient sound analysis via microphone sound level
       final currentLevel = VoiceService.instance.soundLevel.value;
       if (currentLevel > 15.0) {
-        return 'Sir, acoustic receptors detect active rhythmic music playing nearby at an intensity of ${currentLevel.toStringAsFixed(1)} dB.';
+        return 'My liege, acoustic receptors detect active rhythmic music playing nearby at an intensity of ${currentLevel.toStringAsFixed(1)} dB.';
       } else {
-        return 'Acoustic levels are nominal. Ambient audio does not indicate clear identifiable musical patterns currently, sir.';
+        return 'Acoustic levels are nominal. Ambient audio does not indicate clear identifiable musical patterns currently, my liege.';
       }
     } catch (_) {
-      return 'Unable to resolve acoustic music fingerprint at this moment, sir.';
+      return 'Unable to resolve acoustic music fingerprint at this moment, my liege.';
     }
   }
 
@@ -52,11 +52,11 @@ class SoundRadarService {
   Future<String> scanAmbientEnvironment() async {
     final soundDb = VoiceService.instance.soundLevel.value;
     if (soundDb > 40.0) {
-      return 'Sir, acoustic radar detects elevated physical disturbance: high-amplitude sound detected at ${soundDb.toStringAsFixed(1)} dB in the immediate perimeter.';
+      return 'My liege, acoustic radar detects elevated physical disturbance: high-amplitude sound detected at ${soundDb.toStringAsFixed(1)} dB in the immediate perimeter.';
     } else if (soundDb > 18.0) {
       return 'Acoustic sensors detect moderate conversational or ambient audio in your vicinity (${soundDb.toStringAsFixed(1)} dB).';
     } else {
-      return 'Perimeter acoustic baseline is calm and quiet at ${soundDb.toStringAsFixed(1)} dB, sir.';
+      return 'Perimeter acoustic baseline is calm and quiet at ${soundDb.toStringAsFixed(1)} dB, my liege.';
     }
   }
 }

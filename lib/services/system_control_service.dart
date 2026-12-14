@@ -99,7 +99,7 @@ class SystemControlService {
   Future<bool> setAlarm({
     required int hour,
     required int minute,
-    String label = 'PrivateAgent alarm',
+    String label = 'DoomAgent alarm',
   }) async {
     if (!Platform.isAndroid) return false;
     try {
@@ -257,7 +257,7 @@ class SystemControlService {
 
   Future<bool> takeScreenshot() async {
     try {
-      final res = await const MethodChannel('com.privateagent/accessibility')
+      final res = await const MethodChannel('com.doom.agent/accessibility')
           .invokeMethod<bool>('takeScreenshot');
       return res ?? false;
     } catch (_) {

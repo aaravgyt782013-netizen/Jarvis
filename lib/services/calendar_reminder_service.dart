@@ -58,7 +58,7 @@ class CalendarReminderService extends ChangeNotifier {
   CalendarReminderService._();
   static final CalendarReminderService instance = CalendarReminderService._();
 
-  static const _storageKey = 'jarvis_calendar_items_v1';
+  static const _storageKey = 'doom_calendar_items_v1';
   final FlutterLocalNotificationsPlugin _notifications =
       FlutterLocalNotificationsPlugin();
 
@@ -224,15 +224,15 @@ class CalendarReminderService extends ChangeNotifier {
     }).toList();
   }
 
-  /// Natural spoken briefing of today's schedule for JARVIS vocalization.
+  /// Natural spoken briefing of today's schedule for DOOM vocalization.
   String getTodayBriefingSpoken() {
     final today = getTodayItems();
     if (today.isEmpty) {
-      return 'You have a clear calendar today, sir. No scheduled appointments or pending reminders.';
+      return 'You have a clear calendar today, my liege. No scheduled appointments or pending reminders.';
     }
 
     final count = today.length;
-    final buffer = StringBuffer('You have $count ${count == 1 ? 'item' : 'items'} on your schedule today, sir: ');
+    final buffer = StringBuffer('You have $count ${count == 1 ? 'item' : 'items'} on your schedule today, my liege: ');
     for (var i = 0; i < today.length; i++) {
       final item = today[i];
       final timeStr = DateFormat('h:mm a').format(item.dateTime);

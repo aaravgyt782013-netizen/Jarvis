@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-/// PrivateAgent design system — a premium "Slate" deep theme with indigo
+/// DoomAgent design system — a premium "Slate" deep theme with indigo
 /// accents, in both dark and light variants.
 class AppTheme {
   AppTheme._();

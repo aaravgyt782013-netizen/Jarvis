@@ -3,16 +3,16 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'edge_tts_service.dart';
 
-/// ⚡ Arc Reactor Charging Telemetry Service
+/// ⚡ Doom Reactor Charging Telemetry Service
 ///
 /// Monitors power cell coupling, real-time charging wattage, thermal stability,
-/// voltage, and battery percentage. Automatically triggers holographic Arc Reactor
-/// HUD visuals and vocal Stark telemetry upon charger connection.
+/// voltage, and battery percentage. Automatically triggers holographic Doom Reactor
+/// HUD visuals and vocal Doom telemetry upon charger connection.
 class ChargingTelemetryService extends ChangeNotifier {
   ChargingTelemetryService._();
 
   static final ChargingTelemetryService instance = ChargingTelemetryService._();
-  static const MethodChannel _channel = MethodChannel('com.privateagent/accessibility');
+  static const MethodChannel _channel = MethodChannel('com.doom.agent/accessibility');
 
   bool _isCharging = false;
   int _batteryLevel = -1;
@@ -72,13 +72,13 @@ class ChargingTelemetryService extends ChangeNotifier {
         final wattStr = _wattage > 0 ? '${_wattage.toStringAsFixed(1)} Watts' : 'nominal levels';
         final tempStr = _temperatureC > 0 ? ', core temperature at ${_temperatureC.toStringAsFixed(1)}° Celsius' : '';
         unawaited(EdgeTtsService.instance.speak(
-          'Arc reactor coupled, sir. Energy intake active at $wattStr. Power cells at $_batteryLevel percent$tempStr.',
+          'Doom reactor coupled, my liege. Energy intake active at $wattStr. Power cells at $_batteryLevel percent$tempStr.',
         ));
       }
     } else {
       if (_voiceAnnouncements) {
         unawaited(EdgeTtsService.instance.speak(
-          'Arc reactor decoupled, sir. System running on internal reserves at $_batteryLevel percent power.',
+          'Doom reactor decoupled, my liege. System running on internal reserves at $_batteryLevel percent power.',
         ));
       }
     }
@@ -116,9 +116,9 @@ class ChargingTelemetryService extends ChangeNotifier {
     final type = t['chargeType'] ?? 'Turbine Supply';
 
     if (chg) {
-      return 'Arc reactor telemetry, sir: Coupled to $type. Energy flow rate is ${watt.toStringAsFixed(1)} Watts. Current core storage stands at $lvl%, with thermals steady at ${temp.toStringAsFixed(1)}°C.';
+      return 'Doom reactor telemetry, my liege: Coupled to $type. Energy flow rate is ${watt.toStringAsFixed(1)} Watts. Current core storage stands at $lvl%, with thermals steady at ${temp.toStringAsFixed(1)}°C.';
     } else {
-      return 'Arc reactor core operational on internal storage at $lvl%, sir. Thermals stable at ${temp.toStringAsFixed(1)}°C. No external charging grid detected.';
+      return 'Doom reactor core operational on internal storage at $lvl%, my liege. Thermals stable at ${temp.toStringAsFixed(1)}°C. No external charging grid detected.';
     }
   }
 }

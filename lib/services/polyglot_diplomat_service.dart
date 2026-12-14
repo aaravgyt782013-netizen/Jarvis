@@ -140,7 +140,7 @@ class PolyglotDiplomatService extends ChangeNotifier {
 
     try {
       final prompt = '''
-You are the Polyglot Diplomat, an ultra-precise diplomatic interpreter module of J.A.R.V.I.S.
+You are the Polyglot Diplomat, an ultra-precise diplomatic interpreter module of D.O.O.M.
 Translate the following statement from $src to $tgt.
 Preserve exact emotional nuance, polite diplomatic phrasing, idioms, and context.
 Provide ONLY the translated statement in $tgt. Do not add quotes, preamble, or explanations.

@@ -20,10 +20,10 @@ class CodeBlackService extends ChangeNotifier {
 
   static const List<String> disarmPassphrases = [
     'override alpha',
-    'stand down jarvis',
+    'stand down doom',
     'stand down',
     'abuzar protocol',
-    'jarvis override',
+    'doom override',
     'alpha protocol',
     'disarm',
     'cancel lockdown',
@@ -46,7 +46,7 @@ class CodeBlackService extends ChangeNotifier {
     notifyListeners();
     HapticFeedback.heavyImpact();
 
-    final navState = PrivateAgentApp.navigatorKey.currentState;
+    final navState = DoomAgentApp.navigatorKey.currentState;
     if (navState != null) {
       unawaited(navState.push(
         MaterialPageRoute(builder: (_) => const CodeBlackScreen()),
@@ -67,7 +67,7 @@ class CodeBlackService extends ChangeNotifier {
     HapticFeedback.mediumImpact();
 
     unawaited(EdgeTtsService.instance.speak(
-      'Code Black disarmed. Biometrics verified. Welcome back, sir.',
+      'Code Black disarmed. Biometrics verified. Welcome back, my liege.',
     ));
   }
 

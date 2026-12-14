@@ -2,7 +2,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'ai_service.dart';
 import 'calendar_reminder_service.dart';
-import 'jarvis_tools_service.dart';
+import 'doom_tools_service.dart';
 import 'message_drafting_service.dart';
 import 'notes_knowledge_service.dart';
 import 'system_control_service.dart';
@@ -71,7 +71,7 @@ class MultiTaskDecouplerService extends ChangeNotifier {
 
     try {
       final prompt = '''
-You are the Chaotic Brain Dump Multi-Task Decoupler module of J.A.R.V.I.S.
+You are the Chaotic Brain Dump Multi-Task Decoupler module of D.O.O.M.
 Deconstruct the following rambling user statement into discrete atomic tasks.
 
 Allowed task types:
@@ -159,7 +159,7 @@ Respond ONLY with valid JSON array:
               final act = (task.params['action'] ?? task.params['command'] ?? task.description).toString().toLowerCase();
               if (act.contains('torch') || act.contains('flashlight')) {
                 final turnOn = !act.contains('off') && !act.contains('disable');
-                await JarvisToolsService.instance.setTorch(turnOn);
+                await DoomToolsService.instance.setTorch(turnOn);
                 task.executionStatus = 'success';
                 task.resultSummary = turnOn ? 'Flashlight illuminated' : 'Flashlight deactivated';
               } else if (act.contains('volume up') || act.contains('louder') || act.contains('increase volume')) {
@@ -197,14 +197,14 @@ Respond ONLY with valid JSON array:
       await Future.wait(executionFutures);
 
       final sb = StringBuffer();
-      sb.write('Multi-task dump decoupled and executed, sir: ');
+      sb.write('Multi-task dump decoupled and executed, my liege: ');
       for (int i = 0; i < tasks.length; i++) {
         sb.write('${i + 1}) ${tasks[i].resultSummary}. ');
       }
 
       return sb.toString().trim();
     } catch (e) {
-      return 'Disassembled your input, sir, but encountered an execution hiccup: $e';
+      return 'Disassembled your input, my liege, but encountered an execution hiccup: $e';
     } finally {
       _isProcessing = false;
       notifyListeners();

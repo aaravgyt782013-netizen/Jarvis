@@ -177,8 +177,8 @@ class _OnboardingScreenState extends State<OnboardingScreen>
     return _pageShell(
       theme,
       icon: Icons.shield_outlined,
-      title: 'Meet J.A.R.V.I.S.',
-      subtitle: 'Your next-generation Stark autonomous AI companion & phone co-pilot. '
+      title: 'Meet D.O.O.M.',
+      subtitle: 'Your next-generation Doom autonomous AI companion & phone co-pilot. '
           'Voice-first intelligence, mid-air air gestures, live charging telemetry, '
           'and autonomous device automation.',
       children: [
@@ -191,14 +191,14 @@ class _OnboardingScreenState extends State<OnboardingScreen>
         _featureRow(
           theme,
           Icons.pan_tool_rounded,
-          'Iron Man Zero-Touch Air Gestures',
+          'Doctor Doom Zero-Touch Air Gestures',
           'Wave your hand in mid-air to skip music, hover to pause/play, or double-wave to capture screenshots.',
         ),
         _featureRow(
           theme,
           Icons.view_in_ar_rounded,
           'Dual 3D Hologram HUD',
-          'Switch between the spinning Arc Reactor core and the 3D Iron Man hologram suit with reactive color shifts.',
+          'Switch between the spinning Doom Reactor core and the 3D Doctor Doom hologram suit with reactive color shifts.',
         ),
         _featureRow(
           theme,
@@ -276,7 +276,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
       theme,
       icon: Icons.accessibility_new_outlined,
       title: 'Enable screen control',
-      subtitle: 'PrivateAgent works through an Android accessibility service. '
+      subtitle: 'DoomAgent works through an Android accessibility service. '
           'This is what lets it read the screen and tap buttons for you.',
       children: [
         Card(
@@ -295,8 +295,8 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                 Expanded(
                   child: Text(
                     _serviceEnabled
-                        ? 'PrivateAgent Screen Control is enabled'
-                        : 'PrivateAgent Screen Control is OFF',
+                        ? 'DoomAgent Screen Control is enabled'
+                        : 'DoomAgent Screen Control is OFF',
                     style: theme.textTheme.titleSmall
                         ?.copyWith(fontWeight: FontWeight.w600),
                   ),
@@ -325,7 +325,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
         const SizedBox(height: 16),
         Text(
           'On Android 13 and newer you may need to open App Info → ⋮ menu → '
-          '"Allow restricted settings" first, then enable "PrivateAgent '
+          '"Allow restricted settings" first, then enable "DoomAgent '
           'Screen Control" under Accessibility → Downloaded apps.',
           style: theme.textTheme.bodySmall?.copyWith(
               color: theme.colorScheme.onSurfaceVariant, height: 1.5),

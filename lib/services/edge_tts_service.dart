@@ -12,14 +12,14 @@ import 'settings_service.dart';
 
 /// Ultra-realistic Neural Text-To-Speech powered by Microsoft Studio Neural voices.
 ///
-/// Produces broadcast-grade natural British human speech (Paul Bettany / JARVIS style)
+/// Produces broadcast-grade natural British human speech (Paul Bettany / DOOM style)
 /// with authentic breathing, cadence, and intonation.
 class EdgeTtsService {
   EdgeTtsService._();
   static final EdgeTtsService instance = EdgeTtsService._();
 
   static const MethodChannel _channel =
-      MethodChannel('com.privateagent/accessibility');
+      MethodChannel('com.doom.agent/accessibility');
 
   static const String _trustedClientToken = '6A5AA1D4EAFF4E9FB37E23D68491D6F4';
   static const String _secMsGecVersion = '2-143.0.3650.75';
@@ -505,17 +505,17 @@ class EdgeTtsService {
   /// Synthesizes [text] using Edge Neural TTS and writes the resulting MP3
   /// into the device cache directory. Returns the local [File].
   Future<File?> synthesize(String text, {String? voice}) async {
-    final selectedVoice = voice ?? SettingsService.instance.jarvisNeuralVoice;
+    final selectedVoice = voice ?? SettingsService.instance.doomNeuralVoice;
 
     // Fast-path: Check disk cache
     final cacheDir = await getTemporaryDirectory();
-    final jarvisDir = Directory('${cacheDir.path}/jarvis_audio');
-    if (!jarvisDir.existsSync()) {
-      jarvisDir.createSync(recursive: true);
+    final doomDir = Directory('${cacheDir.path}/doom_audio');
+    if (!doomDir.existsSync()) {
+      doomDir.createSync(recursive: true);
     }
 
     final key = md5.convert(utf8.encode('$selectedVoice:$text')).toString();
-    final cachedFile = File('${jarvisDir.path}/$key.mp3');
+    final cachedFile = File('${doomDir.path}/$key.mp3');
     if (cachedFile.existsSync() && cachedFile.lengthSync() > 1024) {
       return cachedFile;
     }
