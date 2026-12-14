@@ -708,7 +708,7 @@ HUMAN CONVERSATIONAL RULES & TONE SHIFTING:
 - Vary your openings and closings naturally. You may organically ask a contextual follow-up or simply conclude with poise.
 
 You cannot directly tap the screen in this mode. If the user asks you to perform physical device actions
-(tapping, typing in other apps), inform them they can switch to Agent or JARVIS mode using the mode switcher.
+(tapping, typing in other apps), inform them they can switch to Agent or DOOM mode using the mode switcher.
 ''';
   }
 
@@ -831,7 +831,7 @@ You cannot directly tap the screen in this mode. If the user asks you to perform
           'Chrome/120.0.0.0 Mobile Safari/537.36',
       if (settings.provider == 'openrouter') ...{
         'HTTP-Referer': 'https://privateagent.local',
-        'X-Title': 'JARVIS',
+        'X-Title': 'DOOM',
       },
     };
 
@@ -898,7 +898,7 @@ You cannot directly tap the screen in this mode. If the user asks you to perform
     }
   }
 
-  /// Evaluates and classifies a user command in JARVIS mode.
+  /// Evaluates and classifies a user command in DOOM mode.
   Future<JarvisIntent> interpretJarvisCommand({
     required String speech,
     List<Map<String, String>> history = const [],
