@@ -21,8 +21,8 @@ import 'brain_dump_dialog.dart';
 /// - Zero on-screen chat message clutter or bottom mic docks — pure cinematic holographic entity.
 /// - Dynamic real-time color shifting:
 ///   * LISTENING / IDLE: Electric Arc-Reactor Cyan (0xFFB7D85A).
-///   * SPEAKING: Radiant Stark Amber / Solar Gold (0xFFFFB300) directly matching jarvi.jpg.
-///   * COMPUTING / THINKING: High-Energy Quantum Fusion Violet-Gold (0xFFBA68C8).
+///   * SPEAKING: Radiant Stark Amber / Solar Gold (0xFFB32636) directly matching jarvi.jpg.
+///   * COMPUTING / THINKING: High-Energy Quantum Fusion Violet-Gold (0xFFBFC8C1).
 /// - Ultra-cool, interesting 3D live animation:
 ///   * Multi-axis gyroscopic 3D rotation with precession & perspective depth.
 ///   * 360-degree circular radial audio equalizer frequency spectrum dancing around the sphere.
@@ -501,10 +501,10 @@ class _JarvisHudWidgetState extends State<JarvisHudWidget>
                               child: Container(
                                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
                                 decoration: BoxDecoration(
-                                  color: const Color(0xFFBA68C8).withValues(alpha: 0.14),
+                                  color: const Color(0xFFBFC8C1).withValues(alpha: 0.14),
                                   borderRadius: BorderRadius.circular(20),
                                   border: Border.all(
-                                    color: const Color(0xFFBA68C8).withValues(alpha: 0.55),
+                                    color: const Color(0xFFBFC8C1).withValues(alpha: 0.55),
                                     width: 1.2,
                                   ),
                                 ),
@@ -514,13 +514,13 @@ class _JarvisHudWidgetState extends State<JarvisHudWidget>
                                     Icon(
                                       Icons.psychology_rounded,
                                       size: 13,
-                                      color: Color(0xFFBA68C8),
+                                      color: Color(0xFFBFC8C1),
                                     ),
                                     SizedBox(width: 5),
                                     Text(
                                       'SELF EVOLVE',
                                       style: TextStyle(
-                                        color: Color(0xFFBA68C8),
+                                        color: Color(0xFFBFC8C1),
                                         fontSize: 9.5,
                                         fontWeight: FontWeight.w700,
                                         letterSpacing: 1.2,
@@ -653,7 +653,7 @@ class _JarvisHudWidgetState extends State<JarvisHudWidget>
                               listenable: MacroRecorderService.instance,
                               builder: (context, _) {
                                 final isRec = MacroRecorderService.instance.isRecording;
-                                final color = isRec ? const Color(0xFFFF5252) : const Color(0xFFBA68C8);
+                                final color = isRec ? const Color(0xFFFF5252) : const Color(0xFFBFC8C1);
                                 return GestureDetector(
                                   onTap: () {
                                     HapticFeedback.mediumImpact();
