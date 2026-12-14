@@ -93,7 +93,7 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
             ),
             const SizedBox(width: 10),
             const Text(
-              'J.A.R.V.I.S.',
+              'D.O.O.M.',
               style: TextStyle(
                 fontWeight: FontWeight.w800,
                 letterSpacing: 1.2,
@@ -120,7 +120,7 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
           _sectionTitle('🛡️ Sentry Mode (Tactical Anti-Theft Watchdog)'),
           _sentryCard(theme),
           const SizedBox(height: 20),
-          _sectionTitle('⚡ Floating Arc-Reactor HUD (System-Wide Hologram)'),
+          _sectionTitle('⚡ DOOM Floating Core HUD (System-Wide Hologram)'),
           _arcReactorHudCard(theme),
           const SizedBox(height: 20),
           _sectionTitle('📁 Direct Storage & System Telemetry (No UI Taps)'),
@@ -129,7 +129,7 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
           _sectionTitle('👁️ "DOOM Vision" — Multimodal Camera Perception'),
           _jarvisEyeCard(theme),
           const SizedBox(height: 20),
-          _sectionTitle('🚀 Stark Superpowers & Cyber Suite'),
+          _sectionTitle('🚀 DOOM Tactical Systems & Cyber Suite'),
           _starkSuperpowersCard(theme),
           const SizedBox(height: 20),
           _sectionTitle('🪄 Autonomous "Macro Recorder" (Hermes Skills)'),
@@ -225,8 +225,8 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
                 Expanded(
                   child: _screenStyleOption(
                     theme: theme,
-                    title: 'Arc Reactor',
-                    subtitle: '3D Spherical Core & Gyroscope',
+                    title: 'DOOM Core',
+                    subtitle: '3D Emerald Core & Gyroscope',
                     icon: Icons.blur_circular_rounded,
                     isSelected: currentStyle == JarvisScreenStyle.arcReactor,
                     onTap: () async {
@@ -240,7 +240,7 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
                   child: _screenStyleOption(
                     theme: theme,
                     title: 'DOOM',
-                    subtitle: '3D Iron Man Hologram Suit',
+                    subtitle: 'Forged Doom Mask & Armor',
                     icon: Icons.accessibility_new_rounded,
                     isSelected: currentStyle == JarvisScreenStyle.jarvis,
                     onTap: () async {
