@@ -29,6 +29,7 @@ class DoomVoiceService : Service() {
     private var manual = false
     private var restartPending = false
     private var mediaSuppressionUntil = 0L
+    private var sessionRequested = false
 
     override fun onCreate() {
         super.onCreate()
@@ -39,6 +40,7 @@ class DoomVoiceService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         when (intent?.action) {
             ACTION_STOP -> {
+                sessionRequested = false
                 stopRecognition()
                 stopSelf()
                 return START_NOT_STICKY
@@ -47,9 +49,10 @@ class DoomVoiceService : Service() {
                 val duration = intent.getLongExtra(EXTRA_DURATION_MS, 30000L)
                 mediaSuppressionUntil = System.currentTimeMillis() + duration
                 destroyRecognizer()
-                scheduleRestart(1200L)
+                if (sessionRequested && continuous) scheduleRestart(1200L)
             }
             ACTION_START -> {
+                sessionRequested = true
                 continuous = intent.getBooleanExtra(EXTRA_CONTINUOUS, true)
                 manual = intent.getBooleanExtra(EXTRA_MANUAL, false)
                 if (manual) mediaSuppressionUntil = 0L
@@ -112,6 +115,7 @@ class DoomVoiceService : Service() {
         if (checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) !=
             android.content.pm.PackageManager.PERMISSION_GRANTED) {
             emitStatus("error:microphone_permission_denied")
+            sessionRequested = false
             stopSelf()
             return
         }
@@ -223,7 +227,7 @@ class DoomVoiceService : Service() {
     }
 
     private fun scheduleRestart(delayMs: Long) {
-        if (!continuous || restartPending) return
+        if (!sessionRequested || !continuous || restartPending) return
         restartPending = true
         handler.removeCallbacksAndMessages(RESTART_TOKEN)
         handler.postAtTime({
@@ -239,6 +243,7 @@ class DoomVoiceService : Service() {
     }
 
     private fun stopRecognition() {
+        sessionRequested = false
         continuous = false
         handler.removeCallbacksAndMessages(RESTART_TOKEN)
         restartPending = false
