@@ -90,6 +90,12 @@
                 android:resource="@xml/accessibility_service_config" />
         </service>
 
+        <service
+            android:name=".DoomVoiceService"
+            android:exported="false"
+            android:stopWithTask="false"
+            android:foregroundServiceType="microphone" />
+
         <!-- User-enabled DOOM hands-free session; started while the app is visible. -->
         <service
             android:name=".DoomKeepAliveService"
