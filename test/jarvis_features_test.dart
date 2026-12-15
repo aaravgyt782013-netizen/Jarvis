@@ -1015,4 +1015,20 @@ void main() {
     });
   });
 
+  group('DOOM identity and microphone defaults', () {
+    test('uses the DOOM persona without a fabricated creator biography', () {
+      final persona = PersonalityService.instance.buildPersonaPrompt();
+      expect(persona, contains('You are DOOM'));
+      expect(persona, isNot(contains('Abuzar')));
+      expect(PersonalityService.instance.getCreatorAnswer(), contains('D.O.O.M.'));
+      expect(PersonalityService.instance.getCreatorAnswer(), isNot(contains('Abuzar')));
+    });
+
+    test('keeps continuous microphone listening opt-in by default', () async {
+      final settings = SettingsService.instance;
+      await settings.init();
+      expect(settings.jarvisAlwaysOn, isFalse);
+    });
+  });
+
 }
