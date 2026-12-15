@@ -50,4 +50,4 @@ Configure an AI provider in **Settings → AI Provider**. For local Ollama, the 
 
 ## Project status
 
-This is an active rebuild on the `doom-rebuild` branch. The default branch is intentionally kept separate until the rebuild passes CI and is reviewed. A passing Flutter test suite does not by itself prove every Android hardware integration works on every phone.
+The core DOOM identity update has been merged. Follow-up interface polish and Android build fixes are tracked in the open draft pull request. A passing Flutter test suite does not by itself prove every Android hardware integration works on every phone.
