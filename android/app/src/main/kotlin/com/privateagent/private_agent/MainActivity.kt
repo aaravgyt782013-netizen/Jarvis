@@ -4,6 +4,7 @@ import android.app.ActivityManager
 import android.app.AppOpsManager
 import android.app.usage.UsageStatsManager
 import android.content.Context
+import android.content.BroadcastReceiver
 import android.content.Intent
 import android.content.IntentFilter
 import android.hardware.Sensor
@@ -30,6 +31,7 @@ import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
 import android.util.Base64
 import androidx.core.content.FileProvider
+import androidx.core.content.ContextCompat
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -91,6 +93,7 @@ class MainActivity : FlutterActivity() {
 
     // Charging & Power Telemetry Receiver
     private var powerReceiver: android.content.BroadcastReceiver? = null
+    private var doomVoiceEventReceiver: BroadcastReceiver? = null
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
@@ -122,10 +125,11 @@ class MainActivity : FlutterActivity() {
     }
 
     override fun onDestroy() {
-        stopNativeListening()
+        // Speech recognition is owned by DoomVoiceService, not this Activity.
+        // Do not stop it merely because the UI Activity is backgrounded/destroyed.
         try {
-            speechRecognizer?.destroy()
-            speechRecognizer = null
+            doomVoiceEventReceiver?.let { unregisterReceiver(it) }
+            doomVoiceEventReceiver = null
         } catch (_: Exception) {}
         try {
             mediaPlayer?.let {
@@ -665,6 +669,37 @@ class MainActivity : FlutterActivity() {
         }
     }
 
+
+    private fun registerDoomVoiceEventReceiver() {
+        if (doomVoiceEventReceiver != null) return
+        val receiver = object : BroadcastReceiver() {
+            override fun onReceive(context: Context?, intent: Intent?) {
+                when (intent?.getStringExtra(DoomVoiceService.EXTRA_EVENT)) {
+                    DoomVoiceService.EVENT_RESULT -> {
+                        speechChannel?.invokeMethod("onSpeechResult", mapOf(
+                            "text" to (intent.getStringExtra(DoomVoiceService.EXTRA_TEXT) ?: ""),
+                            "isFinal" to intent.getBooleanExtra(DoomVoiceService.EXTRA_IS_FINAL, false),
+                            "candidates" to (intent.getStringArrayListExtra(DoomVoiceService.EXTRA_CANDIDATES) ?: arrayListOf<String>())
+                        ))
+                    }
+                    DoomVoiceService.EVENT_STATUS -> {
+                        speechChannel?.invokeMethod("onSpeechStatus",
+                            intent.getStringExtra(DoomVoiceService.EXTRA_STATUS) ?: "notListening")
+                    }
+                    DoomVoiceService.EVENT_SOUND -> {
+                        speechChannel?.invokeMethod("onSoundLevel",
+                            intent.getFloatExtra(DoomVoiceService.EXTRA_LEVEL, 0f).toDouble())
+                    }
+                }
+            }
+        }
+        doomVoiceEventReceiver = receiver
+        ContextCompat.registerReceiver(
+            this, receiver, IntentFilter(DoomVoiceService.ACTION_EVENT),
+            ContextCompat.RECEIVER_NOT_EXPORTED
+        )
+    }
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
 
@@ -694,32 +729,44 @@ class MainActivity : FlutterActivity() {
                 }
             }
 
-        // Native Continuous Speech Channel
+        // Native speech events are emitted by the foreground microphone service.
         val sChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, speechChannelName)
         speechChannel = sChannel
+        registerDoomVoiceEventReceiver()
         sChannel.setMethodCallHandler { call, result ->
             when (call.method) {
                 "startListening" -> {
-                    val continuous = call.argument<Boolean>("continuous") ?: true
-                    val manual = call.argument<Boolean>("manual") ?: false
-                    startNativeListening(continuous, manual)
-                    result.success(true)
+                    val serviceIntent = Intent(this, DoomVoiceService::class.java).apply {
+                        action = DoomVoiceService.ACTION_START
+                        putExtra(DoomVoiceService.EXTRA_CONTINUOUS, call.argument<Boolean>("continuous") ?: true)
+                        putExtra(DoomVoiceService.EXTRA_MANUAL, call.argument<Boolean>("manual") ?: false)
+                    }
+                    try {
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                            ContextCompat.startForegroundService(this, serviceIntent)
+                        } else {
+                            startService(serviceIntent)
+                        }
+                        result.success(true)
+                    } catch (e: Exception) {
+                        result.error("DOOM_VOICE_START", e.message, null)
+                    }
                 }
                 "stopListening" -> {
-                    stopNativeListening()
+                    stopService(Intent(this, DoomVoiceService::class.java))
                     result.success(true)
                 }
                 "notifyMediaStarted" -> {
-                    val durationMs = (call.argument<Number>("durationMs")?.toLong()) ?: 30000L
-                    mediaSuppressionUntil = System.currentTimeMillis() + durationMs
-                    android.util.Log.i("JARVIS_VOICE", "notifyMediaStarted: suppressing speech recognition for ${durationMs}ms")
-                    safeCancelAndDestroy()
-                    scheduleRestart(1500L)
+                    val serviceIntent = Intent(this, DoomVoiceService::class.java).apply {
+                        action = DoomVoiceService.ACTION_MEDIA_STARTED
+                        putExtra(DoomVoiceService.EXTRA_DURATION_MS,
+                            call.argument<Number>("durationMs")?.toLong() ?: 30000L)
+                    }
+                    try { startService(serviceIntent) } catch (_: Exception) {}
                     result.success(true)
                 }
                 "isAvailable" -> {
-                    val available = SpeechRecognizer.isRecognitionAvailable(this)
-                    result.success(available)
+                    result.success(SpeechRecognizer.isRecognitionAvailable(this))
                 }
                 else -> result.notImplemented()
             }
