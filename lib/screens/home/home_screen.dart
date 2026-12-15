@@ -213,7 +213,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     final isDoomCore = _mode == AppMode.jarvis;
 
     return LiquidGlassScaffold(
-      isJarvis: isDoomCore,
+      isDoomCore: isDoomCore,
       drawer: _sessionsDrawer(theme),
       appBar: AppBar(
         backgroundColor: Colors.transparent,
@@ -225,7 +225,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
           children: [
             Text(
               'D.O.O.M',
-              style: isJarvis
+              style: isDoomCore
                   ? const TextStyle(
                       color: Color(0xFFB7D85A),
                       fontWeight: FontWeight.w900,
@@ -255,7 +255,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
           IconButton(
             tooltip: 'Settings',
             icon: Icon(Icons.settings_outlined,
-                color: isJarvis ? const Color(0xFFB7D85A) : null),
+                color: isDoomCore ? const Color(0xFFB7D85A) : null),
             onPressed: () => Navigator.of(
               context,
             ).push(MaterialPageRoute(builder: (_) => const SettingsScreen())),
