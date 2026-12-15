@@ -7,15 +7,14 @@ import 'package:shared_preferences/shared_preferences.dart';
 ///   observe → think → act loop (accessibility service required).
 /// - [chat]: plain chatbot mode — messages get a conversational LLM reply,
 ///   no screen reading and no device actions.
-/// - [jarvis]: JARVIS mode — hands-free voice-first autonomous agent & assistant
-///   with live holographic Iron Man HUD animation, intelligent action/chat routing,
-///   and full device control.
+/// - [jarvis]: DOOM Core — hands-free voice-first assistant with the DOOM tactical HUD
+///   and command routing for supported Android actions.
 enum AppMode { agent, chat, jarvis }
 
-/// Visual HUD display style for JARVIS mode.
+/// Visual HUD display style for DOOM Core.
 ///
-/// - [arcReactor]: Arc Reactor (3D spherical consciousness core with gyroscopic armillary rings).
-/// - [jarvis]: Jarvis (3D Iron Man hologram suit avatar with reactive telemetry).
+/// - [arcReactor]: DOOM Core (emerald energy core with gyroscopic rings).
+/// - [jarvis]: DOOM Mask (armored holographic interface with reactive telemetry).
 enum JarvisScreenStyle { arcReactor, jarvis }
 
 /// Central, observable store for all user-configurable settings.
@@ -31,8 +30,14 @@ class SettingsService extends ChangeNotifier {
   bool get isReady => _prefs != null;
 
   Future<void> init() async {
-    _prefs ??= await SharedPreferences.getInstance();
-    // Ensure system prompt is enabled so models always receive the agent action grammar
+    _prefs = await SharedPreferences.getInstance();
+    // One-time DOOM v2 migration: bring existing installs into the DOOM
+    // command HUD instead of leaving them on a legacy Agent/Chat landing mode.
+    if (_prefs?.getBool('doom_v2_home_migrated') != true) {
+      await _prefs?.setString('ui_app_mode', 'jarvis');
+      await _prefs?.setBool('doom_v2_home_migrated', true);
+    }
+    // Ensure system prompt is enabled so models always receive the agent action grammar.
     if (_prefs?.getBool('ai_use_system_prompt') != true) {
       await _prefs?.setBool('ai_use_system_prompt', true);
     }
@@ -218,8 +223,8 @@ class SettingsService extends ChangeNotifier {
   // Appearance, voice & onboarding
   // ------------------------------------------------------------------
 
-  /// Visual HUD display style for JARVIS mode.
-  /// Options: [JarvisScreenStyle.arcReactor] ("Arc Reactor"), [JarvisScreenStyle.jarvis] ("Jarvis").
+  /// Visual HUD display style for DOOM Core.
+  /// Options: [JarvisScreenStyle.arcReactor] ("DOOM Core"), [JarvisScreenStyle.jarvis] ("DOOM Mask").
   JarvisScreenStyle get jarvisScreenStyle {
     final raw = _prefs?.getString('jarvis_screen_style') ?? 'jarvis';
     return JarvisScreenStyle.values.firstWhere(

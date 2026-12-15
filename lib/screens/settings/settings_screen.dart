@@ -257,7 +257,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   title: 'DOOM Core',
                   color: const Color(0xFFB7D85A),
                 ),
-                _jarvisCard(),
+                _doomCoreCard(),
                 const SizedBox(height: 22),
 
                 _sectionHeader(
@@ -452,7 +452,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
-  Widget _jarvisCard() {
+  Widget _doomCoreCard() {
     final theme = Theme.of(context);
     final isAlwaysOn = _settings.jarvisAlwaysOn;
     final persona = PersonalityService.instance.archetype.name.toUpperCase();
@@ -510,7 +510,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         Row(
                           children: [
                             const Text(
-                              'J.A.R.V.I.S.',
+                              'D.O.O.M.',
                               style: TextStyle(
                                 fontSize: 16.5,
                                 fontWeight: FontWeight.w900,
@@ -552,7 +552,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         ),
                         const SizedBox(height: 3),
                         Text(
-                          'Always-on ears, studio neural voice, personality, workflows & memory',
+                          'DOOM voice core, tactical workflows, operator profile & memory',
                           style: TextStyle(
                             color: theme.colorScheme.onSurfaceVariant,
                             fontSize: 12,

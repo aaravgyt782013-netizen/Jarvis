@@ -11,17 +11,17 @@ import '../services/settings_service.dart';
 import 'air_gestures_hud_widget.dart';
 import 'brain_dump_dialog.dart';
 
-/// Next-Generation Stark Industries J.A.R.V.I.S. 3D Hologram Consciousness Core.
+/// DOOM sovereign tactical holographic command interface.
 ///
 /// Features:
-/// - Movie-accurate floating 3D spherical AI consciousness matrix from Iron Man / Avengers (jarvi.jpg).
+/// - Animated emerald core and armored DOOM mask projection.
 /// - Zero floor pedestal / zero bottom light: floats freely in zero-gravity space.
 /// - Pure OLED Obsidian Black void backdrop with subtle celestial quantum field.
 /// - Mid-Screen Tap-to-Talk activation with tactile haptic and holographic sonic ripple feedback.
 /// - Zero on-screen chat message clutter or bottom mic docks — pure cinematic holographic entity.
 /// - Dynamic real-time color shifting:
-///   * LISTENING / IDLE: Electric Arc-Reactor Cyan (0xFFB7D85A).
-///   * SPEAKING: Radiant Stark Amber / Solar Gold (0xFFB32636) directly matching jarvi.jpg.
+///   * LISTENING / IDLE: Emerald Core (0xFFB7D85A).
+///   * SPEAKING: Radiant Forged Silver / Crimson (0xFFB32636) directly matching jarvi.jpg.
 ///   * COMPUTING / THINKING: High-Energy Quantum Fusion Violet-Gold (0xFFBFC8C1).
 /// - Ultra-cool, interesting 3D live animation:
 ///   * Multi-axis gyroscopic 3D rotation with precession & perspective depth.
@@ -603,7 +603,7 @@ class _JarvisHudWidgetState extends State<JarvisHudWidget>
                               builder: (context, _) {
                                 final style = SettingsService.instance.jarvisScreenStyle;
                                 final isArc = style == JarvisScreenStyle.arcReactor;
-                                final podColor = isArc ? const Color(0xFFB7D85A) : const Color(0xFF64FFDA);
+                                final podColor = isArc ? const Color(0xFFB7D85A) : const Color(0xFF9CCB45);
 
                                 return GestureDetector(
                                   onTap: () {
@@ -1068,7 +1068,7 @@ class _JarvisHudWidgetState extends State<JarvisHudWidget>
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'CORE // STARK-VIII\nCONSCIOUSNESS // ACTIVE\nNODES // 1024-SYNC',
+          'DOOM // SOVEREIGN CORE\nSYSTEM // ACTIVE\nTACTICAL LINK // ONLINE',
           style: TextStyle(
             color: color.withValues(alpha: 0.22),
             fontSize: 8.5,
@@ -1092,7 +1092,7 @@ class _JarvisHudWidgetState extends State<JarvisHudWidget>
         Text(
           isArc
               ? 'QUANTUM // SYNCED\nSTABILITY // 99.8%\nCHIRALITY // NOMINAL'
-              : 'SUIT // MARK LXXXV\nHOLO // 3D-AVATAR\nTELEMETRY // OPTIC',
+              : 'ARMOR // DOOM MK-I\nHOLOGRAM // ACTIVE\nTELEMETRY // OPTIC',
           textAlign: TextAlign.end,
           style: TextStyle(
             color: color.withValues(alpha: 0.22),

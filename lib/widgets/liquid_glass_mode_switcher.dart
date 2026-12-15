@@ -34,7 +34,7 @@ class LiquidGlassModeSwitcher extends StatelessWidget {
             boxShadow: [
               BoxShadow(
                 color: isJarvis
-                    ? const Color(0xFF00E5FF).withValues(alpha: 0.15)
+                    ? const Color(0xFF9CCB45).withValues(alpha: 0.15)
                     : (isDark
                         ? Colors.black.withValues(alpha: 0.35)
                         : Colors.black.withValues(alpha: 0.06)),
@@ -58,7 +58,7 @@ class LiquidGlassModeSwitcher extends StatelessWidget {
                   borderRadius: BorderRadius.circular(30),
                   border: Border.all(
                     color: isJarvis
-                        ? const Color(0xFF00E5FF).withValues(alpha: 0.35)
+                        ? const Color(0xFF9CCB45).withValues(alpha: 0.35)
                         : (isDark
                             ? Colors.white.withValues(alpha: 0.14)
                             : Colors.black.withValues(alpha: 0.08)),
@@ -71,10 +71,10 @@ class LiquidGlassModeSwitcher extends StatelessWidget {
                       child: _modeItem(
                         context: context,
                         mode: AppMode.agent,
-                        label: 'Agent',
+                        label: 'EXECUTE',
                         icon: Icons.smart_toy_rounded,
-                        activeColor: const Color(0xFF818CF8),
-                        glowColor: const Color(0xFF6366F1),
+                        activeColor: const Color(0xFF9CCB45),
+                        glowColor: const Color(0xFF657F2D),
                       ),
                     ),
                     const SizedBox(width: 4),
@@ -82,10 +82,10 @@ class LiquidGlassModeSwitcher extends StatelessWidget {
                       child: _modeItem(
                         context: context,
                         mode: AppMode.chat,
-                        label: 'Chat',
+                        label: 'INTEL',
                         icon: Icons.chat_bubble_rounded,
-                        activeColor: const Color(0xFF38BDF8),
-                        glowColor: const Color(0xFF0EA5E9),
+                        activeColor: const Color(0xFFB8C0B7),
+                        glowColor: const Color(0xFF657F2D),
                       ),
                     ),
                     const SizedBox(width: 4),
@@ -95,8 +95,8 @@ class LiquidGlassModeSwitcher extends StatelessWidget {
                         mode: AppMode.jarvis,
                         label: 'DOOM',
                         icon: Icons.graphic_eq_rounded,
-                        activeColor: const Color(0xFF00E5FF),
-                        glowColor: const Color(0xFF00E5FF),
+                        activeColor: const Color(0xFF9CCB45),
+                        glowColor: const Color(0xFF9CCB45),
                         isMonospace: true,
                       ),
                     ),

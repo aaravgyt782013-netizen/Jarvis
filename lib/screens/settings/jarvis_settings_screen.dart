@@ -943,8 +943,8 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
                       }
                       await FlutterOverlayWindow.showOverlay(
                         enableDrag: true,
-                        overlayTitle: 'J.A.R.V.I.S. HUD',
-                        overlayContent: 'Stark Arc Reactor Core Active',
+                        overlayTitle: 'D.O.O.M. HUD',
+                        overlayContent: 'DOOM Tactical Core Active',
                         flag: OverlayFlag.defaultFlag,
                         visibility: NotificationVisibility.visibilityPublic,
                         positionGravity: PositionGravity.auto,
@@ -959,7 +959,7 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
             ),
             const SizedBox(height: 12),
             Text(
-              'Floats over any browser or app. Glows Cyan on standby, turns Emerald Green when listening to your voice, and transitions to Solar Gold when computing or speaking.\n\nTap "Summarize Screen" from any webpage or article to receive an articulate executive briefing spoken aloud by J.A.R.V.I.S.',
+              'Floats above supported apps as a DOOM control surface. Its emerald status glow reflects the assistant state. Use screen intelligence to request a summary of supported content.',
               style: theme.textTheme.bodySmall?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
                 height: 1.4,
@@ -1025,7 +1025,7 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
             ),
             const SizedBox(height: 12),
             Text(
-              'J.A.R.V.I.S. no longer navigates phone settings or taps the screen for routine diagnostic tasks. Hardware specifications, top launcher applications, screen time statistics, and file system creation execute via direct Android APIs.',
+              'D.O.O.M. uses supported Android APIs for diagnostics or taps the screen for routine diagnostic tasks. Hardware specifications, top launcher applications, screen time statistics, and file system creation execute via direct Android APIs.',
               style: theme.textTheme.bodySmall?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
                 height: 1.4,
@@ -1079,7 +1079,7 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
                   icon: const Icon(Icons.note_add_outlined, size: 14),
                   label: const Text('Write Song File', style: TextStyle(fontSize: 11)),
                   onPressed: () async {
-                    const song = 'Electric Horizons by J.A.R.V.I.S.\nNeon pulses through the titanium frame...';
+                    const song = 'Electric Horizons — DOOM System Soundtrack\nNeon pulses through the titanium frame...';
                     final res = await PhoneStorageService.instance.createFile(
                       fileName: 'song.txt',
                       content: song,
@@ -1221,7 +1221,7 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
   }
 
   // ---------------------------------------------------------------------------
-  // 3b-2. Stark Superpowers & Cyber Suite Card
+  // 3b-2. DOOM Tactical Systems Card
   // ---------------------------------------------------------------------------
   Widget _starkSuperpowersCard(ThemeData theme) {
     const cyan = Color(0xFFB7D85A);
@@ -1237,7 +1237,7 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
                 const Icon(Icons.shield_outlined, color: cyan, size: 22),
                 const SizedBox(width: 8),
                 Text(
-                  'Stark Tactical Superpowers Suite',
+                  'DOOM Tactical Systems',
                   style: theme.textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.w700,
                   ),
@@ -1246,7 +1246,7 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
             ),
             const SizedBox(height: 6),
             Text(
-              'Zero-touch proximity gestures, Arc Reactor plug-in telemetry, live diplomatic voice translation, overhead airspace radar, and cyber defense network auditing.',
+              'Proximity gestures, power telemetry, live translation, airspace awareness, and network auditing—where supported by your device.',
               style: theme.textTheme.bodySmall?.copyWith(color: Colors.white70),
             ),
             const Divider(height: 24),
@@ -1255,7 +1255,7 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
             ListTile(
               contentPadding: EdgeInsets.zero,
               leading: const Icon(Icons.pan_tool_outlined, color: cyan),
-              title: const Text('Iron Man Zero-Touch Air Gestures'),
+              title: const Text('DOOM Zero-Touch Air Gestures'),
               subtitle: const Text('Wave or hover hand above proximity sensor to skip, pause, or screenshot'),
               trailing: ElevatedButton(
                 style: ElevatedButton.styleFrom(
@@ -1275,11 +1275,11 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
             ),
             const SizedBox(height: 8),
 
-            // 2. Arc Reactor Charging Telemetry
+            // 2. DOOM Power Telemetry
             ListTile(
               contentPadding: EdgeInsets.zero,
               leading: const Icon(Icons.bolt, color: Color(0xFFFFD54F)),
-              title: const Text('Arc Reactor Charging Telemetry'),
+              title: const Text('DOOM Power Telemetry'),
               subtitle: const Text('Cinematic glowing HUD & vocal wattage telemetry upon charger connection'),
               trailing: ElevatedButton(
                 style: ElevatedButton.styleFrom(
@@ -1351,7 +1351,7 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
               contentPadding: EdgeInsets.zero,
               leading: const Icon(Icons.picture_in_picture_alt, color: Color(0xFFBFC8C1)),
               title: const Text('Holographic Floating Co-Pilot'),
-              subtitle: const Text('Universal Arc Reactor bubble over other apps (WhatsApp, Chrome, Amazon)'),
+              subtitle: const Text('Universal DOOM control bubble over other apps (WhatsApp, Chrome, Amazon)'),
               trailing: ElevatedButton(
                 style: ElevatedButton.styleFrom(
                   backgroundColor: const Color(0xFFBFC8C1).withValues(alpha: 0.15),
@@ -1880,7 +1880,7 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
               initialValue: _settings.commuteWorkAddress,
               decoration: const InputDecoration(
                 labelText: 'Work / Standard Destination',
-                hintText: 'e.g. Tech Park or Stark Tower',
+                hintText: 'e.g. Tech Park or home',
                 prefixIcon: Icon(Icons.business_outlined, size: 18),
                 border: OutlineInputBorder(),
                 isDense: true,

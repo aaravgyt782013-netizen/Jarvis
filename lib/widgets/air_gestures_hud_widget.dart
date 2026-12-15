@@ -83,7 +83,7 @@ class _AirGesturesHudWidgetState extends State<AirGesturesHudWidget>
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             const Text(
-                              'IRON MAN AIR GESTURES',
+                              'DOOM AIR GESTURES',
                               style: TextStyle(
                                 color: cyan,
                                 fontFamily: 'monospace',

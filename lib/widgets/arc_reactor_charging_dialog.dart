@@ -3,10 +3,10 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import '../services/charging_telemetry_service.dart';
 
-/// ⚡ Cinematic Arc Reactor Charging Telemetry HUD
+/// ⚡ Cinematic DOOM Power Telemetry HUD
 ///
 /// Features spinning magnetic stator rings, glowing tritium energy core,
-/// and live Stark telemetry gauges for voltage, current, and wattage.
+/// and live device power telemetry gauges for voltage, current, and wattage.
 class ArcReactorChargingDialog extends StatefulWidget {
   const ArcReactorChargingDialog({super.key});
 
@@ -36,8 +36,8 @@ class _ArcReactorChargingDialogState extends State<ArcReactorChargingDialog>
 
   @override
   Widget build(BuildContext context) {
-    const cyan = Color(0xFF00E5FF);
-    const gold = Color(0xFFFFD54F);
+    const cyan = Color(0xFF9CCB45);
+    const gold = Color(0xFFC6CED8);
 
     return BackdropFilter(
       filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
@@ -79,7 +79,7 @@ class _ArcReactorChargingDialogState extends State<ArcReactorChargingDialog>
                           const Icon(Icons.bolt, color: gold, size: 24),
                           const SizedBox(width: 8),
                           const Text(
-                            'ARC REACTOR TELEMETRY',
+                            'DOOM POWER TELEMETRY',
                             style: TextStyle(
                               color: cyan,
                               fontFamily: 'monospace',
@@ -99,7 +99,7 @@ class _ArcReactorChargingDialogState extends State<ArcReactorChargingDialog>
 
                   const SizedBox(height: 20),
 
-                  // Spinning Arc Reactor Centerpiece
+                  // Spinning DOOM Energy Core
                   AnimatedBuilder(
                     animation: _spinController,
                     builder: (context, child) {

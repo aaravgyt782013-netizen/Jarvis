@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../services/network_audit_service.dart';
 
-/// 🛡️ Stark Network Cyber Security Audit Dialog
+/// 🛡️ DOOM Network Security Audit Dialog
 class NetworkAuditDialog extends StatefulWidget {
   const NetworkAuditDialog({super.key});
 
@@ -22,8 +22,8 @@ class _NetworkAuditDialogState extends State<NetworkAuditDialog> {
 
   @override
   Widget build(BuildContext context) {
-    const cyan = Color(0xFF00E5FF);
-    const blue = Color(0xFF2979FF);
+    const cyan = Color(0xFF9CCB45);
+    const blue = Color(0xFF657F2D);
 
     return BackdropFilter(
       filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),

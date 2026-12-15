@@ -177,40 +177,40 @@ class _OnboardingScreenState extends State<OnboardingScreen>
     return _pageShell(
       theme,
       icon: Icons.shield_outlined,
-      title: 'Meet J.A.R.V.I.S.',
-      subtitle: 'Your next-generation Stark autonomous AI companion & phone co-pilot. '
-          'Voice-first intelligence, mid-air air gestures, live charging telemetry, '
-          'and autonomous device automation.',
+      title: 'Meet D.O.O.M.',
+      subtitle: 'Your sovereign AI command system for Android. '
+          'Voice-first intelligence, an interactive tactical HUD, '
+          'and supported Android automation tools.',
       children: [
         _featureRow(
           theme,
           Icons.record_voice_over_rounded,
           'Hands-Free Voice Intelligence',
-          'Speak naturally with British neural voice, daily calendar & agenda briefings, and full phone actions.',
+          'Speak naturally with DOOM voice control, contextual assistance, and supported phone actions.',
         ),
         _featureRow(
           theme,
           Icons.pan_tool_rounded,
-          'Iron Man Zero-Touch Air Gestures',
+          'DOOM Zero-Touch Air Gestures',
           'Wave your hand in mid-air to skip music, hover to pause/play, or double-wave to capture screenshots.',
         ),
         _featureRow(
           theme,
           Icons.view_in_ar_rounded,
-          'Dual 3D Hologram HUD',
-          'Switch between the spinning Arc Reactor core and the 3D Iron Man hologram suit with reactive color shifts.',
+          'DOOM Tactical HUD',
+          'Choose the emerald DOOM Core or the armored DOOM Mask interface.',
         ),
         _featureRow(
           theme,
           Icons.security_rounded,
           'Cyber Defense & Sentry Mode',
-          'Tactical anti-theft watchdog siren, Code Black emergency lockout, Wi-Fi device audit, and airspace radar.',
+          'Security tools, device diagnostics, network utilities, and contextual awareness features.',
         ),
         _featureRow(
           theme,
           Icons.translate_rounded,
           'Polyglot Diplomat & Optical Solver',
-          'Real-time spoken translation across 14+ languages and camera HUD solver for equations, code, and bills.',
+          'Translation and camera-assisted analysis tools, subject to the device and configured AI provider.',
         ),
       ],
     );
