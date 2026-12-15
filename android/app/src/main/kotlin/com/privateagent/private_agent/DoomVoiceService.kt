@@ -59,19 +59,39 @@ class DoomVoiceService : Service() {
         return START_STICKY
     }
 
+    private fun createNotificationChannel() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val channel = NotificationChannel(
+                CHANNEL_ID,
+                "DOOM voice session",
+                NotificationManager.IMPORTANCE_LOW
+            ).apply {
+                description = "Visible indicator while DOOM is actively using the microphone."
+                setShowBadge(false)
+            }
+            getSystemService(NotificationManager::class.java)
+                .createNotificationChannel(channel)
+        }
+    }
+
     private fun startForegroundCompat() {
         val launch = packageManager.getLaunchIntentForPackage(packageName)
         val pending = launch?.let {
             PendingIntent.getActivity(this, 71, it,
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         }
-        val notification = Notification.Builder(this, CHANNEL_ID)
+        val builder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            Notification.Builder(this, CHANNEL_ID)
+        } else {
+            Notification.Builder(this)
+        }
+        val notification = builder
             .setSmallIcon(R.drawable.doom_icon)
             .setContentTitle("D.O.O.M is listening")
             .setContentText("Microphone session active — tap to open controls")
             .setCategory(Notification.CATEGORY_SERVICE)
             .setOngoing(true)
-            .also { builder -> pending?.let(builder::setContentIntent) }
+            .also { notificationBuilder -> pending?.let(notificationBuilder::setContentIntent) }
             .build()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             startForeground(NOTIFICATION_ID, notification,
