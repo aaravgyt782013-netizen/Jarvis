@@ -85,6 +85,16 @@ class DoomKeepAliveService : Service() {
                 restartPending = false
                 destroyRecognizer()
                 sendStatus("notListening")
+                // Do not leave a permanent foreground notification or wake lock
+                // after the user disables hands-free listening.
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                    stopForeground(STOP_FOREGROUND_REMOVE)
+                } else {
+                    @Suppress("DEPRECATION")
+                    stopForeground(true)
+                }
+                stopSelf(startId)
+                return START_NOT_STICKY
             }
             else -> {
                 // A sticky restart is attempted only if the user had enabled the session.
@@ -99,6 +109,8 @@ class DoomKeepAliveService : Service() {
     private fun startRecognition() {
         if (!listeningEnabled || !SpeechRecognizer.isRecognitionAvailable(this)) {
             sendStatus("unavailable")
+            stopForegroundCompat()
+            stopSelf()
             return
         }
         handler.removeCallbacks(restartRunnable)
@@ -123,6 +135,10 @@ class DoomKeepAliveService : Service() {
                         listeningEnabled = false
                         getSharedPreferences(PREFS, MODE_PRIVATE).edit()
                             .putBoolean(KEY_ENABLED, false).apply()
+                        handler.removeCallbacks(restartRunnable)
+                        restartPending = false
+                        stopForegroundCompat()
+                        stopSelf()
                     } else {
                         scheduleRestart(retryDelay(error))
                     }
@@ -175,6 +191,15 @@ class DoomKeepAliveService : Service() {
     private val restartRunnable = Runnable {
         restartPending = false
         if (listeningEnabled) startRecognition()
+    }
+
+    private fun stopForegroundCompat() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            stopForeground(STOP_FOREGROUND_REMOVE)
+        } else {
+            @Suppress("DEPRECATION")
+            stopForeground(true)
+        }
     }
 
     private fun destroyRecognizer() {
