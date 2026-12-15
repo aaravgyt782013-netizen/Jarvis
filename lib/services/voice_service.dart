@@ -58,7 +58,7 @@ class VoiceService {
             _listening = true;
             listeningNotifier.value = true;
             onListeningChanged?.call(true);
-          } else if (status == 'notListening') {
+          } else if (status == 'notListening' || status.startsWith('error:')) {
             _listening = false;
             listeningNotifier.value = false;
             onListeningChanged?.call(false);
