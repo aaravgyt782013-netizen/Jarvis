@@ -8,7 +8,7 @@ D.O.O.M is an Android assistant built with Flutter and Kotlin. This repository i
 - **DOOM Mask HUD** — alternate armored visual interface.
 - **EXECUTE mode** — delegates supported multi-step phone tasks to the automation engine.
 - **INTEL mode** — conversational AI chat.
-- **Core mode** — voice-first DOOM persona and command handling.
+- **DOOM mode** — voice-first DOOM persona and command handling.
 - **AI providers** — configurable OpenAI-compatible endpoints, including local Ollama when reachable from the phone.
 - **Voice** — speech recognition and selectable offline/neural text-to-speech options.
 - **Operator tools** — task history, notes, reminders, todos, workflows, overlay controls, and supported Android integrations.
@@ -50,4 +50,4 @@ Configure an AI provider in **Settings → AI Provider**. For local Ollama, the 
 
 ## Project status
 
-The core DOOM identity update has been merged. Follow-up interface polish and Android build fixes are tracked in the open draft pull request. A passing Flutter test suite does not by itself prove every Android hardware integration works on every phone.
+The DOOM identity and follow-up interface rebuild have been merged into `master`. The Android debug APK has passed the repository CI checks (Dart analysis, Flutter tests, and APK build). A passing test suite does not by itself prove every Android hardware integration works on every phone. Background microphone reliability remains limited and is not guaranteed after force-stop or task removal.
