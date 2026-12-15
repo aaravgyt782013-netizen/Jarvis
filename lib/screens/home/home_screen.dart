@@ -660,7 +660,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                 Text(
                   isAgent
                       ? 'DOOM EXECUTION SYSTEM'
-                      : 'Private AI Assistant',
+                      : 'DOOM INTEL NETWORK',
                   style: theme.textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.w800,
                     letterSpacing: 0.3,
@@ -812,7 +812,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                         gradient: LinearGradient(
                           colors: [
                             theme.colorScheme.primary,
-                            const Color(0xFF4F46E5),
+                            const Color(0xFFB8C0B7),
                           ],
                         ),
                         shape: BoxShape.circle,
