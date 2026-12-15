@@ -121,6 +121,8 @@ class JarvisService extends ChangeNotifier {
   Timer? _proactiveConfirmationTimer;
   Timer? _followUpSilenceTimer;
   bool _isInFollowUp = false;
+  // Prevent the command-resume guard from reopening a session after an explicit stand-down.
+  bool _commandRequestedStandDown = false;
   bool get isInFollowUp => _isInFollowUp;
   ProactiveSuggestion? _pendingProactiveSuggestion;
   final List<Map<String, String>> _dialogHistory = [];
@@ -284,8 +286,9 @@ class JarvisService extends ChangeNotifier {
 
     await startListening(manual: true);
 
-    // 7.5 second conversational window before standing down
-    _followUpSilenceTimer = Timer(const Duration(milliseconds: 7500), () {
+    // Keep the conversation open long enough for natural consecutive commands.
+    // The timeout is restarted after each completed command.
+    _followUpSilenceTimer = Timer(const Duration(seconds: 30), () {
       _onFollowUpTimeout();
     });
   }
@@ -811,8 +814,26 @@ class JarvisService extends ChangeNotifier {
     }
   }
 
-  /// Processes a voice command through JARVIS intelligence.
+  /// Public command entry point. Every early-return command branch must restore
+  /// the hands-free follow-up session, not just the branches at the bottom of
+  /// the dispatcher. Explicit sleep/stand-down commands remain respected.
   Future<void> processCommand(String command) async {
+    _commandRequestedStandDown = false;
+    try {
+      await _processCommandInternal(command);
+    } finally {
+      if (_shouldListenContinuously &&
+          _isAwake &&
+          !_commandRequestedStandDown &&
+          !_isInFollowUp &&
+          !_executor.isBusy) {
+        await _startFollowUpListening();
+      }
+    }
+  }
+
+  /// Processes a voice command through DOOM intelligence.
+  Future<void> _processCommandInternal(String command) async {
     _wakeUp();
 
     final trimmed = command.trim();
@@ -849,6 +870,7 @@ class JarvisService extends ChangeNotifier {
         lower == 'that is all' ||
         lower == "i'm good" ||
         lower == 'im good') {
+      _commandRequestedStandDown = true;
       _standDown();
       await _voice.stopListening();
       final reply = PersonalityService.instance.getStandDown();
