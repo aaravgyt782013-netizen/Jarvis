@@ -658,6 +658,10 @@ class MainActivity : FlutterActivity() {
     private fun startNativeListening(continuous: Boolean, manual: Boolean = false, background: Boolean = false) {
         if (background && continuous) {
             backgroundSpeechEnabled = true
+            isContinuousListening = false
+            mainHandler.removeCallbacks(restartRunnable)
+            isRestartPending = false
+            safeCancelAndDestroy()
             try {
                 val serviceIntent = Intent(this, DoomKeepAliveService::class.java)
                     .setAction(DoomKeepAliveService.ACTION_START_LISTENING)
