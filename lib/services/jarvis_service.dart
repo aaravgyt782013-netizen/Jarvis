@@ -811,8 +811,23 @@ class JarvisService extends ChangeNotifier {
     }
   }
 
-  /// Processes a voice command through JARVIS intelligence.
+  /// Processes a voice command and always restores the passive wake listener
+  /// after TTS/action branches that return early.
   Future<void> processCommand(String command) async {
+    try {
+      await _processCommandInternal(command);
+    } finally {
+      if (_shouldListenContinuously &&
+          !_voice.isListening &&
+          !_voice.isSpeaking.value) {
+        await startListening();
+      }
+    }
+  }
+
+  /// Internal command router. The public wrapper owns the listen-after-command
+  /// lifecycle so early returns cannot accidentally leave the microphone off.
+  Future<void> _processCommandInternal(String command) async {
     _wakeUp();
 
     final trimmed = command.trim();
@@ -2970,10 +2985,8 @@ Mastering the boundless road.
         break;
     }
 
-    // TTS temporarily stops the microphone to prevent feedback. Re-arm it
-    // after every completed system action instead of leaving the assistant deaf.
     if (_shouldListenContinuously) {
-      await _startFollowUpListening();
+      _standDown();
     }
   }
 
