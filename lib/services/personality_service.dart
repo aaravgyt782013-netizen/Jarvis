@@ -9,7 +9,7 @@ import 'hermes_evolution_service.dart';
 import 'todo_service.dart';
 
 enum PersonalityArchetype {
-  jarvis, // British elegance, created by Abuzar, Paul Bettany style
+  jarvis, // Legacy enum value; default DOOM voice/persona
   companion, // Warm, empathetic, caring friend & confidant
   cyberpunk, // Edgy, dry wit, tech-savvy, slightly sarcastic
   executive, // Concise, bullet-point precision, no fluff
@@ -61,7 +61,7 @@ class PersonalityService extends ChangeNotifier {
   String get archetypeDescription {
     switch (_archetype) {
       case PersonalityArchetype.jarvis:
-        return 'Elite British AI created by Abuzar — calm authority, poised, dry wit, addresses you as "sir".';
+        return 'Sovereign-grade DOOM persona — composed authority, strategic clarity, restrained dry wit, and natural respect.';
       case PersonalityArchetype.companion:
         return 'Warm, caring & empathetic confidant with genuine personal interest.';
       case PersonalityArchetype.cyberpunk:
@@ -575,17 +575,11 @@ class PersonalityService extends ChangeNotifier {
   }
 
   // ---------------------------------------------------------------------------
-  // Creator / Builder Knowledge (Abuzar)
+  // Assistant identity
   // ---------------------------------------------------------------------------
 
   String getCreatorAnswer() {
-    final options = [
-      'I was designed, engineered, and built by Abuzar. He developed my architecture, neural voice intelligence, and autonomous device controls.',
-      'Abuzar is my creator and builder, sir. He crafted me from the ground up to operate as an autonomous on-device AI companion.',
-      'I was created and built by Abuzar. Everything from my voice perception to my automation capabilities stems directly from his engineering.',
-      'Abuzar built me to operate as his intelligent, autonomous AI companion.',
-    ];
-    return _pick(options);
+    return 'I am D.O.O.M., an original AI assistant. I can describe my current capabilities and limitations, but I do not claim a fictional identity or invent a personal creator story.';
   }
 
   // ---------------------------------------------------------------------------
