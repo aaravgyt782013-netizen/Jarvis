@@ -210,21 +210,21 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final isJarvis = _mode == AppMode.jarvis;
+    final isDoomCore = _mode == AppMode.jarvis;
 
     return LiquidGlassScaffold(
-      isJarvis: isJarvis,
+      isJarvis: isDoomCore,
       drawer: _sessionsDrawer(theme),
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
         scrolledUnderElevation: 0,
         iconTheme:
-            isJarvis ? const IconThemeData(color: Color(0xFFB7D85A)) : null,
+            isDoomCore ? const IconThemeData(color: Color(0xFFB7D85A)) : null,
         title: Row(
           children: [
             Text(
-              isJarvis ? 'DOOM' : 'D.O.O.M',
+              'D.O.O.M',
               style: isJarvis
                   ? const TextStyle(
                       color: Color(0xFFB7D85A),
@@ -249,7 +249,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             onPressed: _toggleOverlay,
             icon: Icon(
               _overlayActive ? Icons.bubble_chart : Icons.bubble_chart_outlined,
-              color: isJarvis ? const Color(0xFFB7D85A) : null,
+              color: isDoomCore ? const Color(0xFFB7D85A) : null,
             ),
           ),
           IconButton(
