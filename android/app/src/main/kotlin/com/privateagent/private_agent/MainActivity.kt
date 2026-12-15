@@ -4,6 +4,7 @@ import android.app.ActivityManager
 import android.app.AppOpsManager
 import android.app.usage.UsageStatsManager
 import android.content.Context
+import android.content.BroadcastReceiver
 import android.content.Intent
 import android.content.IntentFilter
 import android.hardware.Sensor
@@ -30,6 +31,7 @@ import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
 import android.util.Base64
 import androidx.core.content.FileProvider
+import androidx.core.content.ContextCompat
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -53,6 +55,30 @@ class MainActivity : FlutterActivity() {
     private var recognitionIntent: Intent? = null
     private var isContinuousListening = false
     private var isRestartPending = false
+    private var backgroundSpeechEnabled = false
+    private var doomSpeechReceiverRegistered = false
+
+    private val doomSpeechReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            when (intent?.action) {
+                DoomKeepAliveService.ACTION_SPEECH_RESULT -> {
+                    val text = intent.getStringExtra(DoomKeepAliveService.EXTRA_TEXT).orEmpty()
+                    val candidates = intent.getStringArrayListExtra(DoomKeepAliveService.EXTRA_CANDIDATES) ?: arrayListOf(text)
+                    speechChannel?.invokeMethod("onSpeechResult", mapOf(
+                        "text" to text,
+                        "isFinal" to intent.getBooleanExtra(DoomKeepAliveService.EXTRA_FINAL, true),
+                        "candidates" to candidates
+                    ))
+                }
+                DoomKeepAliveService.ACTION_SPEECH_STATUS -> {
+                    speechChannel?.invokeMethod("onSpeechStatus", intent.getStringExtra(DoomKeepAliveService.EXTRA_STATUS) ?: "unknown")
+                }
+                DoomKeepAliveService.ACTION_SOUND_LEVEL -> {
+                    speechChannel?.invokeMethod("onSoundLevel", intent.getDoubleExtra(DoomKeepAliveService.EXTRA_LEVEL, 0.0))
+                }
+            }
+        }
+    }
     private val mainHandler = Handler(Looper.getMainLooper())
 
     // Background Media / Music protection (avoids audio-focus theft that pauses YouTube / music players)
@@ -121,8 +147,25 @@ class MainActivity : FlutterActivity() {
         }
     }
 
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        val filter = IntentFilter().apply {
+            addAction(DoomKeepAliveService.ACTION_SPEECH_RESULT)
+            addAction(DoomKeepAliveService.ACTION_SPEECH_STATUS)
+            addAction(DoomKeepAliveService.ACTION_SOUND_LEVEL)
+        }
+        ContextCompat.registerReceiver(this, doomSpeechReceiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED)
+        doomSpeechReceiverRegistered = true
+    }
+
     override fun onDestroy() {
-        stopNativeListening()
+        // The foreground service owns the microphone in Always-On mode. Do not
+        // tear down its recognizer just because the UI Activity is recreated.
+        if (!backgroundSpeechEnabled) stopNativeListening()
+        if (doomSpeechReceiverRegistered) {
+            try { unregisterReceiver(doomSpeechReceiver) } catch (_: Exception) {}
+            doomSpeechReceiverRegistered = false
+        }
         try {
             speechRecognizer?.destroy()
             speechRecognizer = null
@@ -422,21 +465,11 @@ class MainActivity : FlutterActivity() {
     }
 
     private fun containsWakeWord(text: String): Boolean {
-        val lower = text.lowercase()
-        return lower.contains("jarvis") ||
-               lower.contains("javis") ||
-               lower.contains("jervis") ||
-               lower.contains("jarves") ||
-               lower.contains("jarvice") ||
-               lower.contains("charvis") ||
-               lower.contains("travis") ||
-               lower.contains("service") ||
-               lower.contains("davis") ||
-               lower.contains("davies") ||
-               lower.contains("harvest") ||
-               lower.contains("jarvi") ||
-               lower.contains("google") ||
-               lower.contains("j.a.r.v.i.s")
+        // DOOM is the primary wake phrase; keep legacy Jarvis variants for compatibility.
+        return Regex(
+            """\b(?:(?:hey|hello|hi|okay|ok|yo|listen|wake\s+up|dear)\s+doom|doom\s+(?:wake\s+up|please|online)|doom|jarvis|javis|jervis|jarves|jarvice|charvis|travis|service|davis|davies|harvest|jarvi|google)\b""",
+            RegexOption.IGNORE_CASE
+        ).containsMatchIn(text)
     }
 
     private fun safeCancelAndDestroy() {
@@ -612,7 +645,25 @@ class MainActivity : FlutterActivity() {
         override fun onEvent(eventType: Int, params: Bundle?) {}
     }
 
-    private fun startNativeListening(continuous: Boolean, manual: Boolean = false) {
+    private fun startNativeListening(continuous: Boolean, manual: Boolean = false, background: Boolean = false) {
+        if (background && continuous) {
+            backgroundSpeechEnabled = true
+            isContinuousListening = false
+            mainHandler.removeCallbacks(restartRunnable)
+            isRestartPending = false
+            safeCancelAndDestroy()
+            try {
+                val serviceIntent = Intent(this, DoomKeepAliveService::class.java)
+                    .setAction(DoomKeepAliveService.ACTION_START_LISTENING)
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) startForegroundService(serviceIntent)
+                else startService(serviceIntent)
+            } catch (e: Exception) {
+                android.util.Log.e("DOOM_VOICE", "Unable to hand microphone to foreground service: ${e.message}")
+                speechChannel?.invokeMethod("onSpeechStatus", "error:background_service")
+            }
+            return
+        }
+        backgroundSpeechEnabled = false
         if (manual) {
             // User explicitly initiated voice command (e.g. tap on HUD or mic);
             // clear media suppression so the command is processed immediately.
@@ -652,7 +703,17 @@ class MainActivity : FlutterActivity() {
     }
 
     private fun stopNativeListening() {
-        android.util.Log.i("JARVIS_VOICE", "stopNativeListening called")
+        android.util.Log.i("DOOM_VOICE", "stopNativeListening called")
+        if (backgroundSpeechEnabled) {
+            try {
+                val serviceIntent = Intent(this, DoomKeepAliveService::class.java)
+                    .setAction(DoomKeepAliveService.ACTION_STOP_LISTENING)
+                startService(serviceIntent)
+            } catch (e: Exception) {
+                android.util.Log.w("DOOM_VOICE", "Could not pause service recognizer: ${e.message}")
+            }
+            return
+        }
         isContinuousListening = false
         mainHandler.removeCallbacks(restartRunnable)
         isRestartPending = false
@@ -711,7 +772,8 @@ class MainActivity : FlutterActivity() {
                 "startListening" -> {
                     val continuous = call.argument<Boolean>("continuous") ?: true
                     val manual = call.argument<Boolean>("manual") ?: false
-                    startNativeListening(continuous, manual)
+                    val background = call.argument<Boolean>("background") ?: false
+                    startNativeListening(continuous, manual, background)
                     result.success(true)
                 }
                 "stopListening" -> {

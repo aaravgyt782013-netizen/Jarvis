@@ -1003,4 +1003,16 @@ void main() {
       expect(settings.jarvisScreenStyle, JarvisScreenStyle.arcReactor);
     });
   });
+  group('DOOM voice wake phrase handling', () {
+    test('recognizes DOOM wake phrases and extracts commands', () {
+      expect(JarvisService.extractWakeCommand('Hey Doom, open WhatsApp'), 'open WhatsApp');
+      expect(JarvisService.extractWakeCommand('Doom'), '');
+      expect(JarvisService.extractWakeCommand('What is the weather, Doom'), 'What is the weather');
+    });
+
+    test('keeps legacy Jarvis wake phrase compatibility', () {
+      expect(JarvisService.extractWakeCommand('Jarvis, open settings'), 'open settings');
+    });
+  });
+
 }
