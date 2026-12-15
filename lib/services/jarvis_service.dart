@@ -1240,7 +1240,7 @@ class JarvisService extends ChangeNotifier {
       final reply = PersonalityService.instance.getCreatorAnswer();
       _lastJarvisSpeech = reply;
       _phase = JarvisPhase.speaking;
-      _statusMessage = 'CREATOR // ABUZAR';
+      _statusMessage = 'DOOM // IDENTITY';
       notifyListeners();
       await _voice.speak(reply);
       await _startFollowUpListening();
@@ -1265,7 +1265,7 @@ class JarvisService extends ChangeNotifier {
       String reply;
       if (isOff) {
         await AirGestureService.instance.stop();
-        reply = 'Iron Man zero-touch air gesture sensors disengaged, sir.';
+        reply = 'DOOM air-gesture controls disengaged.';
       } else {
         await AirGestureService.instance.start();
         reply =
@@ -1642,7 +1642,7 @@ class JarvisService extends ChangeNotifier {
 
       String content;
       if (lower.contains('song')) {
-        content = '''Title: Electric Horizons (Stark Edition)
+        content = '''Title: Electric Horizons (DOOM Edition)
 Verse 1:
 Neon pulses through the titanium frame,
 Silent watchers in the midnight game.
@@ -2631,7 +2631,7 @@ Mastering the boundless road.
         final isScreen = trimmed.toLowerCase().contains('screen');
         final ack = isScreen
             ? 'Scanning active screen elements, sir.'
-            : 'Jarvis Eye optical sensors engaged, sir. Inspecting the subject now.';
+            : 'DOOM Vision is active. Inspecting the subject now.';
         _lastJarvisSpeech = ack;
         _phase = JarvisPhase.speaking;
         _statusMessage = 'OPTICAL SENSORS ACTIVE';
@@ -2726,7 +2726,7 @@ Mastering the boundless road.
         String gestureReply;
         if (isOff) {
           await AirGestureService.instance.stop();
-          gestureReply = 'Iron Man zero-touch air gesture sensors disengaged, sir.';
+          gestureReply = 'DOOM air-gesture controls disengaged.';
         } else {
           await AirGestureService.instance.start();
           gestureReply =
