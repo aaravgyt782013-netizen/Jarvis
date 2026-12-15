@@ -32,7 +32,7 @@
 Unlike conventional voice assistants that merely return web searches or canned voice responses, D.O.O.M acts as a true autonomous operator on your smartphone. By coupling on-device accessibility inspection, native sensor hardware access, multimodal machine vision, and OpenAI-compatible LLM backends (cloud or 100% offline via Ollama), D.O.O.M can:
 
 - **Operate Any Application Hands-Free**: Read screen hierarchies, synthesize user intentions, and execute multi-step touch interactions (tap, type, scroll, swipe) autonomously.
-- **Project Dual Cinematic 3D Holograms**: Render an interactive gyroscopic Arc Reactor consciousness core or a translucent 3D Doctor Doom hologram suit bust with dynamic audio-reactive aura colors.
+- **Project Dual DOOM Tactical HUD interfaces**: Render an interactive gyroscopic emerald DOOM Core or a armored DOOM Mask interface with dynamic audio-reactive aura colors.
 - **Sense Your Physical Environment**: Detect mid-air hand gestures using optical proximity hardware, monitor room movement using accelerometer watchdog sentries, and calculate aircraft overhead via ADS-B telemetry.
 - **Evolve and Self-Improve (Hermes Engine)**: Distill repetitive app interactions into executable macro skills and persist learned operator preferences across `SOUL.md`, `USER.md`, and `AGENT.md` context files.
 - **Guarantee Complete Privacy**: Built with a strict **Local-First Privacy Architecture** with zero embedded trackers, zero telemetry analytics, and complete compatibility with fully offline, on-device Ollama instances.
@@ -67,10 +67,10 @@ The following architecture diagram illustrates how D.O.O.M coordinates Flutter U
 ```mermaid
 flowchart TD
     subgraph UI ["User Interface Layer (Flutter / Liquid Glass)"]
-        HUD["Dual 3D Hologram HUD\n(Arc Reactor & Doctor Doom Hologram)"]
+        HUD["Dual 3D Hologram HUD\n(DOOM Core & Doctor Doom Hologram)"]
         Chat["Streaming Chat View\n(SSE Token Stream + Markdown)"]
-        Overlay["System Floating Overlay\n(Arc Reactor Bubble / Triage)"]
-        Modals["Stark Dialogs\n(Radar / Optical / Air Gestures / Code Black)"]
+        Overlay["System Floating Overlay\n(DOOM Core Bubble / Triage)"]
+        Modals["DOOM Tactical Dialogs\n(Radar / Optical / Air Gestures / Code Black)"]
     end
 
     subgraph CoreEngine ["D.O.O.M Core Intelligence Layer"]
@@ -123,7 +123,7 @@ D.O.O.M features two switchable, cinema-grade visual HUD engines. Users can togg
 ┌────────────────────────────────────────────────────────────────────────┐
 │                        CINEMATIC HUD PROJECTIONS                       │
 ├──────────────────────────────────┬─────────────────────────────────────┤
-│ ⚡ Arc Reactor Core (Default)    │ 🤖 DOOM Hologram Suit Bust        │
+│ ⚡ DOOM Core    │ 🤖 DOOM Mask        │
 │ • 3D spherical consciousness core│ • Translucent cybernetic avatar     │
 │ • Gyroscopic armillary rings     │ • Elliptical emitter pedestal       │
 │ • Triple-ring orbital rotation   │ • Horizontal raster scanlines       │
@@ -188,7 +188,7 @@ D.O.O.M is armed with an elite arsenal of 9 specialized cybernetic superpower ca
 │                        STARK SUPERPOWERS SUITE                         │
 ├──────────────────────────────────┬─────────────────────────────────────┤
 │ 🖐️ DOOM Air Gestures         │ Zero-touch mid-air proximity sensor │
-│ ⚡ Arc Reactor Telemetry         │ Cinematic plug-in HUD & wattage     │
+│ ⚡ DOOM Core Telemetry         │ Cinematic plug-in HUD & wattage     │
 │ 🌐 Polyglot Diplomat             │ Real-time two-way voice translation │
 │ 🎭 "Code Black" Lockout          │ Anti-prying kernel panic deception  │
 │ 👁️ Holographic Floating Co-Pilot │ Universal on-screen context triage  │
@@ -213,7 +213,7 @@ Control your phone in mid-air without ever smudging the screen.
 Cinematic power coupling feedback whenever you connect your device.
 - **Automated Detection**: Listens to Android system `ACTION_POWER_CONNECTED` broadcasts.
 - **Cinematic Reactor Popup**: Renders a spinning tritium fusion core with magnetic stator rings and counter-rotating stabilization fields.
-- **Stark Spoken Telemetry**:
+- **DOOM Spoken Telemetry**:
   > *"Arc reactor coupled, sir. Energy intake active at 33.0 Watts. Power cells at 74 percent, core temperature steady at 31.4° Celsius."*
 - **Real-Time Electrical Gauges**: Live calculation of wattage ($P = V \times I$), bus voltage ($mV$), thermal grade ($^\circ C$), and charging medium (*AC Turbo*, *Wireless Inductive Flux*, or *USB Bus*).
 
@@ -236,7 +236,7 @@ Cinema-grade simulated kernel panic designed to stop phone snoopers and prying f
 
 ### 5. 👁️ Holographic Floating Co-Pilot
 An omnipresent system-wide assistant hovering over third-party applications.
-- **Universal Floating Bubble**: A glassmorphic Arc Reactor bubble hovering above WhatsApp, Chrome, Slack, Amazon, or Telegram.
+- **Universal Floating Bubble**: A glassmorphic DOOM Core bubble hovering above WhatsApp, Chrome, Slack, Amazon, or Telegram.
 - **On-Screen Context Triage**:
   - **Chat Apps**: Inspects foreground accessibility nodes and drafts 3 witty, professional, or casual replies in your voice.
   - **E-Commerce Apps**: Analyzes product descriptions, reviews, and evaluates pricing authenticity.
@@ -270,7 +270,7 @@ Point your device camera at physical objects, papers, or computer screens.
   - **🧾 Bill & Receipt Splitter**: Parses itemized lines, taxes, customizable tips, and divides totals per person.
   - **⚡ Electronics & Hardware**: Identifies resistor color bands, SMD codes, IC pinouts, and development boards (ESP32, Arduino, Raspberry Pi).
 
-### 9. 🛡️ Stark Network Auditing & Wi-Fi Vulnerability Scan
+### 9. 🛡️ DOOM Network Auditing & Wi-Fi Vulnerability Scan
 Full cyber defense and IoT reconnaissance sweep on your local Wi-Fi network.
 - **Subnet Sweeper**: Concurrently pings the entire local subnet (`192.168.x.0/24` or `10.x.x.0/24`).
 - **Hardware ARP Inspection**: Reads `/proc/net/arp` natively to resolve MAC addresses and determine device manufacturers (Apple, Samsung, Google, Espressif IoT, Raspberry Pi).
@@ -384,10 +384,10 @@ Control smart lights, relays, switches, and scenes over your local Wi-Fi:
 | Category | Example Voice Command | Autonomous Action Taken |
 |---|---|---|
 | **Air Gestures** | *"Activate air gestures"*, *"Turn off air gestures"* | Arms/disarms optical proximity sensor for mid-air track skipping, pausing, and screenshots |
-| **Arc Reactor** | *"Charging telemetry"*, *"Arc reactor status"* | Speaks electrical wattage, core voltage, temperature, and launches the Arc Reactor HUD |
+| **DOOM Core** | *"Charging telemetry"*, *"Arc reactor status"* | Speaks electrical wattage, core voltage, temperature, and launches the DOOM Core HUD |
 | **Translator** | *"Translate between English and Spanish"*, *"Translate 'where is the station' to French"* | Engages two-way Polyglot Diplomat interpreter with native vocal output |
 | **Code Black** | *"DOOM, activate Code Black"*, *"Initiate lockdown protocol"* | Simulates critical kernel panic screen; unlock via 4-tap top-right corner or *"override alpha"* |
-| **Floating Co-Pilot** | *"Activate floating copilot"*, *"Dismiss floating assistant"* | Launches floating Arc Reactor bubble assistant over active apps with screen triage |
+| **Floating Co-Pilot** | *"Activate floating copilot"*, *"Dismiss floating assistant"* | Launches floating DOOM Core bubble assistant over active apps with screen triage |
 | **Airspace Radar** | *"What's flying above me?"*, *"Scan airspace"*, *"Where is the ISS?"* | Sweeps local airspace for flights and ISS orbital passes with altitude, speed, and heading |
 | **Brain Dump** | *"Remind me to call Jack at 4pm and draft a WhatsApp to Sarah saying I am late"* | Decouples chaotic stream-of-consciousness dump into parallel executions |
 | **Optical Solver** | *"DOOM, solve this"*, *"Inspect this error"*, *"Split this bill"* | Point camera to solve math equations, debug stack traces, and calculate split receipts |
@@ -482,14 +482,14 @@ DOOM/
 │           ├── AgentAccessibilityService.kt    # Screen hierarchy dump & UI touch injection
 │           └── InboxNotificationListenerService.kt # Email & SMS listener
 ├── assets/
-│   ├── icon/                                   # Arc Reactor & D.O.O.M obsidian logos
+│   ├── icon/                                   # DOOM Core & D.O.O.M obsidian logos
 │   └── images/                                 # 3D Hologram assets (Arc core, suit avatars)
 ├── lib/
 │   ├── main.dart                               # App entry point, services & overlay isolate
 │   ├── app.dart                                # MaterialApp, theme routing & telemetry modals
 │   ├── models/                                 # Chat, screen nodes, skills, tasks
 │   ├── overlay/
-│   │   └── overlay_app.dart                    # System-wide floating Arc Reactor overlay
+│   │   └── overlay_app.dart                    # System-wide floating DOOM Core overlay
 │   ├── screens/
 │   │   ├── home/home_screen.dart               # Mode switcher & primary container
 │   │   ├── onboarding/onboarding_screen.dart   # Interactive feature walkthrough
