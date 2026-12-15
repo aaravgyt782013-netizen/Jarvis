@@ -117,7 +117,7 @@
             </intent-filter>
         </service>
 
-        <!-- FileProvider for Jarvis Eye camera snapshot captures -->
+        <!-- FileProvider for DOOM Vision camera snapshot captures -->
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"
@@ -149,7 +149,7 @@
 
          In particular, this is used by the Flutter engine in io.flutter.plugin.text.ProcessTextPlugin. -->
     <queries>
-        <!-- Camera intent for Jarvis Eye optical scanner -->
+        <!-- Camera intent for DOOM Vision optical scanner -->
         <intent>
             <action android:name="android.media.action.IMAGE_CAPTURE" />
         </intent>
