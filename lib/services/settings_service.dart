@@ -202,11 +202,11 @@ class SettingsService extends ChangeNotifier {
   /// ([AppMode.agent]), treats them as plain conversation
   /// ([AppMode.chat]), or enters voice-first hands-free ([AppMode.jarvis]).
   AppMode get appMode {
-    final raw = _prefs?.getString('ui_app_mode') ?? 'agent';
+    final raw = _prefs?.getString('ui_app_mode') ?? 'jarvis';
     if (raw == 'genie') return AppMode.agent;
     return AppMode.values.firstWhere(
       (m) => m.name == raw,
-      orElse: () => AppMode.agent,
+      orElse: () => AppMode.jarvis,
     );
   }
 
@@ -221,10 +221,10 @@ class SettingsService extends ChangeNotifier {
   /// Visual HUD display style for JARVIS mode.
   /// Options: [JarvisScreenStyle.arcReactor] ("Arc Reactor"), [JarvisScreenStyle.jarvis] ("Jarvis").
   JarvisScreenStyle get jarvisScreenStyle {
-    final raw = _prefs?.getString('jarvis_screen_style') ?? 'arcReactor';
+    final raw = _prefs?.getString('jarvis_screen_style') ?? 'jarvis';
     return JarvisScreenStyle.values.firstWhere(
       (s) => s.name == raw,
-      orElse: () => JarvisScreenStyle.arcReactor,
+      orElse: () => JarvisScreenStyle.jarvis,
     );
   }
 
@@ -240,17 +240,17 @@ class SettingsService extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Voice profile: 'paul' (British Jarvis), 'friday' (Irish), 'stark' (US), 'kip' (Deep), 'cortana' (Smooth).
-  String get jarvisVoice => _prefs?.getString('jarvis_voice') ?? 'paul';
+  /// Voice profile: 'kip' (deep DOOM tone), 'paul' (British), 'friday' (Irish), 'stark' (US), 'cortana' (smooth).
+  String get jarvisVoice => _prefs?.getString('jarvis_voice') ?? 'kip';
   Future<void> setJarvisVoice(String value) async {
     await _prefs?.setString('jarvis_voice', value);
     notifyListeners();
   }
 
   /// Studio Neural Voice (Edge-TTS) for ultra-realistic human speech.
-  /// Defaults to en-GB-RyanNeural (Paul Bettany British JARVIS style).
+  /// Defaults to en-US-ChristopherNeural (deep, composed DOOM tone).
   String get jarvisNeuralVoice =>
-      _prefs?.getString('jarvis_neural_voice') ?? 'en-GB-RyanNeural';
+      _prefs?.getString('jarvis_neural_voice') ?? 'en-US-ChristopherNeural';
   Future<void> setJarvisNeuralVoice(String value) async {
     await _prefs?.setString('jarvis_neural_voice', value);
     notifyListeners();

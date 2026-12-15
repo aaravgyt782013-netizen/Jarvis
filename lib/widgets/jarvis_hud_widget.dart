@@ -20,9 +20,9 @@ import 'brain_dump_dialog.dart';
 /// - Mid-Screen Tap-to-Talk activation with tactile haptic and holographic sonic ripple feedback.
 /// - Zero on-screen chat message clutter or bottom mic docks — pure cinematic holographic entity.
 /// - Dynamic real-time color shifting:
-///   * LISTENING / IDLE: Electric Arc-Reactor Cyan (0xFF00E5FF).
-///   * SPEAKING: Radiant Stark Amber / Solar Gold (0xFFFFB300) directly matching jarvi.jpg.
-///   * COMPUTING / THINKING: High-Energy Quantum Fusion Violet-Gold (0xFFBA68C8).
+///   * LISTENING / IDLE: Electric Arc-Reactor Cyan (0xFFB7D85A).
+///   * SPEAKING: Radiant Stark Amber / Solar Gold (0xFFB32636) directly matching jarvi.jpg.
+///   * COMPUTING / THINKING: High-Energy Quantum Fusion Violet-Gold (0xFFBFC8C1).
 /// - Ultra-cool, interesting 3D live animation:
 ///   * Multi-axis gyroscopic 3D rotation with precession & perspective depth.
 ///   * 360-degree circular radial audio equalizer frequency spectrum dancing around the sphere.
@@ -178,16 +178,16 @@ class _JarvisHudWidgetState extends State<JarvisHudWidget>
     setState(() {});
   }
 
-  /// Interpolates the theme color smoothly between Cyan and Gold
+  /// Interpolates the DOOM palette between emerald, forged silver, and crimson
   Color _getDynamicThemeColor(double goldFactor) {
-    const cyanColor = Color(0xFF00E5FF);
-    const purpleColor = Color(0xFFBA68C8);
-    const goldColor = Color(0xFFFFB300);
+    const emeraldColor = Color(0xFFB7D85A);
+    const steelColor = Color(0xFFBFC8C1);
+    const crimsonColor = Color(0xFFB32636);
 
     if (goldFactor <= 0.5) {
-      return Color.lerp(cyanColor, purpleColor, goldFactor * 2.0)!;
+      return Color.lerp(emeraldColor, steelColor, goldFactor * 2.0)!;
     } else {
-      return Color.lerp(purpleColor, goldColor, (goldFactor - 0.5) * 2.0)!;
+      return Color.lerp(steelColor, crimsonColor, (goldFactor - 0.5) * 2.0)!;
     }
   }
 
@@ -251,12 +251,12 @@ class _JarvisHudWidgetState extends State<JarvisHudWidget>
                           margin: const EdgeInsets.symmetric(horizontal: 24, vertical: 4),
                           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
                           decoration: BoxDecoration(
-                            color: const Color(0xFF00E5FF).withValues(alpha: 0.18),
+                            color: const Color(0xFFB7D85A).withValues(alpha: 0.18),
                             borderRadius: BorderRadius.circular(16),
-                            border: Border.all(color: const Color(0xFF00E5FF), width: 1.4),
+                            border: Border.all(color: const Color(0xFFB7D85A), width: 1.4),
                             boxShadow: [
                               BoxShadow(
-                                color: const Color(0xFF00E5FF).withValues(alpha: 0.35),
+                                color: const Color(0xFFB7D85A).withValues(alpha: 0.35),
                                 blurRadius: 14,
                               ),
                             ],
@@ -264,13 +264,13 @@ class _JarvisHudWidgetState extends State<JarvisHudWidget>
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              const Icon(Icons.pan_tool, color: Color(0xFF00E5FF), size: 15),
+                              const Icon(Icons.pan_tool, color: Color(0xFFB7D85A), size: 15),
                               const SizedBox(width: 8),
                               Flexible(
                                 child: Text(
                                   banner,
                                   style: const TextStyle(
-                                    color: Color(0xFF00E5FF),
+                                    color: Color(0xFFB7D85A),
                                     fontFamily: 'monospace',
                                     fontSize: 10.5,
                                     fontWeight: FontWeight.w800,
@@ -383,7 +383,7 @@ class _JarvisHudWidgetState extends State<JarvisHudWidget>
                               listenable: SettingsService.instance,
                               builder: (context, _) {
                                 final isAlwaysOn = SettingsService.instance.jarvisAlwaysOn;
-                                final onColor = const Color(0xFF00E5FF);
+                                final onColor = const Color(0xFFB7D85A);
                                 final offColor = Colors.white.withValues(alpha: 0.45);
                                 final color = isAlwaysOn ? onColor : offColor;
 
@@ -460,10 +460,10 @@ class _JarvisHudWidgetState extends State<JarvisHudWidget>
                               child: Container(
                                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
                                 decoration: BoxDecoration(
-                                  color: const Color(0xFF00E5FF).withValues(alpha: 0.12),
+                                  color: const Color(0xFFB7D85A).withValues(alpha: 0.12),
                                   borderRadius: BorderRadius.circular(20),
                                   border: Border.all(
-                                    color: const Color(0xFF00E5FF).withValues(alpha: 0.5),
+                                    color: const Color(0xFFB7D85A).withValues(alpha: 0.5),
                                     width: 1.2,
                                   ),
                                 ),
@@ -473,13 +473,13 @@ class _JarvisHudWidgetState extends State<JarvisHudWidget>
                                     Icon(
                                       Icons.alt_route_rounded,
                                       size: 13,
-                                      color: Color(0xFF00E5FF),
+                                      color: Color(0xFFB7D85A),
                                     ),
                                     SizedBox(width: 5),
                                     Text(
                                       'MULTITASK',
                                       style: TextStyle(
-                                        color: Color(0xFF00E5FF),
+                                        color: Color(0xFFB7D85A),
                                         fontSize: 9.5,
                                         fontWeight: FontWeight.w700,
                                         letterSpacing: 1.2,
@@ -501,10 +501,10 @@ class _JarvisHudWidgetState extends State<JarvisHudWidget>
                               child: Container(
                                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
                                 decoration: BoxDecoration(
-                                  color: const Color(0xFFBA68C8).withValues(alpha: 0.14),
+                                  color: const Color(0xFFBFC8C1).withValues(alpha: 0.14),
                                   borderRadius: BorderRadius.circular(20),
                                   border: Border.all(
-                                    color: const Color(0xFFBA68C8).withValues(alpha: 0.55),
+                                    color: const Color(0xFFBFC8C1).withValues(alpha: 0.55),
                                     width: 1.2,
                                   ),
                                 ),
@@ -514,13 +514,13 @@ class _JarvisHudWidgetState extends State<JarvisHudWidget>
                                     Icon(
                                       Icons.psychology_rounded,
                                       size: 13,
-                                      color: Color(0xFFBA68C8),
+                                      color: Color(0xFFBFC8C1),
                                     ),
                                     SizedBox(width: 5),
                                     Text(
                                       'SELF EVOLVE',
                                       style: TextStyle(
-                                        color: Color(0xFFBA68C8),
+                                        color: Color(0xFFBFC8C1),
                                         fontSize: 9.5,
                                         fontWeight: FontWeight.w700,
                                         letterSpacing: 1.2,
@@ -538,7 +538,7 @@ class _JarvisHudWidgetState extends State<JarvisHudWidget>
                               listenable: AirGestureService.instance,
                               builder: (context, _) {
                                 final isAir = AirGestureService.instance.isEnabled;
-                                final airColor = isAir ? const Color(0xFF00E5FF) : themeColor;
+                                final airColor = isAir ? const Color(0xFFB7D85A) : themeColor;
                                 return GestureDetector(
                                   onTap: () {
                                     HapticFeedback.mediumImpact();
@@ -597,13 +597,13 @@ class _JarvisHudWidgetState extends State<JarvisHudWidget>
                             ),
                             const SizedBox(width: 8),
 
-                            // 5. Screen Style (Jarvis vs Arc)
+                            // 5. Screen Style (DOOM mask vs emerald core)
                             ListenableBuilder(
                               listenable: SettingsService.instance,
                               builder: (context, _) {
                                 final style = SettingsService.instance.jarvisScreenStyle;
                                 final isArc = style == JarvisScreenStyle.arcReactor;
-                                final podColor = isArc ? const Color(0xFF00E5FF) : const Color(0xFF64FFDA);
+                                final podColor = isArc ? const Color(0xFFB7D85A) : const Color(0xFF64FFDA);
 
                                 return GestureDetector(
                                   onTap: () {
@@ -631,7 +631,7 @@ class _JarvisHudWidgetState extends State<JarvisHudWidget>
                                         ),
                                         const SizedBox(width: 5),
                                         Text(
-                                          isArc ? 'ARC' : 'JARVIS',
+                                          isArc ? 'CORE' : 'DOOM',
                                           style: TextStyle(
                                             color: podColor,
                                             fontSize: 9.5,
@@ -653,7 +653,7 @@ class _JarvisHudWidgetState extends State<JarvisHudWidget>
                               listenable: MacroRecorderService.instance,
                               builder: (context, _) {
                                 final isRec = MacroRecorderService.instance.isRecording;
-                                final color = isRec ? const Color(0xFFFF5252) : const Color(0xFFBA68C8);
+                                final color = isRec ? const Color(0xFFFF5252) : const Color(0xFFBFC8C1);
                                 return GestureDetector(
                                   onTap: () {
                                     HapticFeedback.mediumImpact();
@@ -851,32 +851,15 @@ class _JarvisHudWidgetState extends State<JarvisHudWidget>
                   ),
                 ),
 
-                // C. Rotating 3D Consciousness Matrix Sphere (Color Cross-fade)
+                // C. DOOM's forged emerald command core.
                 Transform.rotate(
                   angle: _ringsController.value * 2 * math.pi * 0.25,
-                  child: Stack(
-                    children: [
-                      // Cyan Layer (Active when Listening / Idle)
-                      Opacity(
-                        opacity: (1.0 - goldFactor).clamp(0.0, 1.0),
-                        child: Image.asset(
-                          'assets/images/jarvis_core_cyan.png',
-                          width: sphereDiameter,
-                          height: sphereDiameter,
-                          fit: BoxFit.contain,
-                        ),
-                      ),
-                      // Gold Layer (Active when Speaking, directly matching jarvi.jpg)
-                      Opacity(
-                        opacity: goldFactor.clamp(0.0, 1.0),
-                        child: Image.asset(
-                          'assets/images/jarvis_core_gold.png',
-                          width: sphereDiameter,
-                          height: sphereDiameter,
-                          fit: BoxFit.contain,
-                        ),
-                      ),
-                    ],
+                  child: CustomPaint(
+                    size: Size(sphereDiameter, sphereDiameter),
+                    painter: DoomCorePainter(
+                      accent: themeColor,
+                      pulse: _pulseController.value,
+                    ),
                   ),
                 ),
 
@@ -925,15 +908,11 @@ class _JarvisHudWidgetState extends State<JarvisHudWidget>
     );
   }
 
-  /// Builds the 3D Iron Man Hologram Suit / Avatar screen.
+  /// Builds DOOM's animated forged-metal mask / armor hologram.
   /// Features:
-  /// - Translucent male holographic 3D avatar bust inspired by jarvis avrtar.avif
+  /// - Native vector-rendered metallic mask, green hood, and armored shoulders
   /// - Minimal, clean, cinematic look without floating telemetry clutter
-  /// - Dynamic real-time color shifting:
-  ///   * IDLE: Electric Arc Cyan (0xFF00E5FF)
-  ///   * LISTENING: Calm Pulsing Electric Cyan
-  ///   * COMPUTING: High-Energy Quantum Fusion Violet-Purple (0xFFBA68C8)
-  ///   * SPEAKING: Radiant Stark Amber / Solar Gold (0xFFFFB300)
+  /// - Dynamic emerald, steel, and crimson lighting keyed to assistant state
   /// - Rotating elliptical holographic emitter pedestal beneath with glowing floor rings and conical light beam
   /// - Gentle chest Arc Reactor acoustic ripple (steady, calm, non-erratic)
   /// - Fine digital horizontal scanlines sweeping vertically over the suit
@@ -957,15 +936,6 @@ class _JarvisHudWidgetState extends State<JarvisHudWidget>
     final avatarHeight = (arenaHeight * 0.72).clamp(320.0, 500.0);
     final avatarWidth = avatarHeight * (896 / 1200);
 
-    // Multi-color crossfade factors: Cyan (0.0) -> Purple (0.5) -> Gold (1.0)
-    final double purpleOpacity = goldFactor <= 0.5
-        ? (goldFactor * 2.0).clamp(0.0, 1.0)
-        : ((1.0 - goldFactor) * 2.0).clamp(0.0, 1.0);
-    final double goldOpacity = goldFactor > 0.5
-        ? ((goldFactor - 0.5) * 2.0).clamp(0.0, 1.0)
-        : 0.0;
-    final double cyanOpacity = (1.0 - purpleOpacity - goldOpacity).clamp(0.0, 1.0);
-
     final tiltX = (_dragOffset.dx * 0.0015).clamp(-0.20, 0.20);
     final tiltY = (_dragOffset.dy * 0.0015).clamp(-0.20, 0.20);
 
@@ -983,7 +953,7 @@ class _JarvisHudWidgetState extends State<JarvisHudWidget>
           ),
         ),
 
-        // 2. 3D Floating Hologram Suit Avatar (Steady scale, anchored with smooth 3D perspective)
+        // 2. DOOM mask hologram (steady scale, anchored with smooth 3D perspective)
         Transform.translate(
           offset: Offset(_dragOffset.dx, _dragOffset.dy + floatY - 10),
           child: Transform(
@@ -1027,42 +997,17 @@ class _JarvisHudWidgetState extends State<JarvisHudWidget>
                     ),
                   ),
 
-                  // Base Cyan Hologram Suit (Idle / Standby)
-                  Opacity(
-                    opacity: cyanOpacity,
-                    child: Image.asset(
-                      'assets/images/jarvis_male_hologram.png',
-                      width: avatarWidth,
-                      height: avatarHeight,
-                      fit: BoxFit.contain,
+                  // DOOM's forged-metal mask and hood are drawn natively,
+                  // so the identity remains crisp at every phone resolution.
+                  CustomPaint(
+                    size: Size(avatarWidth, avatarHeight),
+                    painter: DoomMaskPainter(
+                      accent: themeColor,
+                      pulse: _pulseController.value,
                     ),
                   ),
 
-                  // Intermediate Purple Hologram Suit (Thinking / Computing)
-                  if (purpleOpacity > 0.01)
-                    Opacity(
-                      opacity: purpleOpacity,
-                      child: Image.asset(
-                        'assets/images/jarvis_male_hologram_purple.png',
-                        width: avatarWidth,
-                        height: avatarHeight,
-                        fit: BoxFit.contain,
-                      ),
-                    ),
-
-                  // Gold Hologram Suit (Speaking)
-                  if (goldOpacity > 0.01)
-                    Opacity(
-                      opacity: goldOpacity,
-                      child: Image.asset(
-                        'assets/images/jarvis_male_hologram_gold.png',
-                        width: avatarWidth,
-                        height: avatarHeight,
-                        fit: BoxFit.contain,
-                      ),
-                    ),
-
-                  // Subtle calm Arc Reactor breathing glow at chest core
+                  // Subtle DOOM armor-core breathing glow
                   Positioned(
                     top: avatarHeight * 0.36,
                     child: Container(
@@ -1085,7 +1030,7 @@ class _JarvisHudWidgetState extends State<JarvisHudWidget>
                     ),
                   ),
 
-                  // Subtle Chest Arc Reactor Acoustic Ripples (Calm, non-erratic)
+                  // Subtle armor-core acoustic ripples
                   if (isSpeaking || isListening)
                     Positioned.fill(
                       child: CustomPaint(
@@ -1175,7 +1120,7 @@ class _JarvisHudWidgetState extends State<JarvisHudWidget>
 
     switch (_jarvis.phase) {
       case JarvisPhase.listening:
-        color = const Color(0xFF00E5FF);
+        color = const Color(0xFFB7D85A);
         label = 'LISTENING';
         icon = Icons.graphic_eq_rounded;
         break;
@@ -1355,7 +1300,7 @@ class _JarvisHudWidgetState extends State<JarvisHudWidget>
 /// Paints an ultra-minimal, aesthetic holographic quantum starfield/matrix
 class JarvisCyberGridPainter extends CustomPainter {
   final Color color;
-  const JarvisCyberGridPainter({this.color = const Color(0xFF00E5FF)});
+  const JarvisCyberGridPainter({this.color = const Color(0xFFB7D85A)});
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -1391,7 +1336,7 @@ class JarvisCyberGridPainter extends CustomPainter {
 class JarvisCornerBracketsPainter extends CustomPainter {
   final Color color;
 
-  const JarvisCornerBracketsPainter({this.color = const Color(0xFF00E5FF)});
+  const JarvisCornerBracketsPainter({this.color = const Color(0xFFB7D85A)});
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -2128,4 +2073,245 @@ class JarvisSuitScanlinePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant JarvisSuitScanlinePainter oldDelegate) => true;
+}
+
+
+/// A resolution-independent Doctor Doom-inspired mask, rendered in Flutter
+/// rather than relying on Iron Man/JARVIS artwork from the original project.
+class DoomMaskPainter extends CustomPainter {
+  const DoomMaskPainter({required this.accent, required this.pulse});
+
+  final Color accent;
+  final double pulse;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+    final cx = w / 2;
+    final glow = (0.35 + pulse * 0.35).clamp(0.0, 1.0).toDouble();
+
+    final hood = Path()
+      ..moveTo(cx, h * 0.025)
+      ..cubicTo(w * 0.20, h * 0.08, w * 0.12, h * 0.34, w * 0.08, h * 0.70)
+      ..lineTo(w * 0.02, h * 0.94)
+      ..quadraticBezierTo(cx, h * 0.82, w * 0.98, h * 0.94)
+      ..lineTo(w * 0.92, h * 0.70)
+      ..cubicTo(w * 0.88, h * 0.34, w * 0.80, h * 0.08, cx, h * 0.025)
+      ..close();
+    canvas.drawPath(
+      hood,
+      Paint()
+        ..shader = const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFF263B2C), Color(0xFF0B130E), Color(0xFF304A32)],
+        ).createShader(Offset.zero & size),
+    );
+    canvas.drawPath(
+      hood,
+      Paint()
+        ..color = accent.withValues(alpha: 0.48)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2.0,
+    );
+
+    final shoulders = Path()
+      ..moveTo(w * 0.20, h * 0.72)
+      ..lineTo(w * 0.34, h * 0.66)
+      ..lineTo(w * 0.66, h * 0.66)
+      ..lineTo(w * 0.80, h * 0.72)
+      ..lineTo(w * 0.94, h * 0.98)
+      ..lineTo(w * 0.06, h * 0.98)
+      ..close();
+    canvas.drawPath(
+      shoulders,
+      Paint()
+        ..shader = const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color(0xFF62736A), Color(0xFF1B2720), Color(0xFF080D0A)],
+        ).createShader(Offset.zero & size),
+    );
+    canvas.drawPath(
+      shoulders,
+      Paint()
+        ..color = const Color(0xFFB9C3BA).withValues(alpha: 0.72)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.4,
+    );
+
+    final face = Path()
+      ..moveTo(cx, h * 0.105)
+      ..lineTo(w * 0.72, h * 0.17)
+      ..lineTo(w * 0.77, h * 0.43)
+      ..lineTo(w * 0.68, h * 0.64)
+      ..lineTo(cx, h * 0.735)
+      ..lineTo(w * 0.32, h * 0.64)
+      ..lineTo(w * 0.23, h * 0.43)
+      ..lineTo(w * 0.28, h * 0.17)
+      ..close();
+    canvas.drawShadow(face, Colors.black, 18, true);
+    canvas.drawPath(
+      face,
+      Paint()
+        ..shader = const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFFF0F1E9), Color(0xFF8D9992), Color(0xFF39453F)],
+          stops: [0.0, 0.48, 1.0],
+        ).createShader(Offset.zero & size),
+    );
+    canvas.drawPath(
+      face,
+      Paint()
+        ..color = const Color(0xFFD7DED7)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2.2,
+    );
+
+    final brow = Path()
+      ..moveTo(w * 0.27, h * 0.30)
+      ..lineTo(cx, h * 0.255)
+      ..lineTo(w * 0.73, h * 0.30)
+      ..lineTo(w * 0.68, h * 0.355)
+      ..lineTo(cx, h * 0.325)
+      ..lineTo(w * 0.32, h * 0.355)
+      ..close();
+    canvas.drawPath(brow, Paint()..color = const Color(0xFF27332D));
+
+    final eyePaint = Paint()
+      ..color = const Color(0xFFB32636)
+      ..strokeWidth = 5.0
+      ..strokeCap = StrokeCap.round
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5);
+    canvas.drawLine(Offset(w * 0.335, h * 0.385), Offset(w * 0.465, h * 0.405), eyePaint);
+    canvas.drawLine(Offset(w * 0.535, h * 0.405), Offset(w * 0.665, h * 0.385), eyePaint);
+    final eyeCore = Paint()
+      ..color = const Color(0xFFFF6670)
+      ..strokeWidth = 2.0
+      ..strokeCap = StrokeCap.round;
+    canvas.drawLine(Offset(w * 0.345, h * 0.385), Offset(w * 0.46, h * 0.402), eyeCore);
+    canvas.drawLine(Offset(w * 0.54, h * 0.402), Offset(w * 0.655, h * 0.385), eyeCore);
+
+    final nose = Path()
+      ..moveTo(cx, h * 0.34)
+      ..lineTo(w * 0.555, h * 0.535)
+      ..lineTo(cx, h * 0.575)
+      ..lineTo(w * 0.445, h * 0.535)
+      ..close();
+    canvas.drawPath(nose, Paint()..color = const Color(0xFF536159));
+    canvas.drawLine(
+      Offset(cx, h * 0.36),
+      Offset(cx, h * 0.555),
+      Paint()
+        ..color = const Color(0xFFE4E9E1).withValues(alpha: 0.75)
+        ..strokeWidth = 2,
+    );
+
+    final mouth = RRect.fromRectAndRadius(
+      Rect.fromCenter(center: Offset(cx, h * 0.615), width: w * 0.245, height: h * 0.055),
+      Radius.circular(w * 0.018),
+    );
+    canvas.drawRRect(mouth, Paint()..color = const Color(0xFF111915));
+    final ventPaint = Paint()
+      ..color = const Color(0xFF9CA79F)
+      ..strokeWidth = 2;
+    for (var i = 0; i < 5; i++) {
+      final x = cx - w * 0.085 + i * w * 0.0425;
+      canvas.drawLine(Offset(x, h * 0.596), Offset(x, h * 0.636), ventPaint);
+    }
+
+    final seamPaint = Paint()
+      ..color = const Color(0xFF27332D)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.4;
+    canvas.drawLine(Offset(w * 0.29, h * 0.46), Offset(w * 0.36, h * 0.59), seamPaint);
+    canvas.drawLine(Offset(w * 0.71, h * 0.46), Offset(w * 0.64, h * 0.59), seamPaint);
+    canvas.drawLine(Offset(cx, h * 0.11), Offset(cx, h * 0.245), Paint()
+      ..color = accent.withValues(alpha: glow)
+      ..strokeWidth = 1.5);
+  }
+
+  @override
+  bool shouldRepaint(covariant DoomMaskPainter oldDelegate) =>
+      oldDelegate.accent != accent || oldDelegate.pulse != pulse;
+}
+
+
+/// Emerald command-core emblem used by the alternate DOOM HUD.
+class DoomCorePainter extends CustomPainter {
+  const DoomCorePainter({required this.accent, required this.pulse});
+
+  final Color accent;
+  final double pulse;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final c = Offset(size.width / 2, size.height / 2);
+    final r = math.min(size.width, size.height) * 0.39;
+    final glow = (0.30 + pulse * 0.45).clamp(0.0, 1.0).toDouble();
+
+    canvas.drawCircle(c, r * 1.18, Paint()
+      ..color = accent.withValues(alpha: 0.10 + glow * 0.08)
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 24));
+    canvas.drawCircle(c, r, Paint()
+      ..shader = const RadialGradient(
+        colors: [Color(0xFF344A38), Color(0xFF101A13), Color(0xFF050806)],
+      ).createShader(Rect.fromCircle(center: c, radius: r)));
+    canvas.drawCircle(c, r, Paint()
+      ..color = accent.withValues(alpha: 0.9)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.2);
+    canvas.drawCircle(c, r * 0.83, Paint()
+      ..color = const Color(0xFFBFC8C1).withValues(alpha: 0.55)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.0);
+
+    for (var i = 0; i < 8; i++) {
+      final angle = i * math.pi / 4;
+      final p1 = Offset(c.dx + math.cos(angle) * r * 0.88,
+          c.dy + math.sin(angle) * r * 0.88);
+      final p2 = Offset(c.dx + math.cos(angle) * r * 1.08,
+          c.dy + math.sin(angle) * r * 1.08);
+      canvas.drawLine(p1, p2, Paint()
+        ..color = const Color(0xFFBFC8C1)
+        ..strokeWidth = 2.0
+        ..strokeCap = StrokeCap.square);
+    }
+
+    final shield = Path()
+      ..moveTo(c.dx, c.dy - r * 0.64)
+      ..lineTo(c.dx + r * 0.46, c.dy - r * 0.30)
+      ..lineTo(c.dx + r * 0.36, c.dy + r * 0.34)
+      ..lineTo(c.dx, c.dy + r * 0.64)
+      ..lineTo(c.dx - r * 0.36, c.dy + r * 0.34)
+      ..lineTo(c.dx - r * 0.46, c.dy - r * 0.30)
+      ..close();
+    canvas.drawPath(shield, Paint()
+      ..shader = const LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [Color(0xFFD9E0D9), Color(0xFF738078), Color(0xFF26332B)],
+      ).createShader(Rect.fromCircle(center: c, radius: r * 0.7)));
+    canvas.drawPath(shield, Paint()
+      ..color = accent
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.6);
+
+    final eyes = Paint()
+      ..color = const Color(0xFFB32636)
+      ..strokeWidth = r * 0.055
+      ..strokeCap = StrokeCap.round
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4);
+    canvas.drawLine(Offset(c.dx - r * 0.28, c.dy - r * 0.12),
+        Offset(c.dx - r * 0.06, c.dy - r * 0.08), eyes);
+    canvas.drawLine(Offset(c.dx + r * 0.06, c.dy - r * 0.08),
+        Offset(c.dx + r * 0.28, c.dy - r * 0.12), eyes);
+    canvas.drawCircle(c, r * 0.055, Paint()..color = accent.withValues(alpha: glow));
+  }
+
+  @override
+  bool shouldRepaint(covariant DoomCorePainter oldDelegate) =>
+      oldDelegate.accent != accent || oldDelegate.pulse != pulse;
 }

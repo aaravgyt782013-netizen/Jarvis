@@ -496,8 +496,8 @@ class LiquidGlassScaffold extends StatelessWidget {
                 gradient: RadialGradient(
                   colors: [
                     isJarvis
-                        ? const Color(0xFF00E5FF).withValues(alpha: 0.12)
-                        : const Color(0xFF6366F1).withValues(alpha: 0.14),
+                        ? const Color(0xFFB7D85A).withValues(alpha: 0.12)
+                        : const Color(0xFF8DAF35).withValues(alpha: 0.14),
                     Colors.transparent,
                   ],
                 ),
@@ -516,7 +516,7 @@ class LiquidGlassScaffold extends StatelessWidget {
                 gradient: RadialGradient(
                   colors: [
                     isJarvis
-                        ? const Color(0xFFBA68C8).withValues(alpha: 0.08)
+                        ? const Color(0xFFBFC8C1).withValues(alpha: 0.08)
                         : const Color(0xFF38BDF8).withValues(alpha: 0.10),
                     Colors.transparent,
                   ],

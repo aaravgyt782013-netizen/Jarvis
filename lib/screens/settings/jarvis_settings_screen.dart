@@ -78,22 +78,22 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
             Container(
               padding: const EdgeInsets.all(6),
               decoration: BoxDecoration(
-                color: const Color(0xFF00E5FF).withValues(alpha: 0.15),
+                color: const Color(0xFFB7D85A).withValues(alpha: 0.15),
                 shape: BoxShape.circle,
                 border: Border.all(
-                  color: const Color(0xFF00E5FF).withValues(alpha: 0.6),
+                  color: const Color(0xFFB7D85A).withValues(alpha: 0.6),
                   width: 1.2,
                 ),
               ),
               child: const Icon(
                 Icons.shield_outlined,
                 size: 16,
-                color: Color(0xFF00E5FF),
+                color: Color(0xFFB7D85A),
               ),
             ),
             const SizedBox(width: 10),
             const Text(
-              'J.A.R.V.I.S.',
+              'D.O.O.M.',
               style: TextStyle(
                 fontWeight: FontWeight.w800,
                 letterSpacing: 1.2,
@@ -105,7 +105,7 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 36),
         children: [
-          _sectionTitle('JARVIS Screen (HUD Visual Style)'),
+          _sectionTitle('DOOM Screen (HUD Visual Style)'),
           _screenStyleCard(theme),
           const SizedBox(height: 20),
           _sectionTitle('Always-On Voice & Speech Synthesis'),
@@ -120,16 +120,16 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
           _sectionTitle('🛡️ Sentry Mode (Tactical Anti-Theft Watchdog)'),
           _sentryCard(theme),
           const SizedBox(height: 20),
-          _sectionTitle('⚡ Floating Arc-Reactor HUD (System-Wide Hologram)'),
+          _sectionTitle('⚡ DOOM Floating Core HUD (System-Wide Hologram)'),
           _arcReactorHudCard(theme),
           const SizedBox(height: 20),
           _sectionTitle('📁 Direct Storage & System Telemetry (No UI Taps)'),
           _directToolsCard(theme),
           const SizedBox(height: 20),
-          _sectionTitle('👁️ "Jarvis Eye" — Multimodal Camera Perception'),
+          _sectionTitle('👁️ "DOOM Vision" — Multimodal Camera Perception'),
           _jarvisEyeCard(theme),
           const SizedBox(height: 20),
-          _sectionTitle('🚀 Stark Superpowers & Cyber Suite'),
+          _sectionTitle('🚀 DOOM Tactical Systems & Cyber Suite'),
           _starkSuperpowersCard(theme),
           const SizedBox(height: 20),
           _sectionTitle('🪄 Autonomous "Macro Recorder" (Hermes Skills)'),
@@ -168,7 +168,7 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
       );
 
   // ---------------------------------------------------------------------------
-  // 0. JARVIS Screen (Visual Style) Card
+  // 0. DOOM Screen (Visual Style) Card
   // ---------------------------------------------------------------------------
   Widget _screenStyleCard(ThemeData theme) {
     final currentStyle = _settings.jarvisScreenStyle;
@@ -184,17 +184,17 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
                 Container(
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF00E5FF).withValues(alpha: 0.15),
+                    color: const Color(0xFFB7D85A).withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(10),
                     border: Border.all(
-                      color: const Color(0xFF00E5FF).withValues(alpha: 0.4),
+                      color: const Color(0xFFB7D85A).withValues(alpha: 0.4),
                       width: 1.0,
                     ),
                   ),
                   child: const Icon(
                     Icons.view_in_ar_rounded,
                     size: 20,
-                    color: Color(0xFF00E5FF),
+                    color: Color(0xFFB7D85A),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -203,12 +203,12 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       const Text(
-                        'JARVIS Screen Mode',
+                        'DOOM HUD Mode',
                         style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        'Choose your visual hologram display for JARVIS mode',
+                        'Choose your visual interface for DOOM mode',
                         style: TextStyle(
                           fontSize: 12,
                           color: theme.colorScheme.onSurfaceVariant,
@@ -225,8 +225,8 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
                 Expanded(
                   child: _screenStyleOption(
                     theme: theme,
-                    title: 'Arc Reactor',
-                    subtitle: '3D Spherical Core & Gyroscope',
+                    title: 'DOOM Core',
+                    subtitle: '3D Emerald Core & Gyroscope',
                     icon: Icons.blur_circular_rounded,
                     isSelected: currentStyle == JarvisScreenStyle.arcReactor,
                     onTap: () async {
@@ -239,8 +239,8 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
                 Expanded(
                   child: _screenStyleOption(
                     theme: theme,
-                    title: 'Jarvis',
-                    subtitle: '3D Iron Man Hologram Suit',
+                    title: 'DOOM',
+                    subtitle: 'Forged Doom Mask & Armor',
                     icon: Icons.accessibility_new_rounded,
                     isSelected: currentStyle == JarvisScreenStyle.jarvis,
                     onTap: () async {
@@ -265,7 +265,7 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
     required bool isSelected,
     required VoidCallback onTap,
   }) {
-    const activeColor = Color(0xFF00E5FF);
+    const activeColor = Color(0xFFB7D85A);
     final borderColor = isSelected ? activeColor : theme.colorScheme.outline.withValues(alpha: 0.25);
     final bgColor = isSelected
         ? activeColor.withValues(alpha: 0.12)
@@ -343,7 +343,7 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
   // ---------------------------------------------------------------------------
   Widget _voiceCard(ThemeData theme) {
     final neuralVoiceOptions = [
-      ('en-GB-RyanNeural', 'Ryan (British Neural - Authentic Jarvis)', 'Paul Bettany style, warm, articulate & human'),
+      ('en-GB-RyanNeural', 'Ryan (British Neural - DOOM)', 'Paul Bettany style, warm, articulate & human'),
       ('en-GB-ThomasNeural', 'Thomas (British Neural - Conversational)', 'Natural UK cadence and smooth phrasing'),
       ('en-US-GuyNeural', 'Guy (US Neural - Studio Male)', 'Polished, authoritative US broadcaster tone'),
       ('en-US-ChristopherNeural', 'Christopher (US Neural - Confident)', 'Direct, crisp and focused'),
@@ -364,7 +364,7 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
                 style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
               ),
               subtitle: const Text(
-                'Desk mode: listens silently in the background, ignores room chatter, and wakes on "Hey Jarvis"',
+                'Hands-free mode: keeps a foreground notification active while listening for "Hey Doom". Android battery controls may still limit background operation.',
                 style: TextStyle(fontSize: 12),
               ),
               value: _settings.jarvisAlwaysOn,
@@ -405,7 +405,7 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
             ),
             const SizedBox(height: 4),
             Text(
-              'Select the studio human voice for Jarvis spoken responses.',
+              'Select the studio human voice for DOOM spoken responses.',
               style: theme.textTheme.bodySmall?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
               ),
@@ -493,7 +493,7 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
               segments: const [
                 ButtonSegment(
                   value: PersonalityArchetype.jarvis,
-                  label: Text('JARVIS', style: TextStyle(fontSize: 11)),
+                  label: Text('DOOM', style: TextStyle(fontSize: 11)),
                   icon: Icon(Icons.shield_outlined, size: 16),
                 ),
                 ButtonSegment(
@@ -877,7 +877,7 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
         side: BorderSide(
-          color: const Color(0xFF00E5FF).withValues(alpha: 0.5),
+          color: const Color(0xFFB7D85A).withValues(alpha: 0.5),
           width: 1,
         ),
       ),
@@ -891,12 +891,12 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
                 Container(
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF00E5FF).withValues(alpha: 0.15),
+                    color: const Color(0xFFB7D85A).withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: const Icon(
                     Icons.bolt,
-                    color: Color(0xFF00E5FF),
+                    color: Color(0xFFB7D85A),
                     size: 22,
                   ),
                 ),
@@ -916,7 +916,7 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
                         style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w600,
-                          color: Color(0xFF00E5FF),
+                          color: Color(0xFFB7D85A),
                         ),
                       ),
                     ],
@@ -924,10 +924,10 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
                 ),
                 ElevatedButton.icon(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF00E5FF).withValues(alpha: 0.2),
-                    foregroundColor: const Color(0xFF00E5FF),
+                    backgroundColor: const Color(0xFFB7D85A).withValues(alpha: 0.2),
+                    foregroundColor: const Color(0xFFB7D85A),
                     elevation: 0,
-                    side: const BorderSide(color: Color(0xFF00E5FF), width: 1),
+                    side: const BorderSide(color: Color(0xFFB7D85A), width: 1),
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                     minimumSize: Size.zero,
                   ),
@@ -1103,7 +1103,7 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
   }
 
   // ---------------------------------------------------------------------------
-  // 3b. "Jarvis Eye" Multimodal Camera & Optical Perception Card
+  // 3b. "DOOM Vision" Multimodal Camera & Optical Perception Card
   // ---------------------------------------------------------------------------
   Widget _jarvisEyeCard(ThemeData theme) {
     final vision = VisionPerceptionService.instance;
@@ -1117,7 +1117,7 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
               title: const Text(
-                'Jarvis Eye Optical Perception',
+                'DOOM Vision Optical Perception',
                 style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
               ),
               subtitle: const Text(
@@ -1143,7 +1143,7 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
                     : const Icon(Icons.remove_red_eye_outlined, size: 18),
                 label: Text(vision.isInspecting
                     ? 'Scanning Optical Target...'
-                    : 'Test Jarvis Eye Snapshot'),
+                    : 'Test DOOM Vision Snapshot'),
                 onPressed: vision.isInspecting
                     ? null
                     : () async {
@@ -1167,10 +1167,10 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
                 width: double.infinity,
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF00E5FF).withValues(alpha: 0.08),
+                  color: const Color(0xFFB7D85A).withValues(alpha: 0.08),
                   borderRadius: BorderRadius.circular(8),
                   border: Border.all(
-                    color: const Color(0xFF00E5FF).withValues(alpha: 0.3),
+                    color: const Color(0xFFB7D85A).withValues(alpha: 0.3),
                   ),
                 ),
                 child: Column(
@@ -1181,7 +1181,7 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
                         const Icon(
                           Icons.radar_outlined,
                           size: 14,
-                          color: Color(0xFF00E5FF),
+                          color: Color(0xFFB7D85A),
                         ),
                         const SizedBox(width: 6),
                         const Text(
@@ -1190,7 +1190,7 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
                             fontSize: 10,
                             fontWeight: FontWeight.w800,
                             letterSpacing: 1.2,
-                            color: Color(0xFF00E5FF),
+                            color: Color(0xFFB7D85A),
                             fontFamily: 'monospace',
                           ),
                         ),
@@ -1199,7 +1199,7 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
                           '${vision.lastResult!.timestamp.hour.toString().padLeft(2, '0')}:${vision.lastResult!.timestamp.minute.toString().padLeft(2, '0')}',
                           style: const TextStyle(
                             fontSize: 10,
-                            color: Color(0xFF00E5FF),
+                            color: Color(0xFFB7D85A),
                             fontFamily: 'monospace',
                           ),
                         ),
@@ -1224,7 +1224,7 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
   // 3b-2. Stark Superpowers & Cyber Suite Card
   // ---------------------------------------------------------------------------
   Widget _starkSuperpowersCard(ThemeData theme) {
-    const cyan = Color(0xFF00E5FF);
+    const cyan = Color(0xFFB7D85A);
 
     return Card(
       child: Padding(
@@ -1349,14 +1349,14 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
             // 5. Floating Co-Pilot
             ListTile(
               contentPadding: EdgeInsets.zero,
-              leading: const Icon(Icons.picture_in_picture_alt, color: Color(0xFFBA68C8)),
+              leading: const Icon(Icons.picture_in_picture_alt, color: Color(0xFFBFC8C1)),
               title: const Text('Holographic Floating Co-Pilot'),
               subtitle: const Text('Universal Arc Reactor bubble over other apps (WhatsApp, Chrome, Amazon)'),
               trailing: ElevatedButton(
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFFBA68C8).withValues(alpha: 0.15),
-                  foregroundColor: const Color(0xFFBA68C8),
-                  side: const BorderSide(color: Color(0xFFBA68C8), width: 1.0),
+                  backgroundColor: const Color(0xFFBFC8C1).withValues(alpha: 0.15),
+                  foregroundColor: const Color(0xFFBFC8C1),
+                  side: const BorderSide(color: Color(0xFFBFC8C1), width: 1.0),
                 ),
                 onPressed: () async {
                   await FloatingCopilotService.instance.activateOverlay();
@@ -1379,7 +1379,7 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
               contentPadding: EdgeInsets.zero,
               leading: const Icon(Icons.radar, color: Color(0xFF00E676)),
               title: const Text('Airspace & Satellite Radar'),
-              subtitle: const Text('"Jarvis, what\'s flying above me?" — Live ADS-B flights and ISS orbital passes'),
+              subtitle: const Text('"DOOM, what\'s flying above me?" — Live ADS-B flights and ISS orbital passes'),
               trailing: ElevatedButton(
                 style: ElevatedButton.styleFrom(
                   backgroundColor: const Color(0xFF00E676).withValues(alpha: 0.15),
@@ -1401,14 +1401,14 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
             // 7. Optical HUD Solver
             ListTile(
               contentPadding: EdgeInsets.zero,
-              leading: const Icon(Icons.document_scanner_outlined, color: Color(0xFFFFB300)),
+              leading: const Icon(Icons.document_scanner_outlined, color: Color(0xFFB32636)),
               title: const Text('Real-Time Optical HUD Solver'),
               subtitle: const Text('Point camera at math equations, monitor stack traces, or split dinner bills'),
               trailing: ElevatedButton(
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFFFFB300).withValues(alpha: 0.15),
-                  foregroundColor: const Color(0xFFFFB300),
-                  side: const BorderSide(color: Color(0xFFFFB300), width: 1.0),
+                  backgroundColor: const Color(0xFFB32636).withValues(alpha: 0.15),
+                  foregroundColor: const Color(0xFFB32636),
+                  side: const BorderSide(color: Color(0xFFB32636), width: 1.0),
                 ),
                 onPressed: () {
                   showDialog(
@@ -1578,7 +1578,7 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 8),
                 child: Text(
-                  'No macros recorded yet. Tap "Start Recording" or say "Jarvis, record macro <name>" to demonstrate an autonomous skill.',
+                  'No macros recorded yet. Tap "Start Recording" or say "DOOM, record macro <name>" to demonstrate an autonomous skill.',
                   style: theme.textTheme.bodySmall?.copyWith(fontStyle: FontStyle.italic),
                 ),
               )
@@ -1593,7 +1593,7 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
                       ),
                       child: Row(
                         children: [
-                          const Icon(Icons.bolt_outlined, size: 16, color: Color(0xFFBA68C8)),
+                          const Icon(Icons.bolt_outlined, size: 16, color: Color(0xFFBFC8C1)),
                           const SizedBox(width: 8),
                           Expanded(
                             child: Column(
@@ -1944,7 +1944,7 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
                           color: commute.lastStatus!.trafficSeverity == TrafficSeverity.heavy
                               ? const Color(0xFFFF5252)
                               : (commute.lastStatus!.trafficSeverity == TrafficSeverity.moderate
-                                  ? const Color(0xFFFFB300)
+                                  ? const Color(0xFFB32636)
                                   : const Color(0xFF00E676)),
                         ),
                         const SizedBox(width: 6),
@@ -1957,7 +1957,7 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
                             color: commute.lastStatus!.trafficSeverity == TrafficSeverity.heavy
                                 ? const Color(0xFFFF5252)
                                 : (commute.lastStatus!.trafficSeverity == TrafficSeverity.moderate
-                                    ? const Color(0xFFFFB300)
+                                    ? const Color(0xFFB32636)
                                     : const Color(0xFF00E676)),
                           ),
                         ),
@@ -2000,7 +2000,7 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
                 style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
               ),
               subtitle: const Text(
-                'Jarvis speaks aloud to prompt you about night mode, study sessions, upcoming meetings, and remaining to-dos',
+                'DOOM speaks aloud to prompt you about night mode, study sessions, upcoming meetings, and remaining to-dos',
                 style: TextStyle(fontSize: 12),
               ),
               value: _settings.jarvisAutoSpeakEnabled,
@@ -2018,7 +2018,7 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
                   style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
                 ),
                 subtitle: const Text(
-                  'Jarvis opens an active listening window after asking a question so you can reply "Yes" or "No" without touching the device',
+                  'DOOM opens an active listening window after asking a question so you can reply "Yes" or "No" without touching the device',
                   style: TextStyle(fontSize: 12),
                 ),
                 value: _settings.proactiveVoiceConfirmationEnabled,
@@ -2034,7 +2034,7 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
                   fontSize: 11,
                   fontWeight: FontWeight.w800,
                   letterSpacing: 1.1,
-                  color: Color(0xFF00E5FF),
+                  color: Color(0xFFB7D85A),
                 ),
               ),
               const SizedBox(height: 8),
@@ -2141,12 +2141,12 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
                   fontSize: 11,
                   fontWeight: FontWeight.w800,
                   letterSpacing: 1.1,
-                  color: Color(0xFF00E5FF),
+                  color: Color(0xFFB7D85A),
                 ),
               ),
               const SizedBox(height: 4),
               const Text(
-                'Tap any prompt to test Jarvis speaking aloud and awaiting your hands-free voice confirmation ("Yes" / "No"):',
+                'Tap any prompt to test DOOM speaking aloud and awaiting your hands-free voice confirmation ("Yes" / "No"):',
                 style: TextStyle(fontSize: 12, color: Colors.grey),
               ),
               const SizedBox(height: 10),
@@ -2161,7 +2161,7 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
                       ProactiveAgentService.instance.testProactivePrompt('night');
                       ScaffoldMessenger.of(context).showSnackBar(
                         const SnackBar(
-                          content: Text('Testing Night Mode auto-speak... Say "Yes" or "No" to Jarvis.'),
+                          content: Text('Testing Night Mode auto-speak... Say "Yes" or "No" to DOOM.'),
                           duration: Duration(seconds: 3),
                         ),
                       );
@@ -2174,7 +2174,7 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
                       ProactiveAgentService.instance.testProactivePrompt('study');
                       ScaffoldMessenger.of(context).showSnackBar(
                         const SnackBar(
-                          content: Text('Testing Study Protocol prompt... Say "Yes" or "No" to Jarvis.'),
+                          content: Text('Testing Study Protocol prompt... Say "Yes" or "No" to DOOM.'),
                           duration: Duration(seconds: 3),
                         ),
                       );
@@ -2187,7 +2187,7 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
                       ProactiveAgentService.instance.testProactivePrompt('meeting');
                       ScaffoldMessenger.of(context).showSnackBar(
                         const SnackBar(
-                          content: Text('Testing Meeting Alert... Say "Yes" or "No" to Jarvis.'),
+                          content: Text('Testing Meeting Alert... Say "Yes" or "No" to DOOM.'),
                           duration: Duration(seconds: 3),
                         ),
                       );
@@ -2200,7 +2200,7 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
                       ProactiveAgentService.instance.testProactivePrompt('todo');
                       ScaffoldMessenger.of(context).showSnackBar(
                         const SnackBar(
-                          content: Text('Testing Tasks Review... Say "Yes" or "No" to Jarvis.'),
+                          content: Text('Testing Tasks Review... Say "Yes" or "No" to DOOM.'),
                           duration: Duration(seconds: 3),
                         ),
                       );
@@ -2509,7 +2509,7 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
                       colors: [
-                        const Color(0xFF00E5FF).withValues(alpha: 0.25),
+                        const Color(0xFFB7D85A).withValues(alpha: 0.25),
                         const Color(0xFF7C4DFF).withValues(alpha: 0.25),
                       ],
                       begin: Alignment.topLeft,
@@ -2517,13 +2517,13 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
                     ),
                     shape: BoxShape.circle,
                     border: Border.all(
-                      color: const Color(0xFF00E5FF).withValues(alpha: 0.6),
+                      color: const Color(0xFFB7D85A).withValues(alpha: 0.6),
                       width: 1.2,
                     ),
                   ),
                   child: const Icon(
                     Icons.auto_awesome_motion_rounded,
-                    color: Color(0xFF00E5FF),
+                    color: Color(0xFFB7D85A),
                     size: 20,
                   ),
                 ),
@@ -2545,10 +2545,10 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
                           Container(
                             padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1.5),
                             decoration: BoxDecoration(
-                              color: const Color(0xFF00E5FF).withValues(alpha: 0.15),
+                              color: const Color(0xFFB7D85A).withValues(alpha: 0.15),
                               borderRadius: BorderRadius.circular(4),
                               border: Border.all(
-                                color: const Color(0xFF00E5FF).withValues(alpha: 0.5),
+                                color: const Color(0xFFB7D85A).withValues(alpha: 0.5),
                                 width: 0.7,
                               ),
                             ),
@@ -2557,7 +2557,7 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
                               style: TextStyle(
                                 fontSize: 9,
                                 fontWeight: FontWeight.w700,
-                                color: Color(0xFF00E5FF),
+                                color: Color(0xFFB7D85A),
                                 letterSpacing: 0.6,
                               ),
                             ),
@@ -2593,7 +2593,7 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
               theme: theme,
               fileName: 'SOUL.md',
               slotBadge: 'SLOT 1',
-              badgeColor: const Color(0xFF00E5FF),
+              badgeColor: const Color(0xFFB7D85A),
               icon: Icons.shield_outlined,
               description:
                   'Defines agent persona, British poise, salutation ("sir"), behavioral guardrails, and ethics.',
@@ -2615,7 +2615,7 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
               theme: theme,
               fileName: 'USER.md',
               slotBadge: 'SLOT 2',
-              badgeColor: const Color(0xFFFFB300),
+              badgeColor: const Color(0xFFB32636),
               icon: Icons.person_outline_rounded,
               description:
                   'Operator profile, cadence preferences, daily routines, and dynamically synthesized memory facts.',

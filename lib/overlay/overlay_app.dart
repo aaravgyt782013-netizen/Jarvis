@@ -10,7 +10,7 @@ import '../theme/app_theme.dart';
 
 /// Root widget of the system-wide floating overlay engine (runs in its own isolate).
 ///
-/// Collapsed: A Stark Arc Reactor holographic bubble with 3-state real-time colors:
+/// Collapsed: A DOOM armored-core holographic bubble with 3-state real-time colors:
 ///   - Electric Cyan: Idle / Standby
 ///   - Emerald Green: Listening / Speech active
 ///   - Solar Gold: Computing / Thinking / Summarizing / Speaking
@@ -40,7 +40,7 @@ class _OverlayAppState extends State<OverlayApp>
 
   // JARVIS Real-Time Phase State
   String _jarvisPhase = 'idle'; // 'idle', 'listening', 'thinking', 'speaking', 'executing'
-  String _jarvisStatus = 'STANDBY // SAY "HEY JARVIS"';
+  String _jarvisStatus = 'STANDBY // SAY "HEY DOOM"';
   String? _screenSummary;
   String _summaryTitle = 'Screen Article Summary';
 
@@ -51,12 +51,12 @@ class _OverlayAppState extends State<OverlayApp>
 
   Color get _currentColor {
     if (_jarvisPhase == 'listening') {
-      return const Color(0xFF00E676); // Emerald Green (Listening)
+      return const Color(0xFFB7D85A); // Emerald Green (Listening)
     }
     if (_busy) {
-      return const Color(0xFFFFB300); // Solar Gold / Amber (Computing / Speaking)
+      return const Color(0xFFB32636); // Solar Gold / Amber (Computing / Speaking)
     }
-    return const Color(0xFF00E5FF); // Electric Cyan (Standby)
+    return const Color(0xFFB7D85A); // Electric Cyan (Standby)
   }
 
   @override
@@ -220,7 +220,7 @@ class _OverlayAppState extends State<OverlayApp>
             height: double.infinity,
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
-              color: const Color(0xEE080D1A),
+              color: const Color(0xEE070B09),
               borderRadius: BorderRadius.circular(24),
               border: Border.all(color: color.withValues(alpha: 0.4), width: 1.5),
               boxShadow: [
@@ -307,22 +307,22 @@ class _OverlayAppState extends State<OverlayApp>
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: const Color(0xFF00E5FF).withValues(alpha: 0.08),
+        color: const Color(0xFFB7D85A).withValues(alpha: 0.08),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFF00E5FF).withValues(alpha: 0.3)),
+        border: Border.all(color: const Color(0xFFB7D85A).withValues(alpha: 0.3)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              const Icon(Icons.auto_awesome, color: Color(0xFF00E5FF), size: 15),
+              const Icon(Icons.shield_rounded, color: Color(0xFFB7D85A), size: 15),
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
                   _summaryTitle.toUpperCase(),
                   style: const TextStyle(
-                    color: Color(0xFF00E5FF),
+                    color: Color(0xFFB7D85A),
                     fontSize: 10.5,
                     fontWeight: FontWeight.bold,
                     letterSpacing: 0.8,
@@ -364,9 +364,9 @@ class _OverlayAppState extends State<OverlayApp>
               Expanded(
                 child: ElevatedButton.icon(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF00E5FF).withValues(alpha: 0.25),
-                    foregroundColor: const Color(0xFF00E5FF),
-                    side: const BorderSide(color: Color(0xFF00E5FF)),
+                    backgroundColor: const Color(0xFFB7D85A).withValues(alpha: 0.25),
+                    foregroundColor: const Color(0xFFB7D85A),
+                    side: const BorderSide(color: Color(0xFFB7D85A)),
                     padding: const EdgeInsets.symmetric(vertical: 6),
                     elevation: 0,
                   ),
@@ -395,10 +395,10 @@ class _OverlayAppState extends State<OverlayApp>
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: const Color(0xFF00E5FF).withValues(alpha: 0.12),
-              border: Border.all(color: const Color(0xFF00E5FF).withValues(alpha: 0.35)),
+              color: const Color(0xFFB7D85A).withValues(alpha: 0.12),
+              border: Border.all(color: const Color(0xFFB7D85A).withValues(alpha: 0.35)),
             ),
-            child: const Icon(Icons.article_outlined, color: Color(0xFF00E5FF), size: 30),
+            child: const Icon(Icons.article_outlined, color: Color(0xFFB7D85A), size: 30),
           ),
           const SizedBox(height: 12),
           const Text(
@@ -418,9 +418,9 @@ class _OverlayAppState extends State<OverlayApp>
           const SizedBox(height: 16),
           ElevatedButton.icon(
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF00E5FF).withValues(alpha: 0.2),
-              foregroundColor: const Color(0xFF00E5FF),
-              side: const BorderSide(color: Color(0xFF00E5FF), width: 1.2),
+              backgroundColor: const Color(0xFFB7D85A).withValues(alpha: 0.2),
+              foregroundColor: const Color(0xFFB7D85A),
+              side: const BorderSide(color: Color(0xFFB7D85A), width: 1.2),
               padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
             ),
@@ -456,7 +456,7 @@ class ArcReactorPainter extends CustomPainter {
 
     // 1. Dark circular backing
     final bgPaint = Paint()
-      ..color = const Color(0xEE050B14)
+      ..color = const Color(0xEE070B09)
       ..style = PaintingStyle.fill;
     canvas.drawCircle(center, radius - 2, bgPaint);
 

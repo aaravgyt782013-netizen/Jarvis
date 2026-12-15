@@ -46,6 +46,7 @@ class MainActivity : FlutterActivity() {
 
     private val channelName = "com.privateagent/accessibility"
     private val speechChannelName = "com.privateagent/speech"
+    private val keepAliveChannelName = "com.privateagent/keepalive"
     private var accessibilityChannel: MethodChannel? = null
     private var speechChannel: MethodChannel? = null
     private var speechRecognizer: SpeechRecognizer? = null
@@ -675,6 +676,32 @@ class MainActivity : FlutterActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+
+        // DOOM background session control. The foreground service is started
+        // only from the visible app after the user enables hands-free mode.
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, keepAliveChannelName)
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "start" -> {
+                        try {
+                            val intent = Intent(this, DoomKeepAliveService::class.java)
+                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                                startForegroundService(intent)
+                            } else {
+                                startService(intent)
+                            }
+                            result.success(true)
+                        } catch (e: Exception) {
+                            result.error("DOOM_SERVICE_START", e.message, null)
+                        }
+                    }
+                    "stop" -> {
+                        stopService(Intent(this, DoomKeepAliveService::class.java))
+                        result.success(true)
+                    }
+                    else -> result.notImplemented()
+                }
+            }
 
         // Native Continuous Speech Channel
         val sChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, speechChannelName)

@@ -65,11 +65,11 @@ class _PrivateAgentAppState extends State<PrivateAgentApp> {
   Widget build(BuildContext context) {
     return MaterialApp(
       navigatorKey: PrivateAgentApp.navigatorKey,
-      title: 'PrivateAgent',
+      title: 'D.O.O.M',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light(),
       darkTheme: AppTheme.dark(),
-      themeMode: _settings.themeMode,
+      themeMode: ThemeMode.dark,
       home: _settings.onboardingComplete
           ? const HomeScreen()
           : OnboardingScreen(onFinished: () => setState(() {})),

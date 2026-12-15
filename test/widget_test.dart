@@ -81,12 +81,12 @@ void main() {
       expect(settings.themeMode, ThemeMode.dark);
     });
 
-    test('persists the interaction mode, defaulting to agent', () async {
+    test('persists the interaction mode, defaulting to DOOM', () async {
       SharedPreferences.setMockInitialValues({});
       final settings = SettingsService.instance;
       await settings.init();
 
-      expect(settings.appMode, AppMode.agent);
+      expect(settings.appMode, AppMode.jarvis);
 
       await settings.setAppMode(AppMode.chat);
       expect(settings.appMode, AppMode.chat);
@@ -184,8 +184,8 @@ void main() {
       await settings.init();
 
       expect(settings.jarvisAlwaysOn, isTrue);
-      expect(settings.jarvisVoice, 'paul');
-      expect(settings.jarvisNeuralVoice, 'en-GB-RyanNeural');
+      expect(settings.jarvisVoice, 'kip');
+      expect(settings.jarvisNeuralVoice, 'en-US-ChristopherNeural');
       expect(settings.useNeuralVoice, isTrue);
       expect(settings.jarvisWorkflowsEnabled, isTrue);
 
