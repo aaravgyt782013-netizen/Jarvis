@@ -603,7 +603,7 @@ class _JarvisHudWidgetState extends State<JarvisHudWidget>
                               builder: (context, _) {
                                 final style = SettingsService.instance.jarvisScreenStyle;
                                 final isArc = style == JarvisScreenStyle.arcReactor;
-                                final podColor = isArc ? const Color(0xFFB7D85A) : const Color(0xFF64FFDA);
+                                final podColor = isArc ? const Color(0xFFB7D85A) : const Color(0xFF9CCB45);
 
                                 return GestureDetector(
                                   onTap: () {
@@ -1068,7 +1068,7 @@ class _JarvisHudWidgetState extends State<JarvisHudWidget>
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'CORE // STARK-VIII\nCONSCIOUSNESS // ACTIVE\nNODES // 1024-SYNC',
+          'DOOM // SOVEREIGN CORE\nSYSTEM // ACTIVE\nTACTICAL LINK // ONLINE',
           style: TextStyle(
             color: color.withValues(alpha: 0.22),
             fontSize: 8.5,
