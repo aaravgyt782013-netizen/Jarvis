@@ -901,6 +901,9 @@ class JarvisService extends ChangeNotifier {
       _statusMessage = 'ALWAYS-ON RECEPTORS ACTIVE';
       notifyListeners();
       await _voice.speak(reply);
+      if (_shouldListenContinuously) {
+        await _startFollowUpListening();
+      }
       return;
     }
 
@@ -2967,8 +2970,10 @@ Mastering the boundless road.
         break;
     }
 
+    // TTS temporarily stops the microphone to prevent feedback. Re-arm it
+    // after every completed system action instead of leaving the assistant deaf.
     if (_shouldListenContinuously) {
-      _standDown();
+      await _startFollowUpListening();
     }
   }
 
