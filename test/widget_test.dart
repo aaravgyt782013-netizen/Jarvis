@@ -98,12 +98,12 @@ void main() {
       expect(settings.appMode, AppMode.agent);
     });
 
-    test('backward compatibility migrates saved genie to agent', () async {
+    test('legacy saved mode migrates to DOOM Core on upgrade', () async {
       SharedPreferences.setMockInitialValues({'ui_app_mode': 'genie'});
       final settings = SettingsService.instance;
       await settings.init();
 
-      expect(settings.appMode, AppMode.agent);
+      expect(settings.appMode, AppMode.jarvis);
     });
   });
 
@@ -114,7 +114,7 @@ void main() {
     await tester.pumpWidget(const PrivateAgentApp());
     await tester.pumpAndSettle();
 
-    expect(find.text('Meet J.A.R.V.I.S.'), findsOneWidget);
+    expect(find.text('Meet D.O.O.M.'), findsOneWidget);
     expect(find.text('Continue'), findsOneWidget);
   });
 
