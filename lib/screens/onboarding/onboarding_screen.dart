@@ -179,8 +179,8 @@ class _OnboardingScreenState extends State<OnboardingScreen>
       icon: Icons.shield_outlined,
       title: 'Meet D.O.O.M.',
       subtitle: 'Your sovereign AI command system for Android. '
-          'Voice-first intelligence, mid-air air gestures, live charging telemetry, '
-          'and autonomous device automation.',
+          'Voice-first intelligence, an interactive tactical HUD, '
+          'and supported Android automation tools.',
       children: [
         _featureRow(
           theme,
@@ -204,13 +204,13 @@ class _OnboardingScreenState extends State<OnboardingScreen>
           theme,
           Icons.security_rounded,
           'Cyber Defense & Sentry Mode',
-          'Tactical anti-theft watchdog siren, Code Black emergency lockout, Wi-Fi device audit, and airspace radar.',
+          'Security tools, device diagnostics, network utilities, and contextual awareness features.',
         ),
         _featureRow(
           theme,
           Icons.translate_rounded,
           'Polyglot Diplomat & Optical Solver',
-          'Real-time spoken translation across 14+ languages and camera HUD solver for equations, code, and bills.',
+          'Translation and camera-assisted analysis tools, subject to the device and configured AI provider.',
         ),
       ],
     );
