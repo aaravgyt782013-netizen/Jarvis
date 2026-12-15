@@ -465,21 +465,11 @@ class MainActivity : FlutterActivity() {
     }
 
     private fun containsWakeWord(text: String): Boolean {
-        val lower = text.lowercase()
-        return lower.contains("jarvis") ||
-               lower.contains("javis") ||
-               lower.contains("jervis") ||
-               lower.contains("jarves") ||
-               lower.contains("jarvice") ||
-               lower.contains("charvis") ||
-               lower.contains("travis") ||
-               lower.contains("service") ||
-               lower.contains("davis") ||
-               lower.contains("davies") ||
-               lower.contains("harvest") ||
-               lower.contains("jarvi") ||
-               lower.contains("google") ||
-               lower.contains("j.a.r.v.i.s")
+        // DOOM is the primary wake phrase; keep legacy Jarvis variants for compatibility.
+        return Regex(
+            """\\b(?:(?:hey|hello|hi|okay|ok|yo|listen|wake\\s+up|dear)\\s+doom|doom\\s+(?:wake\\s+up|please|online)|doom|jarvis|javis|jervis|jarves|jarvice|charvis|travis|service|davis|davies|harvest|jarvi|google)\\b""",
+            RegexOption.IGNORE_CASE
+        ).containsMatchIn(text)
     }
 
     private fun safeCancelAndDestroy() {
