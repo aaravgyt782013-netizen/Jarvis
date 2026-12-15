@@ -30,7 +30,7 @@ class SettingsService extends ChangeNotifier {
   bool get isReady => _prefs != null;
 
   Future<void> init() async {
-    _prefs ??= await SharedPreferences.getInstance();
+    _prefs = await SharedPreferences.getInstance();
     // One-time DOOM v2 migration: bring existing installs into the DOOM
     // command HUD instead of leaving them on a legacy Agent/Chat landing mode.
     if (_prefs?.getBool('doom_v2_home_migrated') != true) {
