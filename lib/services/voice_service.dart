@@ -204,8 +204,9 @@ class VoiceService {
   }) async {
     if (!await initSpeech()) return false;
     onSpeechResult = onResult;
-    // Keep a visible Android foreground session for user-enabled background listening.
-    if (continuous && SettingsService.instance.jarvisAlwaysOn) {
+    // Any continuous microphone session needs its own foreground-service lifecycle,
+    // whether continuous mode came from Always-On or the active DOOM voice screen.
+    if (continuous) {
       try { await _keepAliveChannel.invokeMethod<bool>('start'); }
       catch (e) { debugPrint('[VoiceService] DOOM foreground service start failed: $e'); }
     }
@@ -217,8 +218,8 @@ class VoiceService {
       await _nativeSpeechChannel.invokeMethod('startListening', {
         'continuous': continuous,
         'manual': manual,
-        // The Android foreground service owns SpeechRecognizer in Always-On mode.
-        'background': continuous && SettingsService.instance.jarvisAlwaysOn,
+        // Keep continuous speech recognition independent from MainActivity.
+        'background': continuous,
       });
       _listening = true;
       listeningNotifier.value = true;
