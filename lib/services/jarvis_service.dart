@@ -58,7 +58,7 @@ import 'vision_perception_service.dart';
 import 'voice_service.dart';
 import 'workflow_service.dart';
 
-/// Active operational phase of JARVIS.
+/// Active operational phase of DOOM.
 enum JarvisPhase {
   idle, // Standby, listening for wake word or prompt
   listening, // Actively recording user speech
@@ -67,7 +67,7 @@ enum JarvisPhase {
   speaking, // Vocalizing audio reply via TTS
 }
 
-/// Central controller for JARVIS Mode:
+/// Central controller for DOOM Core mode:
 /// - Always-On hands-free voice assistant with Wake Words ("Hey Doom", "Hello Jarvis", "Jarvis")
 /// - Ignores ambient room chatter in standby until wake word is recognized
 /// - Active conversational continuation window for hands-free follow-up queries
@@ -274,6 +274,12 @@ class JarvisService extends ChangeNotifier {
   /// Engages immediate hands-free follow-up continuous listening after speaking.
   /// Allows the user to ask follow-up questions or give consecutive commands
   /// without repeating the wake word.
+  void _refreshFollowUpSilenceTimer() {
+    if (!_isInFollowUp) return;
+    _followUpSilenceTimer?.cancel();
+    _followUpSilenceTimer = Timer(const Duration(seconds: 30), _onFollowUpTimeout);
+  }
+
   Future<void> _startFollowUpListening() async {
     _followUpSilenceTimer?.cancel();
     _speechSilenceTimer?.cancel();
@@ -284,13 +290,17 @@ class JarvisService extends ChangeNotifier {
     _statusMessage = 'LISTENING // ASK A FOLLOW-UP OR COMMAND';
     notifyListeners();
 
-    await startListening(manual: true);
+    final started = await startListening(manual: true);
+    if (!started) {
+      _isInFollowUp = false;
+      _phase = JarvisPhase.idle;
+      _statusMessage = 'VOICE INPUT UNAVAILABLE // CHECK MICROPHONE ACCESS';
+      notifyListeners();
+      return;
+    }
 
-    // Keep the conversation open long enough for natural consecutive commands.
-    // The timeout is restarted after each completed command.
-    _followUpSilenceTimer = Timer(const Duration(seconds: 30), () {
-      _onFollowUpTimeout();
-    });
+    // Keep the session alive for 30 seconds of silence, not 30 seconds total.
+    _refreshFollowUpSilenceTimer();
   }
 
   void _onFollowUpTimeout() {
@@ -406,7 +416,7 @@ class JarvisService extends ChangeNotifier {
     }
   }
 
-  /// Called when user navigates into JARVIS mode.
+  /// Called when user navigates into DOOM Core mode.
   void onEnterJarvisMode() {
     _isInJarvisMode = true;
     _standDown();
@@ -417,7 +427,7 @@ class JarvisService extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Called when user leaves JARVIS mode to prevent background audio captures.
+  /// Called when user leaves DOOM Core mode to prevent background audio captures.
   void onExitJarvisMode() {
     _isInJarvisMode = false;
     unawaited(AirGestureService.instance.stop());
@@ -459,7 +469,7 @@ class JarvisService extends ChangeNotifier {
   /// Session guard to ensure rich executive greeting is spoken once per session upon launch
   bool _hasGreetedThisSession = false;
 
-  /// Initial vocal greeting when user enters JARVIS mode.
+  /// Initial vocal greeting when user enters DOOM Core mode.
   /// Dynamically synthesizes date, time, calendar meetings (e.g. Jack), and pending to-dos.
   Future<void> speakGreeting({bool force = false}) async {
     if (!force && _hasGreetedThisSession) return;
@@ -595,6 +605,7 @@ class JarvisService extends ChangeNotifier {
       manual: manual,
       onResult: (words, isFinal, candidates) {
         _lastUserSpeech = words;
+        if (words.trim().isNotEmpty) _refreshFollowUpSilenceTimer();
         debugPrint('[JarvisService] Heard: "$words" (candidates: $candidates, isFinal: $isFinal, isAwake: $_isAwake)');
 
         // Immediate wake detection on partial speech stream
@@ -825,9 +836,12 @@ class JarvisService extends ChangeNotifier {
       if (_shouldListenContinuously &&
           _isAwake &&
           !_commandRequestedStandDown &&
-          !_isInFollowUp &&
           !_executor.isBusy) {
-        await _startFollowUpListening();
+        if (!_isInFollowUp || !_voice.isListening) {
+          await _startFollowUpListening();
+        } else {
+          _refreshFollowUpSilenceTimer();
+        }
       }
     }
   }
@@ -1007,7 +1021,7 @@ class JarvisService extends ChangeNotifier {
 
     if (lower.startsWith('record macro ') ||
         lower.startsWith('start recording ') ||
-        lower.startsWith('teach jarvis ')) {
+        (lower.startsWith('teach jarvis ') || lower.startsWith('teach doom '))) {
       final macroGoal = trimmed
           .replaceFirst(RegExp(r'^(record\s+macro|start\s+recording|teach\s+jarvis)\s+', caseSensitive: false), '')
           .trim();
@@ -1046,7 +1060,7 @@ class JarvisService extends ChangeNotifier {
       return;
     }
 
-    // 3c. Jarvis Eye Optical Perception fast trigger
+    // 3c. DOOM Vision optical perception fast trigger
     if (lower.contains('look at this') ||
         lower.contains('what is this') ||
         lower.contains('scan this') ||
@@ -1220,7 +1234,7 @@ class JarvisService extends ChangeNotifier {
       return;
     }
 
-    // 3e-2b. Creator & Builder Identity (Built by Abuzar)
+    // 3e-2b. Assistant identity
     if (lower.contains('who built you') ||
         lower.contains('who created you') ||
         lower.contains('who made you') ||
@@ -1248,7 +1262,7 @@ class JarvisService extends ChangeNotifier {
     }
 
     // -----------------------------------------------------------------
-    // Superpower 1: 🖐️ Iron Man Zero-Touch Air Gestures
+    // Protocol 1: DOOM zero-touch air gestures
     // -----------------------------------------------------------------
     if (lower.contains('air gesture') ||
         lower.contains('air gestures') ||
@@ -1280,7 +1294,7 @@ class JarvisService extends ChangeNotifier {
     }
 
     // -----------------------------------------------------------------
-    // Superpower 2: ⚡ Arc Reactor Charging Telemetry
+    // Protocol 2: DOOM power telemetry
     // -----------------------------------------------------------------
     if (lower.contains('charging telemetry') ||
         lower.contains('arc reactor status') ||
