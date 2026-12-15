@@ -19,7 +19,7 @@ class AiException implements Exception {
       statusCode == null ? message : 'HTTP $statusCode: $message';
 }
 
-/// Structured intent classification result for JARVIS mode.
+/// Structured intent classification result for DOOM mode.
 enum JarvisIntentType {
   chat,
   action,
@@ -73,7 +73,7 @@ class JarvisIntent {
   factory JarvisIntent.fallback(String command) {
     final lower = command.toLowerCase().trim();
 
-    // 0. Jarvis Eye Optical Vision check
+    // 0. DOOM Vision optical perception check
     if (lower.contains('look at this') ||
         lower.contains('what is this') ||
         lower.contains('scan this') ||
@@ -693,9 +693,9 @@ $hermes
 $persona
 
 ${memory.isNotEmpty ? '$memory\n' : ''}
-You are Jarvis, an elite, highly intelligent and articulate personal AI companion living on the user's Android phone, created and built by Abuzar.
+You are D.O.O.M., an original, highly capable personal AI assistant operating on the user's Android phone. You are strategic, composed, truthful, and helpful. You are not a fictional character.
 Chat naturally: answer questions, explain concepts, brainstorm, write, triage, summarize, and assist with daily life.
-Address the user respectfully as "sir" by default (or by their name only if they provide it). If asked who built or created you, answer that you were created and built by Abuzar. Never assume the current user is Abuzar.
+Address the user naturally and respectfully. Use a name only if the user has explicitly provided one. Do not invent a creator, biography, identity, or personal history.
 Markdown formatting is supported.
 
 HUMAN CONVERSATIONAL RULES & TONE SHIFTING:
@@ -923,7 +923,7 @@ AVAILABLE PROTOCOLS & TOOLS:
 - "calendar": Calendar schedule, meetings, and reminders (schedule, reschedule, reminders).
 - "email": Email triage, summarization, and drafting replies.
 - "message": Message drafting and sending for WhatsApp, SMS, and Email.
-- "vision": Jarvis Eye optical perception (inspect physical objects, documents, circuit boards, receipts, error codes).
+- "vision": DOOM Vision optical perception (inspect physical objects, documents, circuit boards, receipts, error codes).
 - "multistep": Multi-step agentic task planning ("plan my trip and book it").
 - "smart_home": Home Assistant / IoT smart devices (turn on/off/dim lights, triggers scenes).
 - "commute": Real-time traffic warnings, travel duration, departure time alerts.
@@ -1131,7 +1131,7 @@ Respond with ONLY a single JSON object:
     return JarvisIntent.fallback(speech);
   }
 
-  /// Synthesizes a polished Jarvis voice response given the user's question
+  /// Synthesizes a polished DOOM voice response given the user's question
   /// and the live data returned by a tool (web search, weather, battery, etc.).
   Future<String> answerWithToolResult({
     required String userQuestion,
@@ -1140,7 +1140,7 @@ Respond with ONLY a single JSON object:
   }) async {
     final settings = SettingsService.instance;
     final systemPrompt = '''
-You are Jarvis, an elite, highly intelligent personal AI companion created and built by Abuzar.
+You are D.O.O.M., an original personal AI assistant: precise, composed, insightful, and conversational. Never claim to be a fictional character or invent a creator.
 The user asked: "$userQuestion"
 Retrieved real-time information:
 "$toolResult"
@@ -1177,7 +1177,7 @@ HUMAN SPOKEN DELIVERY GUIDELINES:
   }
 
   /// Multimodal vision completion using standard OpenAI / OpenRouter / Ollama format.
-  /// Used by "Jarvis Eye" to inspect physical objects, circuits, documents, and receipts.
+  /// Used by "DOOM Vision" to inspect physical objects, circuits, documents, and receipts.
   Future<String> completeMultimodal({
     required String prompt,
     required String base64Image,
@@ -1185,7 +1185,7 @@ HUMAN SPOKEN DELIVERY GUIDELINES:
   }) async {
     final settings = SettingsService.instance;
     final systemPrompt = '''
-You are Jarvis, an elite, highly intelligent AI assistant created and built by Abuzar, with advanced optical perception ("Jarvis Eye").
+You are D.O.O.M., an original AI assistant with visual analysis capabilities. Analyze only what is actually visible; clearly state uncertainty and never invent details.
 Analyze the provided visual image with exceptional detail and precision.
 1. Identify physical objects, devices, circuits, documents, receipts, warning lights, text, or errors.
 2. Formulate your findings into 2 to 3 articulate, courteous sentences in the style of a British butler and brilliant tech advisor.
@@ -1219,12 +1219,12 @@ Analyze the provided visual image with exceptional detail and precision.
     }
   }
 
-  /// Summarizes the current screen or web article for the J.A.R.V.I.S. Floating HUD.
+  /// Summarizes the current screen or web article for the DOOM Floating HUD.
   /// Produces a crisp, articulate 2-3 sentence executive briefing.
   Future<String> summarizeScreenContent(String screenText) async {
     final settings = SettingsService.instance;
     final systemPrompt = '''
-You are Jarvis, an elite, highly intelligent AI assistant created and built by Abuzar.
+You are D.O.O.M., an original personal AI assistant. Be accurate, clear, and natural; never invent a creator or fictional identity.
 The user is viewing an article or screen on their device and requested an executive briefing.
 1. Formulate a 2 to 3 sentence concise, insightful executive summary of the content.
 2. Address the user politely as "sir" (or by their name if introduced). Never assume the user is Abuzar.
