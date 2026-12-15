@@ -238,8 +238,8 @@ class SettingsService extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Whether JARVIS listens continuously like Google Home without tapping.
-  bool get jarvisAlwaysOn => _prefs?.getBool('jarvis_always_on') ?? true;
+  /// Whether DOOM listens continuously without a tap. Disabled until the user opts in.
+  bool get jarvisAlwaysOn => _prefs?.getBool('jarvis_always_on') ?? false;
   Future<void> setJarvisAlwaysOn(bool value) async {
     await _prefs?.setBool('jarvis_always_on', value);
     notifyListeners();
