@@ -50,7 +50,7 @@ class AppTheme {
       brightness: Brightness.light,
       surface: slate50,
     ).copyWith(
-      primary: const Color(0xFF4F46E5),
+      primary: const Color(0xFF657F2D),
       surface: slate50,
       surfaceContainerHighest: Colors.white,
       onSurface: slate900,
