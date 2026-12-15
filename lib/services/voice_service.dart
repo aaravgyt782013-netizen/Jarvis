@@ -217,6 +217,8 @@ class VoiceService {
       await _nativeSpeechChannel.invokeMethod('startListening', {
         'continuous': continuous,
         'manual': manual,
+        // The Android foreground service owns SpeechRecognizer in Always-On mode.
+        'background': continuous && SettingsService.instance.jarvisAlwaysOn,
       });
       _listening = true;
       listeningNotifier.value = true;
