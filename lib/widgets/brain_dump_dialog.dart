@@ -253,7 +253,7 @@ class _BrainDumpDialogState extends State<BrainDumpDialog> {
                     child: tasks.isEmpty
                         ? Center(
                             child: Text(
-                              'No active decoupled tasks.\nEnter multiple compound tasks above or say\n"Hey Jarvis, brain dump..."',
+                              'No active decoupled tasks.\nEnter multiple compound tasks above or say\n"Hey Doom, brain dump..."',
                               textAlign: TextAlign.center,
                               style: TextStyle(
                                 color: Colors.white.withValues(alpha: 0.3),
