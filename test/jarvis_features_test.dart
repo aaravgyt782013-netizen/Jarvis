@@ -1003,4 +1003,32 @@ void main() {
       expect(settings.jarvisScreenStyle, JarvisScreenStyle.arcReactor);
     });
   });
+  group('DOOM voice wake phrase handling', () {
+    test('recognizes DOOM wake phrases and extracts commands', () {
+      expect(JarvisService.extractWakeCommand('Hey Doom, open WhatsApp'), 'open WhatsApp');
+      expect(JarvisService.extractWakeCommand('Doom'), '');
+      expect(JarvisService.extractWakeCommand('What is the weather, Doom'), 'What is the weather');
+    });
+
+    test('keeps legacy Jarvis wake phrase compatibility', () {
+      expect(JarvisService.extractWakeCommand('Jarvis, open settings'), 'open settings');
+    });
+  });
+
+  group('DOOM identity and microphone defaults', () {
+    test('uses the DOOM persona without a fabricated creator biography', () {
+      final persona = PersonalityService.instance.buildPersonaPrompt();
+      expect(persona, contains('You are DOOM'));
+      expect(persona, isNot(contains('Abuzar')));
+      expect(PersonalityService.instance.getCreatorAnswer(), contains('D.O.O.M.'));
+      expect(PersonalityService.instance.getCreatorAnswer(), isNot(contains('Abuzar')));
+    });
+
+    test('keeps continuous microphone listening opt-in by default', () async {
+      final settings = SettingsService.instance;
+      await settings.init();
+      expect(settings.jarvisAlwaysOn, isFalse);
+    });
+  });
+
 }

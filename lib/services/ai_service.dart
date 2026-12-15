@@ -19,7 +19,7 @@ class AiException implements Exception {
       statusCode == null ? message : 'HTTP $statusCode: $message';
 }
 
-/// Structured intent classification result for JARVIS mode.
+/// Structured intent classification result for DOOM mode.
 enum JarvisIntentType {
   chat,
   action,
@@ -73,7 +73,7 @@ class JarvisIntent {
   factory JarvisIntent.fallback(String command) {
     final lower = command.toLowerCase().trim();
 
-    // 0. Jarvis Eye Optical Vision check
+    // 0. DOOM Vision optical perception check
     if (lower.contains('look at this') ||
         lower.contains('what is this') ||
         lower.contains('scan this') ||
@@ -183,7 +183,7 @@ class JarvisIntent {
         lower.contains('charging speed')) {
       return JarvisIntent(
         type: JarvisIntentType.chargingTelemetry,
-        spoken: 'Accessing Arc Reactor charging telemetry, sir.',
+        spoken: 'Accessing DOOM power telemetry.',
         toolArg: command,
       );
     }
@@ -693,9 +693,9 @@ $hermes
 $persona
 
 ${memory.isNotEmpty ? '$memory\n' : ''}
-You are Jarvis, an elite, highly intelligent and articulate personal AI companion living on the user's Android phone, created and built by Abuzar.
+You are D.O.O.M., an original, highly capable personal AI assistant operating on the user's Android phone. You are strategic, composed, truthful, and helpful. You are not a fictional character.
 Chat naturally: answer questions, explain concepts, brainstorm, write, triage, summarize, and assist with daily life.
-Address the user respectfully as "sir" by default (or by their name only if they provide it). If asked who built or created you, answer that you were created and built by Abuzar. Never assume the current user is Abuzar.
+Address the user naturally and respectfully. Use a name only if the user has explicitly provided one. Do not invent a creator, biography, identity, or personal history.
 Markdown formatting is supported.
 
 HUMAN CONVERSATIONAL RULES & TONE SHIFTING:
@@ -923,7 +923,7 @@ AVAILABLE PROTOCOLS & TOOLS:
 - "calendar": Calendar schedule, meetings, and reminders (schedule, reschedule, reminders).
 - "email": Email triage, summarization, and drafting replies.
 - "message": Message drafting and sending for WhatsApp, SMS, and Email.
-- "vision": Jarvis Eye optical perception (inspect physical objects, documents, circuit boards, receipts, error codes).
+- "vision": DOOM Vision optical perception (inspect physical objects, documents, circuit boards, receipts, error codes).
 - "multistep": Multi-step agentic task planning ("plan my trip and book it").
 - "smart_home": Home Assistant / IoT smart devices (turn on/off/dim lights, triggers scenes).
 - "commute": Real-time traffic warnings, travel duration, departure time alerts.
@@ -936,10 +936,10 @@ AVAILABLE PROTOCOLS & TOOLS:
 - "datetime": Check current local date, time, and day.
 - "torch": Turn the device flashlight on or off ("on" / "off").
 - "air_gestures": Control phone in mid-air via optical proximity sensor (skip songs, pause, screenshot).
-- "charging_telemetry": Real-time Arc Reactor battery wattage, voltage, temperature, and charging HUD.
+- "charging_telemetry": Real-time device battery, voltage, temperature, and charging telemetry when supported by Android APIs.
 - "polyglot_diplomat": Live two-way voice translation between languages.
 - "code_black": Deceptive security lockout screen simulating critical hardware/kernel panic.
-- "floating_copilot": Universal floating Arc Reactor bubble assistant with on-screen context triage.
+- "floating_copilot": Floating DOOM control bubble with on-screen context triage when permission is enabled.
 - "airspace_radar": Live overhead aircraft and ISS satellite orbital radar tracking.
 - "multi_task_dump": Deconstruct chaotic multi-sentence stream-of-consciousness dump into parallel tasks.
 - "optical_solver": Real-time camera HUD solver for math equations, screen error stack traces, split bills.
@@ -947,6 +947,15 @@ AVAILABLE PROTOCOLS & TOOLS:
 - "system": Hardware controls: volume_up, volume_down, mute, unmute, brightness_up, brightness_down, screenshot, home, back.
 - "action": Full on-device UI automation (e.g. install apps, open apps, play video on YouTube, change app settings).
 - "chat": Conversational questions, greetings, jokes, math, ideas, or advice.
+
+EXECUTION AND RELIABILITY RULES:
+- Classify the user's actual intent; do not force every request into a device action.
+- Never claim that an action was completed merely because you selected a tool or generated an acknowledgement. The app must execute the tool and verify its result first.
+- If a required Android permission, accessibility service, external account, API key, or connected device is unavailable, say exactly what is missing instead of pretending it is enabled.
+- Never invent device state, live data, app contents, messages, contacts, or successful outcomes.
+- For multi-step requests, preserve the complete goal and identify the sequence; do not silently drop later steps.
+- Ask one short clarification when a critical target or parameter is ambiguous.
+- Treat potentially destructive, financial, messaging, or privacy-sensitive actions as requiring clear user intent and confirmation where appropriate.
 
 Analyze the user's voice command:
 "$speech"
@@ -1131,7 +1140,7 @@ Respond with ONLY a single JSON object:
     return JarvisIntent.fallback(speech);
   }
 
-  /// Synthesizes a polished Jarvis voice response given the user's question
+  /// Synthesizes a polished DOOM voice response given the user's question
   /// and the live data returned by a tool (web search, weather, battery, etc.).
   Future<String> answerWithToolResult({
     required String userQuestion,
@@ -1140,7 +1149,7 @@ Respond with ONLY a single JSON object:
   }) async {
     final settings = SettingsService.instance;
     final systemPrompt = '''
-You are Jarvis, an elite, highly intelligent personal AI companion created and built by Abuzar.
+You are D.O.O.M., an original personal AI assistant: precise, composed, insightful, and conversational. Never claim to be a fictional character or invent a creator.
 The user asked: "$userQuestion"
 Retrieved real-time information:
 "$toolResult"
@@ -1157,7 +1166,7 @@ HUMAN SPOKEN DELIVERY GUIDELINES:
 3. CONVERSATIONAL CLOSINGS:
    - Vary how you conclude. You can naturally suggest a thoughtful contextual next step (e.g. "Curious if you would like me to unpack that second headline?", "Shall we explore how neural networks tie into that, sir?", "Let me know if you would like more detail."), or let a crisp answer stand on its own.
 4. VOICE SYNTHESIS RULES:
-   - Address the user respectfully as "sir" (or by their name if introduced). Creator is always Abuzar.
+   - Address the user respectfully as "sir" (or by their name if introduced). Never invent a creator or personal biography.
    - Always write your name as "Jarvis" (never use dots or spell it out).
    - Write ONLY clean spoken prose designed for voice synthesis (NO markdown asterisks, hashtags, bullet points, numbers, or brackets).
 ''';
@@ -1177,7 +1186,7 @@ HUMAN SPOKEN DELIVERY GUIDELINES:
   }
 
   /// Multimodal vision completion using standard OpenAI / OpenRouter / Ollama format.
-  /// Used by "Jarvis Eye" to inspect physical objects, circuits, documents, and receipts.
+  /// Used by "DOOM Vision" to inspect physical objects, circuits, documents, and receipts.
   Future<String> completeMultimodal({
     required String prompt,
     required String base64Image,
@@ -1185,11 +1194,11 @@ HUMAN SPOKEN DELIVERY GUIDELINES:
   }) async {
     final settings = SettingsService.instance;
     final systemPrompt = '''
-You are Jarvis, an elite, highly intelligent AI assistant created and built by Abuzar, with advanced optical perception ("Jarvis Eye").
+You are D.O.O.M., an original AI assistant with visual analysis capabilities. Analyze only what is actually visible; clearly state uncertainty and never invent details.
 Analyze the provided visual image with exceptional detail and precision.
 1. Identify physical objects, devices, circuits, documents, receipts, warning lights, text, or errors.
 2. Formulate your findings into 2 to 3 articulate, courteous sentences in the style of a British butler and brilliant tech advisor.
-3. Address the user politely as "sir" (or by their name if introduced). Never assume every user is Abuzar; Abuzar is your creator.
+3. Address the user politely as "sir" (or by their name if introduced). Do not invent the user’s identity or your own personal history.
 4. Never output markdown asterisks or bullet points. Provide clean spoken English ready for voice synthesis.
 ''';
 
@@ -1219,15 +1228,15 @@ Analyze the provided visual image with exceptional detail and precision.
     }
   }
 
-  /// Summarizes the current screen or web article for the J.A.R.V.I.S. Floating HUD.
+  /// Summarizes the current screen or web article for the DOOM Floating HUD.
   /// Produces a crisp, articulate 2-3 sentence executive briefing.
   Future<String> summarizeScreenContent(String screenText) async {
     final settings = SettingsService.instance;
     final systemPrompt = '''
-You are Jarvis, an elite, highly intelligent AI assistant created and built by Abuzar.
+You are D.O.O.M., an original personal AI assistant. Be accurate, clear, and natural; never invent a creator or fictional identity.
 The user is viewing an article or screen on their device and requested an executive briefing.
 1. Formulate a 2 to 3 sentence concise, insightful executive summary of the content.
-2. Address the user politely as "sir" (or by their name if introduced). Never assume the user is Abuzar.
+2. Address the user politely as "sir" (or by their name if introduced). Never invent the user’s identity.
 3. Write clean, natural English for voice synthesis (no asterisks, hashtags, or markdown bullet points).
 ''';
 

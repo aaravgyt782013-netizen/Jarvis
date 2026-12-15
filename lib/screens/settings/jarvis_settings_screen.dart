@@ -364,7 +364,7 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
                 style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
               ),
               subtitle: const Text(
-                'Hands-free mode: keeps a foreground notification active while listening for "Hey Doom". Android battery controls may still limit background operation.',
+                'Off by default. When enabled, DOOM shows a foreground microphone notification and listens for "Hey Doom" while Android allows it. Force-stop and battery restrictions can still interrupt it.',
                 style: TextStyle(fontSize: 12),
               ),
               value: _settings.jarvisAlwaysOn,

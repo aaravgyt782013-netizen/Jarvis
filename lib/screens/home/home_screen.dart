@@ -210,22 +210,22 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final isJarvis = _mode == AppMode.jarvis;
+    final isDoomCore = _mode == AppMode.jarvis;
 
     return LiquidGlassScaffold(
-      isJarvis: isJarvis,
+      isDoomCore: isDoomCore,
       drawer: _sessionsDrawer(theme),
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
         scrolledUnderElevation: 0,
         iconTheme:
-            isJarvis ? const IconThemeData(color: Color(0xFFB7D85A)) : null,
+            isDoomCore ? const IconThemeData(color: Color(0xFFB7D85A)) : null,
         title: Row(
           children: [
             Text(
-              isJarvis ? 'DOOM' : 'D.O.O.M',
-              style: isJarvis
+              'D.O.O.M',
+              style: isDoomCore
                   ? const TextStyle(
                       color: Color(0xFFB7D85A),
                       fontWeight: FontWeight.w900,
@@ -249,13 +249,13 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             onPressed: _toggleOverlay,
             icon: Icon(
               _overlayActive ? Icons.bubble_chart : Icons.bubble_chart_outlined,
-              color: isJarvis ? const Color(0xFFB7D85A) : null,
+              color: isDoomCore ? const Color(0xFFB7D85A) : null,
             ),
           ),
           IconButton(
             tooltip: 'Settings',
             icon: Icon(Icons.settings_outlined,
-                color: isJarvis ? const Color(0xFFB7D85A) : null),
+                color: isDoomCore ? const Color(0xFFB7D85A) : null),
             onPressed: () => Navigator.of(
               context,
             ).push(MaterialPageRoute(builder: (_) => const SettingsScreen())),

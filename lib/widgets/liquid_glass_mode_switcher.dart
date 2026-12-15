@@ -71,7 +71,7 @@ class LiquidGlassModeSwitcher extends StatelessWidget {
                       child: _modeItem(
                         context: context,
                         mode: AppMode.agent,
-                        label: 'EXECUTE',
+                        label: 'AGENT',
                         icon: Icons.smart_toy_rounded,
                         activeColor: const Color(0xFF9CCB45),
                         glowColor: const Color(0xFF657F2D),
@@ -82,7 +82,7 @@ class LiquidGlassModeSwitcher extends StatelessWidget {
                       child: _modeItem(
                         context: context,
                         mode: AppMode.chat,
-                        label: 'INTEL',
+                        label: 'CHAT',
                         icon: Icons.chat_bubble_rounded,
                         activeColor: const Color(0xFFB8C0B7),
                         glowColor: const Color(0xFF657F2D),

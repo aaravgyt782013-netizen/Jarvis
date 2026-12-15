@@ -58,7 +58,7 @@ import 'vision_perception_service.dart';
 import 'voice_service.dart';
 import 'workflow_service.dart';
 
-/// Active operational phase of JARVIS.
+/// Active operational phase of DOOM.
 enum JarvisPhase {
   idle, // Standby, listening for wake word or prompt
   listening, // Actively recording user speech
@@ -67,7 +67,7 @@ enum JarvisPhase {
   speaking, // Vocalizing audio reply via TTS
 }
 
-/// Central controller for JARVIS Mode:
+/// Central controller for DOOM Core mode:
 /// - Always-On hands-free voice assistant with Wake Words ("Hey Doom", "Hello Jarvis", "Jarvis")
 /// - Ignores ambient room chatter in standby until wake word is recognized
 /// - Active conversational continuation window for hands-free follow-up queries
@@ -121,6 +121,8 @@ class JarvisService extends ChangeNotifier {
   Timer? _proactiveConfirmationTimer;
   Timer? _followUpSilenceTimer;
   bool _isInFollowUp = false;
+  // Prevent the command-resume guard from reopening a session after an explicit stand-down.
+  bool _commandRequestedStandDown = false;
   bool get isInFollowUp => _isInFollowUp;
   ProactiveSuggestion? _pendingProactiveSuggestion;
   final List<Map<String, String>> _dialogHistory = [];
@@ -272,6 +274,12 @@ class JarvisService extends ChangeNotifier {
   /// Engages immediate hands-free follow-up continuous listening after speaking.
   /// Allows the user to ask follow-up questions or give consecutive commands
   /// without repeating the wake word.
+  void _refreshFollowUpSilenceTimer() {
+    if (!_isInFollowUp) return;
+    _followUpSilenceTimer?.cancel();
+    _followUpSilenceTimer = Timer(const Duration(seconds: 30), _onFollowUpTimeout);
+  }
+
   Future<void> _startFollowUpListening() async {
     _followUpSilenceTimer?.cancel();
     _speechSilenceTimer?.cancel();
@@ -282,12 +290,17 @@ class JarvisService extends ChangeNotifier {
     _statusMessage = 'LISTENING // ASK A FOLLOW-UP OR COMMAND';
     notifyListeners();
 
-    await startListening(manual: true);
+    final started = await startListening(manual: true);
+    if (!started) {
+      _isInFollowUp = false;
+      _phase = JarvisPhase.idle;
+      _statusMessage = 'VOICE INPUT UNAVAILABLE // CHECK MICROPHONE ACCESS';
+      notifyListeners();
+      return;
+    }
 
-    // 7.5 second conversational window before standing down
-    _followUpSilenceTimer = Timer(const Duration(milliseconds: 7500), () {
-      _onFollowUpTimeout();
-    });
+    // Keep the session alive for 30 seconds of silence, not 30 seconds total.
+    _refreshFollowUpSilenceTimer();
   }
 
   void _onFollowUpTimeout() {
@@ -340,7 +353,7 @@ class JarvisService extends ChangeNotifier {
     // - standalone (jarvis | javis | jervis | jarves | jarvice | charvis | garvis | jarvi)
     // - (wake up jarvis | jarvis wake up | jarvis please)
     final wakePattern = RegExp(
-      r'\b(?:(?:hey|hello|hi|okay|ok|yo|listen|wake\s+up|dear)\s+doom|doom\s+(?:wake\s+up|please|online)|doom)\b',
+      r'\b(?:(?:hey|hello|hi|okay|ok|yo|listen|wake\s+up|dear)\s+(?:doom|jarvis)|(?:doom|jarvis)\s+(?:wake\s+up|please|online)|doom|jarvis)\b',
       caseSensitive: false,
     );
     final match = wakePattern.firstMatch(normalized);
@@ -403,7 +416,7 @@ class JarvisService extends ChangeNotifier {
     }
   }
 
-  /// Called when user navigates into JARVIS mode.
+  /// Called when user navigates into DOOM Core mode.
   void onEnterJarvisMode() {
     _isInJarvisMode = true;
     _standDown();
@@ -414,7 +427,7 @@ class JarvisService extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Called when user leaves JARVIS mode to prevent background audio captures.
+  /// Called when user leaves DOOM Core mode to prevent background audio captures.
   void onExitJarvisMode() {
     _isInJarvisMode = false;
     unawaited(AirGestureService.instance.stop());
@@ -456,7 +469,7 @@ class JarvisService extends ChangeNotifier {
   /// Session guard to ensure rich executive greeting is spoken once per session upon launch
   bool _hasGreetedThisSession = false;
 
-  /// Initial vocal greeting when user enters JARVIS mode.
+  /// Initial vocal greeting when user enters DOOM Core mode.
   /// Dynamically synthesizes date, time, calendar meetings (e.g. Jack), and pending to-dos.
   Future<void> speakGreeting({bool force = false}) async {
     if (!force && _hasGreetedThisSession) return;
@@ -592,6 +605,7 @@ class JarvisService extends ChangeNotifier {
       manual: manual,
       onResult: (words, isFinal, candidates) {
         _lastUserSpeech = words;
+        if (words.trim().isNotEmpty) _refreshFollowUpSilenceTimer();
         debugPrint('[JarvisService] Heard: "$words" (candidates: $candidates, isFinal: $isFinal, isAwake: $_isAwake)');
 
         // Immediate wake detection on partial speech stream
@@ -811,8 +825,29 @@ class JarvisService extends ChangeNotifier {
     }
   }
 
-  /// Processes a voice command through JARVIS intelligence.
+  /// Public command entry point. Every early-return command branch must restore
+  /// the hands-free follow-up session, not just the branches at the bottom of
+  /// the dispatcher. Explicit sleep/stand-down commands remain respected.
   Future<void> processCommand(String command) async {
+    _commandRequestedStandDown = false;
+    try {
+      await _processCommandInternal(command);
+    } finally {
+      if (_shouldListenContinuously &&
+          _isAwake &&
+          !_commandRequestedStandDown &&
+          !_executor.isBusy) {
+        if (!_isInFollowUp || !_voice.isListening) {
+          await _startFollowUpListening();
+        } else {
+          _refreshFollowUpSilenceTimer();
+        }
+      }
+    }
+  }
+
+  /// Processes a voice command through DOOM intelligence.
+  Future<void> _processCommandInternal(String command) async {
     _wakeUp();
 
     final trimmed = command.trim();
@@ -849,6 +884,7 @@ class JarvisService extends ChangeNotifier {
         lower == 'that is all' ||
         lower == "i'm good" ||
         lower == 'im good') {
+      _commandRequestedStandDown = true;
       _standDown();
       await _voice.stopListening();
       final reply = PersonalityService.instance.getStandDown();
@@ -985,9 +1021,9 @@ class JarvisService extends ChangeNotifier {
 
     if (lower.startsWith('record macro ') ||
         lower.startsWith('start recording ') ||
-        lower.startsWith('teach jarvis ')) {
+        (lower.startsWith('teach jarvis ') || lower.startsWith('teach doom '))) {
       final macroGoal = trimmed
-          .replaceFirst(RegExp(r'^(record\s+macro|start\s+recording|teach\s+jarvis)\s+', caseSensitive: false), '')
+          .replaceFirst(RegExp(r'^(record\s+macro|start\s+recording|teach\s+(?:jarvis|doom))\s+', caseSensitive: false), '')
           .trim();
       await MacroRecorderService.instance.startRecording(macroGoal.isNotEmpty ? macroGoal : 'Custom Task');
       final reply = 'Macro recording engaged for "${macroGoal.isNotEmpty ? macroGoal : 'Custom Task'}", sir. Demonstrate the actions on your screen and say "save macro" when finished.';
@@ -1024,7 +1060,7 @@ class JarvisService extends ChangeNotifier {
       return;
     }
 
-    // 3c. Jarvis Eye Optical Perception fast trigger
+    // 3c. DOOM Vision optical perception fast trigger
     if (lower.contains('look at this') ||
         lower.contains('what is this') ||
         lower.contains('scan this') ||
@@ -1198,7 +1234,7 @@ class JarvisService extends ChangeNotifier {
       return;
     }
 
-    // 3e-2b. Creator & Builder Identity (Built by Abuzar)
+    // 3e-2b. Assistant identity
     if (lower.contains('who built you') ||
         lower.contains('who created you') ||
         lower.contains('who made you') ||
@@ -1218,7 +1254,7 @@ class JarvisService extends ChangeNotifier {
       final reply = PersonalityService.instance.getCreatorAnswer();
       _lastJarvisSpeech = reply;
       _phase = JarvisPhase.speaking;
-      _statusMessage = 'CREATOR // ABUZAR';
+      _statusMessage = 'DOOM // IDENTITY';
       notifyListeners();
       await _voice.speak(reply);
       await _startFollowUpListening();
@@ -1226,7 +1262,7 @@ class JarvisService extends ChangeNotifier {
     }
 
     // -----------------------------------------------------------------
-    // Superpower 1: 🖐️ Iron Man Zero-Touch Air Gestures
+    // Protocol 1: DOOM zero-touch air gestures
     // -----------------------------------------------------------------
     if (lower.contains('air gesture') ||
         lower.contains('air gestures') ||
@@ -1243,7 +1279,7 @@ class JarvisService extends ChangeNotifier {
       String reply;
       if (isOff) {
         await AirGestureService.instance.stop();
-        reply = 'Iron Man zero-touch air gesture sensors disengaged, sir.';
+        reply = 'DOOM air-gesture controls disengaged.';
       } else {
         await AirGestureService.instance.start();
         reply =
@@ -1258,7 +1294,7 @@ class JarvisService extends ChangeNotifier {
     }
 
     // -----------------------------------------------------------------
-    // Superpower 2: ⚡ Arc Reactor Charging Telemetry
+    // Protocol 2: DOOM power telemetry
     // -----------------------------------------------------------------
     if (lower.contains('charging telemetry') ||
         lower.contains('arc reactor status') ||
@@ -1620,7 +1656,7 @@ class JarvisService extends ChangeNotifier {
 
       String content;
       if (lower.contains('song')) {
-        content = '''Title: Electric Horizons (Stark Edition)
+        content = '''Title: Electric Horizons (DOOM Edition)
 Verse 1:
 Neon pulses through the titanium frame,
 Silent watchers in the midnight game.
@@ -2609,7 +2645,7 @@ Mastering the boundless road.
         final isScreen = trimmed.toLowerCase().contains('screen');
         final ack = isScreen
             ? 'Scanning active screen elements, sir.'
-            : 'Jarvis Eye optical sensors engaged, sir. Inspecting the subject now.';
+            : 'DOOM Vision is active. Inspecting the subject now.';
         _lastJarvisSpeech = ack;
         _phase = JarvisPhase.speaking;
         _statusMessage = 'OPTICAL SENSORS ACTIVE';
@@ -2704,7 +2740,7 @@ Mastering the boundless road.
         String gestureReply;
         if (isOff) {
           await AirGestureService.instance.stop();
-          gestureReply = 'Iron Man zero-touch air gesture sensors disengaged, sir.';
+          gestureReply = 'DOOM air-gesture controls disengaged.';
         } else {
           await AirGestureService.instance.start();
           gestureReply =
