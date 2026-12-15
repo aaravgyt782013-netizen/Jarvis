@@ -7,7 +7,7 @@ import 'services/settings_service.dart';
 import 'theme/app_theme.dart';
 import 'widgets/arc_reactor_charging_dialog.dart';
 
-/// Root application widget with theme + onboarding routing.
+/// Root D.O.O.M application widget with theme + onboarding routing.
 class PrivateAgentApp extends StatefulWidget {
   const PrivateAgentApp({super.key});
 
