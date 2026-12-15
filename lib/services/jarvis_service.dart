@@ -1023,7 +1023,7 @@ class JarvisService extends ChangeNotifier {
         lower.startsWith('start recording ') ||
         (lower.startsWith('teach jarvis ') || lower.startsWith('teach doom '))) {
       final macroGoal = trimmed
-          .replaceFirst(RegExp(r'^(record\s+macro|start\s+recording|teach\s+jarvis)\s+', caseSensitive: false), '')
+          .replaceFirst(RegExp(r'^(record\s+macro|start\s+recording|teach\s+(?:jarvis|doom))\s+', caseSensitive: false), '')
           .trim();
       await MacroRecorderService.instance.startRecording(macroGoal.isNotEmpty ? macroGoal : 'Custom Task');
       final reply = 'Macro recording engaged for "${macroGoal.isNotEmpty ? macroGoal : 'Custom Task'}", sir. Demonstrate the actions on your screen and say "save macro" when finished.';
