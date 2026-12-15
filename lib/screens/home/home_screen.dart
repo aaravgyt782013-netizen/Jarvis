@@ -659,7 +659,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                 const SizedBox(height: 18),
                 Text(
                   isAgent
-                      ? 'Autonomous Phone Agent'
+                      ? 'DOOM EXECUTION SYSTEM'
                       : 'Private AI Assistant',
                   style: theme.textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.w800,
@@ -673,7 +673,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                             '“Play Closer on YouTube”\n'
                             '“Open Settings and show storage info”'
                       : 'Ask anything — questions, ideas, coding, or writing.\n'
-                            'Switch to Agent or DOOM mode for autonomous device control.',
+                            'Switch to EXECUTE or CORE mode for autonomous device control.',
                   textAlign: TextAlign.center,
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: theme.colorScheme.onSurfaceVariant,
@@ -779,8 +779,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                         style: const TextStyle(fontSize: 14),
                         decoration: InputDecoration(
                           hintText: _busy
-                              ? (isAgent ? 'Agent is executing…' : 'Thinking…')
-                              : (isAgent ? 'Describe a phone task…' : 'Ask anything…'),
+                              ? (isAgent ? 'DOOM is executing…' : 'Thinking…')
+                              : (isAgent ? 'Issue a DOOM directive…' : 'Ask DOOM intelligence…'),
                           hintStyle: TextStyle(
                             fontSize: 13.5,
                             color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.7),
@@ -842,7 +842,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     );
   }
 
-  /// Agent / Chat / DOOM mode switcher with Liquid Glass UI.
+  /// DOOM command modes: Execute, Intel, and Core.
   Widget _modeSwitcher(ThemeData theme) {
     return LiquidGlassModeSwitcher(
       selectedMode: _mode,
